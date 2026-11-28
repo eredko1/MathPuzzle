@@ -23,4 +23,8 @@ export const BANKS: Record<Subject, BankItem[]> = {
   history: [...socialBanks.history, ...lessonBank('history')],
   humanities: [...socialBanks.humanities, ...depthBanks.humanities, ...lessonBank('humanities')],
   world: [...worldBank, ...lessonBank('world')],
+  pm: lessonBank('pm'),
+  org: lessonBank('org'),
+  arch: lessonBank('arch'),
+  strategy: lessonBank('strategy'),
 }

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Icon } from './Icons'
 import Rich from './Rich'
 import {
-  LEVELS, LEVEL_NAMES, SUBJECTS, SUBJECT_INFO, dailyPick, dailySubjects, decodePick, freshPractice, makeQuestion, topicsFor,
+  LEVELS, LEVEL_NAMES, SUBJECTS, SUBJECT_INFO, dailyPick, dailySubjects, decodePick, freshPractice, makeQuestion, questionKey, topicsFor,
   type Level, type Pick, type Question, type Subject,
 } from './quiz'
 import { hasSeen, markSeen } from './quiz/seen'
@@ -60,7 +60,7 @@ export default function QuizApp(props: { mode: Mode; onMode: (m: Mode) => void; 
   }, [])
   const startTest = (n: number, timed: boolean) => {
     const items = buildSatTest(n, undefined, hasSeen)
-    items.forEach(it => markSeen(it.q.prompt))
+    items.forEach(it => markSeen(questionKey(it.q)))
     const state: TestInProgress = { kind: 'sat', n, timed, items, answers: items.map(() => null), flagged: items.map(() => false), index: 0, elapsed: 0 }
     saveTestCurrent(state)
     setCurrent(state)
@@ -376,7 +376,7 @@ function QuestionScreen(props: {
 }) {
   const q = useMemo(() => makeQuestion(props.pick), [props.pick])
   const info = SUBJECT_INFO[q.subject]
-  useEffect(() => markSeen(q.prompt), [q])
+  useEffect(() => markSeen(questionKey(q)), [q])
   const already = props.daily ? props.progress.daily[props.today]?.[q.subject] : undefined
   const [wrong, setWrong] = useState<number[]>([])
   const [hints, setHints] = useState(0)

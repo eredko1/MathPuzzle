@@ -1393,3 +1393,5 @@ input:focus-visible {
 .lesson-body .codeblock { font-size: 0.875rem; }
 .lesson-done .score-big { font-size: 3.5rem; }
 @media (min-width: 700px) { .lesson-body { font-size: 1.125rem; } .lesson-h1 { font-size: 2rem; } }
+
+@media (max-width: 420px) { .lesson-math { font-size: 0.88em; } }

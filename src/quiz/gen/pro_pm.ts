@@ -1,0 +1,76 @@
+// Product & Marketing: concepts a product manager uses every week.
+import type { Gen } from '../types'
+import { twoWay, type Row } from './tables'
+import { groupGens, scenarioGens, sequenceGens, type Concept, type Group, type Sequence } from './forms'
+
+const TERMS: Row[] = [
+  ['product-market fit', 'a product that satisfies a strong market demand, so customers keep coming and telling others', 1], ['an MVP (minimum viable product)', 'the smallest version that tests the core idea with real users', 1],
+  ['positioning', 'the place your product deliberately occupies in the customer’s mind relative to alternatives', 1], ['market segmentation', 'dividing a market into groups with similar needs so you can serve each differently', 1],
+  ['a persona', 'a research-based, fictional profile of a typical user that guides design decisions', 1], ['churn', 'the rate at which customers stop using or paying for a product', 1], ['a roadmap', 'a strategic plan showing the problems you intend to solve and in what order', 1],
+  ['the Net Promoter Score', 'a measure of loyalty based on how likely customers are to recommend you', 1], ['an A/B test', 'a controlled experiment comparing two versions on a real audience', 1], ['a vanity metric', 'a number that looks good but doesn’t guide decisions, like total sign-ups', 1],
+  ['a North Star metric', 'the one number that best captures the value customers get from the product', 1], ['dogfooding', 'a company using its own product internally before customers do', 1],
+  ['jobs to be done', 'a lens that asks what “job” a customer hires a product to do', 2], ['the Kano model', 'a framework that sorts features into basic needs, performance features and delighters', 2], ['RICE scoring', 'prioritizing by reach, impact, confidence and effort', 2],
+  ['penetration pricing', 'setting a low initial price to win market share quickly', 2], ['price skimming', 'launching at a high price and lowering it over time to capture different segments', 2], ['switching costs', 'the time, money and risk a customer faces when changing providers', 2],
+  ['network effects', 'a product becoming more valuable to each user as more people use it', 2], ['crossing the chasm', 'the gap between early adopters and the pragmatic mainstream market', 2], ['disruptive innovation', 'a simpler, cheaper offering that starts at the low end and then moves up-market', 2],
+  ['product-led growth', 'growth driven mainly by the product itself, through self-serve trial and virality', 2], ['land and expand', 'winning a small first deal in an account, then growing usage over time', 2], ['customer acquisition cost', 'the total sales and marketing spend needed to win one new customer', 2],
+  ['customer lifetime value', 'the total profit a customer is expected to bring over their relationship with you', 2], ['cohort analysis', 'comparing groups of users who started in the same period to see behavior over time', 2], ['feature creep', 'the steady accumulation of extra features that bloats a product', 2],
+  ['a two-sided market', 'a platform that serves two groups who each want the other, like buyers and sellers', 3], ['the cold-start problem', 'a network product being useless until enough users have joined', 3], ['the decoy effect', 'adding a clearly inferior option that makes another option look better', 3],
+  ['value-based pricing', 'pricing according to the value a customer perceives, not the cost to build it', 3], ['price discrimination', 'charging different customers different prices for essentially the same product', 3], ['the innovator’s dilemma', 'successful firms ignoring small new markets until those disrupt them', 3],
+  ['cannibalization', 'a new product taking sales from your existing product', 3], ['channel conflict', 'a company’s own sales channels competing against each other for the same customer', 3], ['total addressable market', 'the overall revenue opportunity if you captured every possible customer', 3],
+  ['a leading indicator', 'a measure that predicts future outcomes, like trial activations before revenue', 3], ['a lagging indicator', 'a measure that confirms results after the fact, like quarterly revenue', 3], ['the Hook model', 'trigger, action, variable reward and investment as a loop that builds habits', 3],
+  ['bundling', 'selling several products together at one price, often to raise perceived value', 3], ['ecosystem lock-in', 'customers staying because complementary products and data all depend on one platform', 3],
+]
+
+const slots = {
+  product: ['a rugged handheld scanner', 'a cloud inventory dashboard', 'a shipping-label printer', 'a warehouse picking app', 'a mobile payments terminal', 'an RFID retail-tracking service', 'a smart-home thermostat', 'a language-learning app', 'a fleet-management platform', 'a hospital patient-ID wristband system'],
+  team: ['The product team', 'A young startup', 'Your team', 'The regional business unit', 'The platform group'],
+  buyer: ['warehouse managers', 'store associates', 'hospital nurses', 'field technicians', 'small-business owners', 'logistics planners', 'IT administrators'],
+}
+
+const CONCEPTS: Concept[] = [
+  { name: 'Product-market fit', level: 1, hint: 'Look at what customers do without being pushed.', why: 'customers pull the product through retention and word of mouth, not persuasion.', templates: ['{team} notices that {buyer} keep renewing without discounts, referrals are rising, and support asks “when can we buy more?”', 'After launching {product}, usage keeps growing even though {team} has barely spent on marketing; {buyer} are telling their peers.'] },
+  { name: 'Feature creep', level: 1, hint: 'Think about what keeps being added.', why: 'every request gets bolted on until the product is complicated and slow.', templates: ['Each quarter {team} adds a few more options to {product} to satisfy individual requests, and new {buyer} now say it is too complicated.', '{product} began as a simple tool, but twelve releases of “just one more setting” have buried its core job.'] },
+  { name: 'A vanity metric', level: 1, hint: 'Does the number change what anyone would do?', why: 'it looks impressive but doesn’t reflect value or drive decisions.', templates: ['{team} celebrates one million downloads of its app, though almost nobody opens it a second time.', 'The dashboard for {product} proudly shows total registered accounts, ignoring how few are active.'] },
+  { name: 'Market segmentation', level: 1, hint: 'Same product, different groups, different needs.', why: 'the market is divided into groups with distinct needs, each addressed on its own terms.', templates: ['{team} realizes that {buyer} and enterprise IT administrators want very different things from {product}, so it designs separate offers for each.'] },
+  { name: 'Positioning', level: 1, hint: 'It is about how customers place you against alternatives.', why: 'it deliberately claims a distinct place in the customer’s mind.', templates: ['{team} decides that {product} will be known as “the one that works in a freezer,” the clearest contrast with every competitor.', 'Instead of competing on price, {team} frames {product} as the safe choice for {buyer} who cannot afford downtime.'] },
+  { name: 'Jobs to be done', level: 2, hint: 'Ask why the customer “hired” the product.', why: 'it focuses on the progress the customer is trying to make, not the product’s features.', templates: ['Interviews show {buyer} do not want “a scanner”; they want to finish a shift without rescans or stock errors, and anything that gets them there wins.', '{team} stops asking what {buyer} want in {product} and starts asking what they are trying to get done in their day.'] },
+  { name: 'Switching costs', level: 2, hint: 'What makes leaving painful?', why: 'migrating data, retraining and risk keep customers in place even when alternatives are slightly better.', templates: ['A competitor offers {product} for less, but {buyer} stay because moving their data, retraining staff and re-certifying devices would take months.'] },
+  { name: 'Network effects', level: 2, hint: 'Value grows with the number of users.', why: 'each additional user makes the product more valuable to every other user.', templates: ['Each new seller on {team}’s marketplace attracts more shoppers, which in turn attracts still more sellers.', 'The more partners connect to {product}, the more useful it is to every other partner on it.'] },
+  { name: 'Penetration pricing', level: 2, hint: 'Think price as a weapon for share.', why: 'a low entry price seeks rapid adoption and share, accepting thin margin at first.', templates: ['{team} launches {product} well below competitors’ prices, planning to raise them once it dominates the market.'] },
+  { name: 'Price skimming', level: 2, hint: 'Who pays the most, and when?', why: 'it captures the most price-insensitive buyers first, then lowers price for broader segments.', templates: ['{team} launches {product} at a premium to early adopters, then lowers the price each year to reach more cost-conscious buyers.'] },
+  { name: 'Land and expand', level: 2, hint: 'Think of a foothold.', why: 'it wins a small initial deployment and grows usage inside the account.', templates: ['{team} sells {product} to one warehouse as a pilot and, once it proves itself, rolls it out to the rest of the network.'] },
+  { name: 'Crossing the chasm', level: 2, hint: 'Enthusiasts are not the same as pragmatists.', why: 'moving from early adopters to the pragmatic majority needs a different approach and whole-product proof.', templates: ['{product} is loved by tech enthusiasts but stalls with mainstream {buyer}, who want references, support and proven results before buying.'] },
+  { name: 'Disruptive innovation', level: 2, hint: 'Cheap and “not good enough” at first.', why: 'a simpler, cheaper product that incumbents ignore at the low end later improves and takes the mainstream.', templates: ['A cheap, limited rival to {product} is dismissed by market leaders as a toy, but it improves each year and starts winning their customers.'] },
+  { name: 'Channel conflict', level: 3, hint: 'The company is competing with itself.', why: 'a company’s own channels fight over the same customer.', templates: ['{team} starts selling {product} directly online at a lower price, and its reseller partners threaten to drop the line.'] },
+  { name: 'Cannibalization', level: 3, hint: 'The new product eats the old one.', why: 'sales of the new offering come from your existing offering, not from new demand.', templates: ['{team}’s new compact version of {product} is so good that many {buyer} who would have bought the premium model now choose it instead.'] },
+  { name: 'The decoy effect', level: 3, hint: 'A third option changes how you see the other two.', why: 'an inferior option is added to make a target option look like a better deal.', templates: ['{team} offers {product} in a small and a large plan, then adds a medium plan priced barely below the large one; sales of the large plan jump.'] },
+  { name: 'The cold-start problem', level: 3, hint: 'Nobody wants to be first.', why: 'a network product has no value until it has enough participants.', templates: ['{team}’s marketplace for {buyer} struggles because shoppers will not come with no sellers, and sellers will not come with no shoppers.'] },
+  { name: 'Value-based pricing', level: 3, hint: 'Price follows benefit, not cost.', why: 'price is set by the economic value delivered to the customer rather than the cost to produce.', templates: ['{team} proves that {product} saves each customer far more than it costs, so it prices as a share of those savings rather than its build cost plus markup.'] },
+  { name: 'The innovator’s dilemma', level: 3, hint: 'Doing everything right can still lose.', why: 'listening to the best customers keeps firms from investing in small new markets that eventually disrupt them.', templates: ['{team} keeps serving its largest {buyer} and rejects a new low-margin segment as too small, until a rival grows there and overtakes it.'] },
+]
+
+const GROUPS: Group[] = [
+  { topic: 'Marketing frameworks', label: 'the classic four Ps of marketing', level: 1, members: ['product', 'price', 'place', 'promotion'], decoys: ['profit', 'persona', 'pipeline', 'portfolio'] },
+  { topic: 'Product frameworks', label: 'the Kano model’s feature categories', level: 2, members: ['basic expectations (must-haves)', 'performance features', 'delighters'], decoys: ['vanity features', 'legacy features', 'compliance-only features', 'bug fixes'] },
+  { topic: 'Growth metrics', label: 'the “pirate metrics” (AARRR)', level: 2, members: ['acquisition', 'activation', 'retention', 'referral', 'revenue'], decoys: ['awareness', 'adoption', 'automation', 'analytics'] },
+  { topic: 'Product frameworks', label: 'the stages of the product life cycle', level: 1, members: ['introduction', 'growth', 'maturity', 'decline'], decoys: ['pivot', 'saturation', 'relaunch', 'innovation'] },
+  { topic: 'Product frameworks', label: 'the four quadrants of the BCG growth–share matrix', level: 2, members: ['stars', 'cash cows', 'question marks', 'dogs'], decoys: ['unicorns', 'pets', 'moonshots', 'workhorses'] },
+  { topic: 'Product frameworks', label: 'the adopter groups on the technology adoption curve', level: 2, members: ['innovators', 'early adopters', 'early majority', 'late majority', 'laggards'], decoys: ['influencers', 'skeptics', 'evangelists', 'power users'] },
+  { topic: 'Product frameworks', label: 'the pillars of a strong value proposition', level: 3, members: ['a clearly defined customer', 'a real pain or gain', 'a distinct differentiator'], decoys: ['the longest feature list', 'the lowest price always', 'a famous logo', 'a large ad budget'] },
+]
+
+const SEQUENCES: Sequence[] = [
+  { topic: 'Product frameworks', label: 'the product life cycle', level: 1, items: ['introduction', 'growth', 'maturity', 'decline'], extra: ['saturation', 'relaunch'] },
+  { topic: 'Product discovery', label: 'the design-thinking process', level: 2, items: ['empathize', 'define', 'ideate', 'prototype', 'test'], extra: ['launch'] },
+  { topic: 'Product discovery', label: 'the Double Diamond', level: 2, items: ['discover', 'define', 'develop', 'deliver'], extra: ['measure', 'empathize'] },
+  { topic: 'Growth metrics', label: 'the AARRR funnel', level: 2, items: ['acquisition', 'activation', 'retention', 'referral', 'revenue'], extra: ['awareness'] },
+  { topic: 'Product frameworks', label: 'the technology adoption curve', level: 3, items: ['innovators', 'early adopters', 'early majority', 'late majority', 'laggards'], extra: ['influencers'] },
+  { topic: 'Marketing frameworks', label: 'the classic customer journey', level: 1, items: ['awareness', 'consideration', 'purchase', 'retention', 'advocacy'], extra: ['acquisition'] },
+]
+
+export const pmGens: Gen[] = [
+  ...twoWay('Product & marketing concepts', TERMS, a => `Which of these best describes ${a}?`, (_, b) => `Which product or marketing concept is described as ${b}?`, 'Recall the standard PM definition.', 'Match the description to the term.'),
+  ...scenarioGens({ topic: 'Product scenarios', ask: 'Which concept best explains what is going on?', concepts: CONCEPTS, slots }),
+  ...groupGens(GROUPS),
+  ...sequenceGens(SEQUENCES),
+]

@@ -43,7 +43,7 @@ const CULTURE_WORDS: Row[] = [
   ['gezelligheid', 'convivial, cozy togetherness (the Netherlands)', 3], ['jugaad', 'frugal, improvised problem-solving (India)', 3], ['pura vida', 'a relaxed “pure life” outlook (Costa Rica)', 3], ['ohana', 'family, broadly and inclusively defined (Hawaii)', 3], ['tatemae', 'the public face one shows, versus private feelings (Japan)', 3],
 ]
 const FESTIVALS: Row[] = [
-  ['Diwali, the festival of lights', 'India', 1], ['Oktoberfest', 'Germany', 1], ['Carnival in Rio', 'Brazil', 1], ['Día de Muertos (Day of the Dead)', 'Mexico', 1], ['the running of the bulls in Pamplona', 'Spain', 1],
+  ['Diwali, the festival of lights', 'India', 1], ['Oktoberfest', 'Germany', 1], ['Carnival’s samba-school parades', 'Brazil', 1], ['Día de Muertos (Day of the Dead)', 'Mexico', 1], ['the running of the bulls in Pamplona', 'Spain', 1],
   ['Songkran water festival', 'Thailand', 2], ['Hanami cherry-blossom viewing', 'Japan', 2], ['Naadam', 'Mongolia', 2], ['St. Patrick’s Day', 'Ireland', 2], ['Bastille Day', 'France', 2], ['Chuseok harvest festival', 'South Korea', 2],
   ['Tết', 'Vietnam', 2], ['Hogmanay', 'Scotland', 3], ['Inti Raymi', 'Peru', 3], ['Obon', 'Japan', 3], ['La Tomatina', 'Spain', 3], ['Up Helly Aa', 'the Shetland Islands (Scotland)', 3], ['Timkat', 'Ethiopia', 3],
 ]
@@ -127,7 +127,7 @@ const MOVEMENTS: Row[] = [
   ['Surrealism', 'dreamlike imagery drawn from the unconscious', 1], ['Baroque', 'dramatic, ornate work with strong contrasts of light and shadow', 2], ['Romanticism', 'emotion, nature and individualism over reason and order', 2], ['Realism', 'ordinary life shown without idealization', 2],
   ['Pop art', 'popular culture and mass-produced imagery as subject matter', 2], ['Gothic architecture', 'pointed arches, ribbed vaults and flying buttresses', 2], ['Neoclassicism', 'a return to Greek and Roman ideals of order and restraint', 2],
   ['abstract expressionism', 'spontaneous, gestural abstraction on huge canvases', 3], ['Dada', 'absurdist, anti-establishment art born in the shock of World War I', 3], ['Art Nouveau', 'flowing, organic lines inspired by plants and nature', 3], ['the Bauhaus', 'a German school uniting art, craft and functional design', 3],
-  ['minimalism', 'stripping art down to essential forms and materials', 3], ['Impressionism’s successor, Post-Impressionism', 'bold color and personal expression building on Impressionist technique (Van Gogh, Cézanne)', 3],
+  ['minimalism', 'stripping art down to essential forms and materials', 3], ['Post-Impressionism', 'bold, personal color and structure (Van Gogh, Cézanne, Gauguin)', 3],
 ]
 const GODS: Row[] = [
   ['Odin', 'chief of the Norse gods, tied to wisdom and war', 1], ['Thor', 'the Norse god of thunder who wields the hammer Mjölnir', 1], ['Ra', 'the Egyptian sun god', 1], ['Anubis', 'the jackal-headed Egyptian god of embalming', 2],
@@ -205,11 +205,11 @@ const CHEM_VOCAB: Row[] = [
   ['an exothermic reaction', 'a reaction that releases heat to its surroundings', 1], ['an endothermic reaction', 'a reaction that absorbs heat from its surroundings', 2], ['a covalent bond', 'a bond formed by sharing electrons', 1], ['an ionic bond', 'a bond formed by electrostatic attraction between oppositely charged ions', 1],
 ]
 const EVERYDAY_CHEM: Row[] = [
-  ['salt melts ice on roads', 'it lowers the freezing point of water', 1], ['bread dough rises', 'yeast produces carbon dioxide gas', 1], ['iron rusts', 'iron reacts with oxygen and water (oxidation)', 1], ['baking soda fizzes in vinegar', 'an acid–base reaction releases carbon dioxide', 1],
-  ['ice floats on liquid water', 'hydrogen bonding makes ice less dense than the liquid', 1], ['soap removes grease', 'its molecules have a polar head and a nonpolar tail that surround oil', 2], ['a cut apple turns brown', 'enzymes help oxygen react with compounds in the fruit', 2],
-  ['bleach whitens clothes', 'it oxidizes and breaks down colored molecules', 2], ['a pressure cooker cooks food faster', 'higher pressure raises the boiling point of water', 2], ['fireworks come in different colors', 'different metal ions emit different wavelengths when excited', 2],
-  ['copper roofs turn green over time', 'a surface layer forms as copper reacts with air and moisture', 2], ['a glow stick glows', 'a chemical reaction releases energy as light', 2], ['antifreeze protects a car engine', 'it lowers the freezing point and raises the boiling point of the coolant', 3],
-  ['diamond and graphite differ though both are pure carbon', 'their atoms are bonded in different structures', 3], ['helium balloons rise', 'helium is less dense than air', 1], ['onions make you cry', 'a sulfur-containing compound irritates the eyes', 3], ['chlorine is added to swimming pools', 'it oxidizes and kills bacteria', 2],
+  ['salt melts ice on roads', 'dissolved salt lowers the freezing point of water', 1], ['bread dough rises', 'yeast produces carbon dioxide gas', 1], ['iron rusts', 'iron reacts with oxygen and water (oxidation)', 1], ['baking soda fizzes in vinegar', 'an acid–base reaction releases carbon dioxide', 1],
+  ['ice floats on liquid water', 'hydrogen bonding makes ice less dense than the liquid', 1], ['soap removes grease', 'soap molecules have a polar head and a nonpolar tail that surround oil', 2], ['a cut apple turns brown', 'enzymes help oxygen react with compounds in the fruit', 2],
+  ['bleach whitens clothes', 'bleach oxidizes and breaks down colored molecules', 2], ['a pressure cooker cooks food faster', 'higher pressure raises the boiling point of water', 2], ['fireworks come in different colors', 'different metal ions emit different wavelengths when excited', 2],
+  ['copper roofs turn green over time', 'a surface layer forms as copper reacts with air and moisture', 2], ['a glow stick glows', 'a chemical reaction releases energy as light', 2], ['antifreeze protects a car engine', 'the additive lowers the freezing point and raises the boiling point of the coolant', 3],
+  ['diamond and graphite differ though both are pure carbon', 'their atoms are bonded in different structures', 3], ['helium balloons rise', 'helium is less dense than air', 1], ['onions make you cry', 'a sulfur-containing compound released from cut onions irritates the eyes', 3], ['chlorine is added to swimming pools', 'chlorine oxidizes and kills bacteria', 2],
   ['vinegar can remove limescale', 'the acid reacts with calcium carbonate', 3], ['a battery produces electricity', 'a spontaneous redox reaction drives electrons through a circuit', 2], ['hot tea dissolves sugar faster than iced tea', 'higher temperature speeds dissolving and molecular motion', 3],
 ]
 
@@ -221,7 +221,7 @@ export const moreTableGens: Record<'world' | 'econ' | 'gov' | 'history' | 'human
     ...mk('Geographic features', FEATURES, a => `On which continent would you find ${a}?`, b => `Which feature is found in ${b}?`, 'Picture the world map.', 'Think of the continent’s geography.'),
     ...mk('Rivers and cities', RIVER_CITIES, a => `Which major city sits on ${a}?`, b => `Which river runs through ${b}?`, 'Recall the city’s river.', 'Recall the city’s river.'),
     ...mk('Food and cuisine', DISHES, a => `Which country is most famous for ${a}?`, b => `Which dish is most associated with ${b}?`, 'Think of the cuisine’s home.', 'Think of the national cuisine.'),
-    ...mk('Greetings', GREETINGS, a => `Which language does ${a} come from?`, b => `Which greeting is used in ${b}?`, 'Hear the sound of the language.', 'Recall the language’s hello.'),
+    ...mk('Greetings', GREETINGS, a => `Which language does ${a} come from?`, b => `Which greeting is used in ${b}?`, 'Think of where you would hear this greeting.', 'Recall how that language says hello.'),
     ...mk('Cultural concepts', CULTURE_WORDS, a => `The word “${a}” describes which idea?`, b => `Which cultural concept means ${b}?`, 'Think of the culture the word comes from.', 'Match the meaning to the word.'),
     ...mk('Festivals', FESTIVALS, a => `Which country is most associated with ${a}?`, b => `Which festival or tradition is most associated with ${b}?`, 'Think of the culture and calendar.', 'Think of the country’s signature celebrations.'),
   ],
@@ -259,7 +259,7 @@ export const moreTableGens: Record<'world' | 'econ' | 'gov' | 'history' | 'human
   ],
   chem: [
     ...mk('Reactions and families', CHEM_VOCAB, a => `Which of these best describes ${a}?`, b => `Which term describes ${b}?`, 'Recall the chemistry definition.', 'Match the description to the term.'),
-    ...mk('Everyday chemistry', EVERYDAY_CHEM, a => `Why is it that ${a}?`, b => `Which everyday fact is explained by this: ${b}?`, 'Think about what molecules are doing.', 'Think about the chemistry behind the observation.'),
+    ...mk('Everyday chemistry', EVERYDAY_CHEM, a => `Why is it that ${a}?`, b => `Which everyday observation is explained by this: ${b}?`, 'Think about what molecules are doing.', 'Think about the chemistry behind the observation.'),
   ],
 }
 

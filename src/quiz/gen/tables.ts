@@ -5,10 +5,12 @@ import { pick, shuffle } from '../util'
 const g = (level: Level, topic: string, make: (rng: Rng) => Spec): Gen => ({ level, topic, make })
 const take = <T,>(rng: Rng, list: T[], not: (x: T) => boolean, n: number) => shuffle(rng, list.filter(x => !not(x))).slice(0, n)
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
+/** “the” unless the phrase starts with a possessive proper noun (“Napoleon’s defeat”). */
+const the = (ev: string) => (/^[A-Z][\p{L}.]*(?: [A-Z][\p{L}.]*)*[’']s /u.test(ev) ? ev : `the ${ev}`)
 
 export type Row = [string, string, Level?]
 /** a → b and b → a questions, per level (rows default to medium). */
-export function twoWay(topic: string, rows: Row[], fwd: (a: string, b: string) => string, rev: (a: string, b: string) => string, hintF: string, hintR: string): Gen[] {
+export function twoWay(topic: string, rows: Row[], fwd: (a: string, b: string) => string, rev: ((a: string, b: string) => string) | null, hintF: string, hintR: string): Gen[] {
   return ([1, 2, 3] as Level[]).flatMap(level => {
     const pool = rows.filter(r => (r[2] ?? 2) === level)
     if (pool.length < 4) return []
@@ -19,11 +21,11 @@ export function twoWay(topic: string, rows: Row[], fwd: (a: string, b: string) =
         return { topic, prompt: fwd(a, b), correct: b, wrong: [...new Set(take(rng, rows, r => r[1] === b, rows.length).map(r => r[1]))].slice(0, 5), hint: hintF, explanation: `${cap(a)}: ${b}.` }
       }),
       // reverse questions only when the answer is unique (e.g. never “which country uses the euro?”)
-      ...(uniq.length >= 4
+      ...(rev && uniq.length >= 4
         ? [
             g(level, topic, rng => {
               const [a, b] = pick(rng, uniq)
-              return { topic, prompt: rev(a, b), correct: a, wrong: [...new Set(take(rng, rows, r => r[0] === a || r[1] === b, rows.length).map(r => r[0]))].slice(0, 5), hint: hintR, explanation: `${cap(a)}: ${b}.` }
+              return { topic, prompt: rev!(a, b), correct: a, wrong: [...new Set(take(rng, rows, r => r[0] === a || r[1] === b, rows.length).map(r => r[0]))].slice(0, 5), hint: hintR, explanation: `${cap(a)}: ${b}.` }
             }),
           ]
         : []),
@@ -57,7 +59,7 @@ const col = (i: 1 | 3 | 4): Row[] => COUNTRIES.map(c => [c[0], c[i], c[5]])
 const world: Gen[] = [
   ...twoWay('Capitals', col(1), a => `What is the capital of ${a}?`, (_, b) => `${b} is the capital of which country?`, 'Picture the map.', 'Think of the city’s region.'),
   ...twoWay('Currencies', col(4), a => `What is the currency of ${a}?`, (_, b) => `Which country’s currency is the ${b}?`, 'Euro countries share one currency.', 'Match the currency to its country.'),
-  ...twoWay('Languages', col(3), a => `Which language (or languages) is most associated with official life in ${a}?`, (_, b) => `In which country is ${b} an official language?`, 'Language often follows history and colonial ties.', 'Think of where it is spoken.'),
+  ...twoWay('Languages', col(3), a => `Which language (or languages) is most associated with official life in ${a}?`, null, 'Language often follows history and colonial ties.', ''),
   g(1, 'Regions', rng => {
     const [c, , r] = pick(rng, COUNTRIES)
     return { topic: 'Regions', prompt: `In which part of the world is ${c}?`, correct: r, wrong: take(rng, REGIONS.map(x => [x]), x => x[0] === r, 5).map(x => x[0]), hint: 'Use the continent and then the sub-region.', explanation: `${c} is in ${r}.` }
@@ -109,7 +111,7 @@ const humanities: Gen[] = [
   ...twoWay('Philosophy', PHIL, a => `Which idea is most associated with ${a}?`, (_, b) => `Which thinker is associated with this idea: ${b}?`, 'Recall the thinker’s signature idea.', 'Recall who said or argued this.'),
   g(1, 'Myth', rng => {
     const [gr, ro, dom] = pick(rng, MYTH)
-    return { topic: 'Myth', prompt: `In Greek myth, ${gr} was the god (or goddess) of what?`, correct: dom, wrong: take(rng, MYTH, x => x[0] === gr, 5).map(x => x[2]), hint: 'The Romans called this deity ' + ro + '.', explanation: `${gr} (Roman ${ro}): ${dom}.` }
+    return { topic: 'Myth', prompt: `In Greek myth, ${gr} was the deity of what?`, correct: dom, wrong: take(rng, MYTH, x => x[0] === gr, 5).map(x => x[2]), hint: 'The Romans called this deity ' + ro + '.', explanation: `${gr} (Roman ${ro}): ${dom}.` }
   }),
   g(2, 'Myth', rng => {
     const [gr, ro] = pick(rng, MYTH)
@@ -153,22 +155,29 @@ const history: Gen[] = [
         const [ev, y] = pick(rng, pool)
         const c = century(y)
         const near = shuffle(rng, [-2, -1, 1, 2].map(d => y + d * 100).filter(v => v !== 0 && Math.abs(v) < 2100)).slice(0, 5).map(century).filter(x => x !== c)
-        return { topic: 'Timelines', prompt: `In which century did the ${ev} take place?`, correct: c, wrong: near, hint: 'Anchor it to a famous date nearby.', explanation: `The ${ev}: ${when(y)}, in the ${c}.` }
+        return { topic: 'Timelines', prompt: `In which century did ${the(ev)} take place?`, correct: c, wrong: near, hint: 'Anchor it to a famous date nearby.', explanation: `The ${ev}: ${when(y)}, in the ${c}.` }
       }),
       g(level, 'Timelines', rng => {
-        const picked: [string, number][] = []
-        for (const [e, y] of shuffle(rng, YEARS)) {
-          if (picked.every(p => Math.abs(p[1] - y) >= 25)) picked.push([e, y])
-          if (picked.length === 4) break
+        // events from one era, so the order takes real reasoning rather than spotting an outlier
+        const window = level === 1 ? 260 : level === 2 ? 170 : 110
+        let picked: [string, number][] = []
+        for (let t = 0; t < 40 && picked.length < 4; t++) {
+          const [, anchor] = pick(rng, YEARS)
+          const near = shuffle(rng, YEARS.filter(e => Math.abs(e[1] - anchor) <= window))
+          const chosen: [string, number][] = []
+          for (const [e, y] of near) if (chosen.every(c => Math.abs(c[1] - y) >= 8)) chosen.push([e, y])
+          if (chosen.length >= 4) picked = chosen.slice(0, 4)
         }
+        if (picked.length < 4) picked = shuffle(rng, YEARS).slice(0, 4).map(e => [e[0], e[1]] as [string, number])
         const first = picked.reduce((m, x) => (x[1] < m[1] ? x : m))
+        const order = [...picked].sort((x, y) => x[1] - y[1]).map(p => `${the(p[0])} (${when(p[1])})`).join(', then ')
         return {
           topic: 'Timelines',
-          prompt: `Which of these happened earliest: ${picked.map(p => `the ${p[0]}`).join('; ')}?`,
-          correct: `the ${first[0]}`,
-          wrong: picked.filter(p => p !== first).map(p => `the ${p[0]}`),
-          hint: 'Place each event in its century first.',
-          explanation: `Earliest: the ${first[0]} (${when(first[1])}).`,
+          prompt: `Which of these happened first: ${picked.map(p => the(p[0])).join('; ')}?`,
+          correct: the(first[0]),
+          wrong: picked.filter(p => p !== first).map(p => the(p[0])),
+          hint: 'Anchor each event in its century, then compare neighbors.',
+          explanation: `In order: ${order}.`,
         }
       }),
     ]

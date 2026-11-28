@@ -1,7 +1,7 @@
-export type Subject = 'math' | 'english' | 'physics' | 'chem' | 'bio' | 'cs' | 'econ' | 'gov' | 'history' | 'humanities' | 'materials' | 'world'
+export type Subject = 'math' | 'english' | 'physics' | 'chem' | 'bio' | 'cs' | 'econ' | 'gov' | 'history' | 'humanities' | 'materials' | 'world' | 'pm' | 'org' | 'arch' | 'strategy'
 export type Level = 1 | 2 | 3
 
-export const SUBJECTS: Subject[] = ['math', 'english', 'physics', 'chem', 'bio', 'cs', 'materials', 'econ', 'gov', 'history', 'humanities', 'world']
+export const SUBJECTS: Subject[] = ['math', 'english', 'physics', 'chem', 'bio', 'cs', 'materials', 'econ', 'gov', 'history', 'humanities', 'world', 'pm', 'org', 'arch', 'strategy']
 export const LEVELS: Level[] = [1, 2, 3]
 
 export const SUBJECT_INFO: Record<Subject, { name: string; short: string; emoji: string; color: string; blurb: string }> = {
@@ -16,6 +16,10 @@ export const SUBJECT_INFO: Record<Subject, { name: string; short: string; emoji:
   gov: { name: 'Government & Politics', short: 'Gov', emoji: '⚖', color: '#c92a2a', blurb: 'US government and systems around the world' },
   history: { name: 'History', short: 'History', emoji: '⌛', color: '#8c6d46', blurb: 'US and world history, ancient to modern' },
   humanities: { name: 'Classics & Humanities', short: 'Classics', emoji: 'Ω', color: '#e64980', blurb: 'Great books, philosophy, religion, art' },
+  pm: { name: 'Product & Marketing', short: 'Product', emoji: '◎', color: '#d9480f', blurb: 'Discovery, positioning, pricing, metrics, go-to-market' },
+  org: { name: 'Organizations & Teams', short: 'Teams', emoji: '⚇', color: '#7048e8', blurb: 'Team dynamics, leadership, decisions, negotiation' },
+  arch: { name: 'Systems & Architecture', short: 'Systems', emoji: '⌘', color: '#1c7ed6', blurb: 'Enterprise architecture, APIs, data, security, IoT and edge' },
+  strategy: { name: 'Strategy & Finance', short: 'Strategy', emoji: '♞', color: '#2b8a3e', blurb: 'Competitive strategy, business models, accounting and valuation ideas' },
   world: { name: 'World Cultures & Geography', short: 'World', emoji: '🌍', color: '#15aabf', blurb: 'Places, peoples, languages, how cultures differ' },
 }
 
