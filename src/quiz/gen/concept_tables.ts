@@ -159,14 +159,14 @@ const FORMULAS: Row[] = [
   ['a Taylor series about a', 'f(x) = \\sum_{n=0}^{\\infty}\\dfrac{f^{(n)}(a)}{n!}(x-a)^n', 3], ['the derivative of eˣ', '\\dfrac{d}{dx}e^x = e^x', 1], ['the derivative of sin x', '\\dfrac{d}{dx}\\sin x = \\cos x', 1],
 ]
 const THEOREMS: Row[] = [
-  ['The Pythagorean theorem', 'in a right triangle, the squares of the legs sum to the square of the hypotenuse', 1], ['The fundamental theorem of arithmetic', 'every integer greater than 1 factors uniquely into primes', 2],
-  ['The fundamental theorem of algebra', 'every nonconstant polynomial has a root in the complex numbers', 2], ['The intermediate value theorem', 'a continuous function on an interval takes every value between its endpoint values', 2],
-  ['The mean value theorem', 'somewhere between two points the instantaneous rate equals the average rate', 2], ['The pigeonhole principle', 'if more items are put into fewer boxes, some box holds at least two', 1],
+  ['the Pythagorean theorem', 'in a right triangle, the squares of the legs sum to the square of the hypotenuse', 1], ['the fundamental theorem of arithmetic', 'every integer greater than 1 factors uniquely into primes', 2],
+  ['the fundamental theorem of algebra', 'every nonconstant polynomial has a root in the complex numbers', 2], ['the intermediate value theorem', 'a continuous function on an interval takes every value between its endpoint values', 2],
+  ['the mean value theorem', 'somewhere between two points the instantaneous rate equals the average rate', 2], ['the pigeonhole principle', 'if more items are put into fewer boxes, some box holds at least two', 1],
   ['Euclid’s theorem on primes', 'there are infinitely many prime numbers', 2], ['Gödel’s incompleteness theorems', 'any consistent formal system rich enough for arithmetic has true statements it cannot prove', 3],
-  ['Cantor’s diagonal argument', 'the real numbers cannot be listed: they are an uncountable infinity larger than the integers', 3], ['The four color theorem', 'any map can be colored with four colors so no neighbors match', 3],
-  ['Fermat’s Last Theorem', 'no positive integers satisfy aⁿ + bⁿ = cⁿ for n greater than 2', 3], ['The central limit theorem', 'averages of many independent samples tend toward a normal distribution', 2],
-  ['L’Hôpital’s rule', 'a limit of the form 0/0 or ∞/∞ can be found from the ratio of derivatives', 2], ['The triangle inequality', 'the direct path between two points is never longer than a detour', 1],
-  ['Stokes’ theorem', 'the circulation around a surface’s boundary equals the flux of the curl through the surface', 3], ['The law of large numbers', 'sample averages converge to the expected value as samples grow', 2],
+  ['Cantor’s diagonal argument', 'the real numbers cannot be listed: they are an uncountable infinity larger than the integers', 3], ['the four color theorem', 'any map can be colored with four colors so no neighbors match', 3],
+  ['Fermat’s Last Theorem', 'no positive integers satisfy aⁿ + bⁿ = cⁿ for n greater than 2', 3], ['the central limit theorem', 'averages of many independent samples tend toward a normal distribution', 2],
+  ['L’Hôpital’s rule', 'a limit of the form 0/0 or ∞/∞ can be found from the ratio of derivatives', 2], ['the triangle inequality', 'the direct path between two points is never longer than a detour', 1],
+  ['Stokes’ theorem', 'the circulation around a surface’s boundary equals the flux of the curl through the surface', 3], ['the law of large numbers', 'sample averages converge to the expected value as samples grow', 2],
 ]
 const MATHEMATICIANS: Row[] = [
   ['Euclid', 'the Elements, the foundation of axiomatic geometry', 1], ['Archimedes', 'the method of exhaustion and the principle of buoyancy', 2], ['Al-Khwarizmi', 'systematic algebra, from whose name the word “algorithm” derives', 2],

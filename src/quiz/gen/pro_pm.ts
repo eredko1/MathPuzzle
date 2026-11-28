@@ -22,9 +22,9 @@ const TERMS: Row[] = [
 ]
 
 const slots = {
-  product: ['a rugged handheld scanner', 'a cloud inventory dashboard', 'a shipping-label printer', 'a warehouse picking app', 'a mobile payments terminal', 'an RFID retail-tracking service', 'a smart-home thermostat', 'a language-learning app', 'a fleet-management platform', 'a hospital patient-ID wristband system'],
-  team: ['The product team', 'A young startup', 'Your team', 'The regional business unit', 'The platform group'],
-  buyer: ['warehouse managers', 'store associates', 'hospital nurses', 'field technicians', 'small-business owners', 'logistics planners', 'IT administrators'],
+  product: ['a rugged handheld scanner', 'a cloud inventory dashboard', 'a shipping-label printer', 'a warehouse picking app', 'a mobile payments terminal', 'an RFID retail-tracking service', 'a patient wristband system', 'a fleet-management platform', 'a field-service mobile app', 'a device-management console'],
+  buyer: ['warehouse managers', 'operations directors', 'logistics planners', 'warehouse associates', 'small-business owners', 'store managers', 'hospital nurses', 'dispatchers', 'field technicians', 'IT administrators'],
+  team: ['the product team', 'a young startup', 'your team', 'the regional business unit', 'the platform group'],
 }
 
 const CONCEPTS: Concept[] = [
@@ -70,7 +70,7 @@ const SEQUENCES: Sequence[] = [
 
 export const pmGens: Gen[] = [
   ...twoWay('Product & marketing concepts', TERMS, a => `Which of these best describes ${a}?`, (_, b) => `Which product or marketing concept is described as ${b}?`, 'Recall the standard PM definition.', 'Match the description to the term.'),
-  ...scenarioGens({ topic: 'Product scenarios', ask: 'Which concept best explains what is going on?', concepts: CONCEPTS, slots }),
+  ...scenarioGens({ topic: 'Product scenarios', ask: 'Which concept best explains what is going on?', concepts: CONCEPTS, slots, aligned: ['product', 'buyer'] }),
   ...groupGens(GROUPS),
   ...sequenceGens(SEQUENCES),
 ]

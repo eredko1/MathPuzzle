@@ -16,6 +16,11 @@ export function validate(q: Question) {
   const text = [q.prompt, q.hint, q.explanation, ...q.choices].join('\n')
   if (/NaN|undefined|Infinity|\[object|-0\b(?!\.)|\+ -|- -/.test(text)) fail(q, `suspicious text: ${text.match(/NaN|undefined|Infinity|\[object|-0\b|\+ -|- -/)![0]}`)
   if (!q.hint || !q.explanation) fail(q, 'missing hint/explanation')
+  // grammar lint for templated text: article collisions, stray mid-sentence capitals, doubled words
+  const prose = [q.prompt, ...q.choices].join('\n').replace(/`[^`]*`|\$[^$]*\$/g, '')
+  const bad = q.subject === 'english' ? null : prose.match(/\b(?:a|an|the) (?:The|A(?!\/)|An)\b|[a-z,] (?:The|A|An) (?:product|young|platform|regional|engineering|leadership|support|cross|newly|director|manager|VP|team|company|business)\b/) ?? prose.match(/\b(?:a|an) the\b|\b(the|of|to|in) \1\b/i)
+  if (bad) fail(q, `grammar lint: "${bad[0]}"`)
+  if (q.subject !== 'english' && /\bWhat does (?:The|A|An) /.test(q.prompt) || /\b(?:is|are) (?:the )?(?:the|a) (?:the|a) /i.test(q.prompt)) fail(q, 'grammar lint: article')
   for (const s of [q.prompt, q.explanation, q.hint, ...q.choices]) {
     for (const t of tokenize(s)) {
       if (t.k === 'math') {

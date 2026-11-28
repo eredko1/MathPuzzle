@@ -1,6 +1,6 @@
 import { BANKS } from './bank'
 import { GENS } from './gen'
-import { SUBJECTS, type Level, type Question, type Subject } from './types'
+import { SUBJECTS, type Kind, type Level, type Question, type Subject } from './types'
 import { build, hashString, pick, rngFor, shuffle } from './util'
 
 export * from './types'
@@ -60,7 +60,7 @@ export function makeQuestion(p: Pick): Question {
     const order = shuffle(rngFor(`bank:${p.subject}:${level}:${p.topic ?? ''}`), bank)
     const b = order[((p.cursor % order.length) + order.length) % order.length]
     const choices = shuffle(rng, [b.a, ...b.w])
-    q = { id: '', subject: p.subject, topic: b.t, level, prompt: b.q, choices, answer: choices.indexOf(b.a), hint: b.h, explanation: b.e }
+    q = { id: '', subject: p.subject, topic: b.t, level, prompt: b.q, choices, answer: choices.indexOf(b.a), hint: b.h, explanation: b.e, concept: `bank|${b.t}|${b.q}`, kind: 'recall' }
   } else {
     const gen = pick(rng, gens)
     q = build(rng, p.subject, level, gen.make(rng))
@@ -75,10 +75,10 @@ function bankShare(bank: number, gens: number) {
   return Math.min(0.75, Math.max(0.25, bank / (bank + gens * 40)))
 }
 
-function basePick(date: string, subject: Subject, attempt: number): Pick {
+function basePick(date: string, subject: Subject, attempt: number, minLevel: Level = 1): Pick {
   return {
     subject,
-    level: dailyLevel(date, subject),
+    level: Math.max(dailyLevel(date, subject), minLevel) as Level,
     seed: `daily:${date}:${subject}${attempt ? ':' + attempt : ''}`,
     cursor: dayNumber(date) + attempt * 7919,
   }
@@ -86,25 +86,62 @@ function basePick(date: string, subject: Subject, attempt: number): Pick {
 
 const EPOCH = dayNumber('2026-01-01')
 const dateOf = (day: number) => new Date(day * 86400000).toISOString().slice(0, 10)
-const history = new Map<Subject, { seen: Set<string>; picks: Pick[] }>()
+
+// How a day's question is shaped: mostly reasoning, with recall as the minority (when the subject has the content).
+const KIND_WEIGHTS: [Kind, number][] = [['scenario', 0.42], ['group', 0.1], ['sequence', 0.04], ['recall', 0.44]]
+const CONCEPT_WINDOW = 60 // days before the same underlying idea may return
+const TOPIC_WINDOW = 14
+const TOPIC_CAP = 3 // times one topic may appear within TOPIC_WINDOW days
+
+function targetKind(date: string, subject: Subject): Kind {
+  const have = new Set(GENS[subject].map(g => g.kind ?? 'recall'))
+  const x = rngFor(`dkind:${date}:${subject}`)()
+  let acc = 0
+  for (const [k, w] of KIND_WEIGHTS) {
+    acc += w
+    if (x < acc) return have.has(k) ? k : 'recall'
+  }
+  return 'recall'
+}
+
+interface DayState {
+  keys: Set<string>
+  concepts: string[]
+  topics: string[]
+  picks: Pick[]
+}
+const history = new Map<string, DayState>()
 
 /**
- * The day's pick for a subject. Walks forward from a fixed epoch so no prompt repeats on a later day
- * until a pool is truly exhausted. Deterministic: every device computes the same history.
+ * The day's pick for a subject. Walks forward from a fixed epoch so that no question repeats, the same idea
+ * (even phrased differently) stays away for 60 days, no topic dominates a fortnight, and the day’s shape
+ * (scenario / group / sequence / recall) follows a fixed mix. Deterministic: every device computes the same history.
  */
-export function dailyPick(date: string, subject: Subject): Pick {
+export function dailyPick(date: string, subject: Subject, minLevel: Level = 1): Pick {
   const d = dayNumber(date) - EPOCH
-  if (d < 0 || d > 4000) return basePick(date, subject, 0)
-  let h = history.get(subject)
-  if (!h) history.set(subject, (h = { seen: new Set(), picks: [] }))
+  if (d < 0 || d > 4000) return basePick(date, subject, 0, minLevel)
+  const hk = `${subject}:${minLevel}`
+  let h = history.get(hk)
+  if (!h) history.set(hk, (h = { keys: new Set(), concepts: [], topics: [], picks: [] }))
   while (h.picks.length <= d) {
     const day = dateOf(EPOCH + h.picks.length)
-    let pick = basePick(day, subject, 0)
-    for (let attempt = 0; attempt < 80; attempt++) {
-      pick = basePick(day, subject, attempt)
-      if (!h.seen.has(questionKey(makeQuestion(pick)))) break
+    const want = targetKind(day, subject)
+    let pick = basePick(day, subject, 0, minLevel)
+    let q = makeQuestion(pick)
+    let fallback: { pick: Pick; q: Question } | undefined
+    for (let attempt = 0; attempt < 90; attempt++) {
+      pick = basePick(day, subject, attempt, minLevel)
+      q = makeQuestion(pick)
+      if (h.keys.has(questionKey(q))) continue
+      const fresh = !h.concepts.slice(-CONCEPT_WINDOW).includes(q.concept)
+      const topicOk = h.topics.slice(-TOPIC_WINDOW).filter(t => t === q.topic).length < TOPIC_CAP
+      if (fresh && topicOk && (q.kind === want || attempt >= 45)) break
+      if (!fallback && fresh) fallback = { pick, q }
+      if (attempt === 89 && fallback) ({ pick, q } = fallback)
     }
-    h.seen.add(questionKey(makeQuestion(pick)))
+    h.keys.add(questionKey(q))
+    h.concepts.push(q.concept)
+    h.topics.push(q.topic)
     h.picks.push(pick)
   }
   return h.picks[d]

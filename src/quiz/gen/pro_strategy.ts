@@ -22,8 +22,8 @@ const TERMS: Row[] = [
 ]
 
 const slots = {
-  firm: ['the company', 'a mid-sized manufacturer', 'the startup', 'the regional retailer', 'a logistics firm', 'the hardware maker'],
-  market: ['the handheld-device market', 'the cloud software market', 'the grocery industry', 'the budget airline sector', 'the smartphone accessories market'],
+  firm: ['a handheld-device maker', 'a cloud software company', 'a regional grocer', 'a low-fare carrier', 'a phone-accessory brand', 'a logistics firm'],
+  market: ['the rugged-mobile market', 'the enterprise software market', 'the grocery industry', 'the budget airline sector', 'the accessories market', 'the freight and delivery market'],
 }
 
 const CONCEPTS: Concept[] = [
@@ -34,7 +34,7 @@ const CONCEPTS: Concept[] = [
   { name: 'Cost leadership', level: 2, hint: 'Lowest-cost producer.', why: 'it wins by operating at lower cost than anyone else and pricing accordingly.', templates: ['{firm} wins in {market} by relentlessly cutting costs, with no frills and the lowest prices in the industry.'] },
   { name: 'Differentiation', level: 2, hint: 'Customers pay more for something unique.', why: 'it earns a premium by offering something customers see as distinctive.', templates: ['{firm} charges well above rivals in {market} because customers value its design, reliability and service.'] },
   { name: 'Focus strategy', level: 2, hint: 'A narrow niche.', why: 'it serves one segment better than broad competitors can.', templates: ['{firm} ignores the broad market and serves only hospital pharmacies, tailoring everything to that one segment.'] },
-  { name: 'Blue Ocean strategy', level: 2, hint: 'Escaping a crowded fight.', why: 'it creates new demand in uncontested space rather than competing for existing demand.', templates: ['Instead of fighting for share in a crowded {market}, {firm} invents a new category that appeals to people who never bought before.'] },
+  { name: 'Blue Ocean strategy', level: 2, hint: 'Escaping a crowded fight.', why: 'it creates new demand in uncontested space rather than competing for existing demand.', templates: ['Instead of fighting for share in {market}, a crowded field, {firm} invents a new category that appeals to people who never bought before.'] },
   { name: 'Threat of substitutes', level: 2, hint: 'A different thing meeting the same need.', why: 'alternative products from other industries cap prices and profits.', templates: ['Video calls steadily replace business flights, and airlines find they cannot raise prices on routes that executives used to fly.'] },
   { name: 'Bargaining power of buyers', level: 2, hint: 'Customers hold the leverage.', why: 'concentrated, informed buyers push prices down and demands up.', templates: ['A single giant retailer buys most of {firm}’s output and demands lower prices every year, threatening to switch suppliers.'] },
   { name: 'Bargaining power of suppliers', level: 2, hint: 'Suppliers hold the leverage.', why: 'few suppliers with unique inputs can raise prices or squeeze margins.', templates: ['Only one company makes the key chip {firm} needs, and it raises prices at will while {firm} has no alternative.'] },
@@ -68,7 +68,7 @@ const SEQUENCES: Sequence[] = [
 
 export const strategyGens: Gen[] = [
   ...twoWay('Strategy & finance concepts', TERMS, a => `Which of these best describes ${a}?`, (_, b) => `Which business concept is described as ${b}?`, 'Recall the MBA definition.', 'Match the description to the term.'),
-  ...scenarioGens({ topic: 'Strategy scenarios', ask: 'Which concept best explains what is going on?', concepts: CONCEPTS, slots }),
+  ...scenarioGens({ topic: 'Strategy scenarios', ask: 'Which concept best explains what is going on?', concepts: CONCEPTS, slots, aligned: ['firm', 'market'] }),
   ...groupGens(GROUPS),
   ...sequenceGens(SEQUENCES),
 ]

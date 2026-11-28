@@ -58,11 +58,11 @@ function pickSection(section: SatSection, k: number, rng: Rng, used: Set<string>
       const b = chosen.item
       used.add(`p:${b.q}`)
       const choices = shuffle(rng, [b.a, ...b.w])
-      q = { id: '', subject: 'english', topic: b.t, level: tier, prompt: b.q, choices, answer: choices.indexOf(b.a), hint: b.h, explanation: b.e }
+      q = { id: '', subject: 'english', topic: b.t, level: tier, prompt: b.q, choices, answer: choices.indexOf(b.a), hint: b.h, explanation: b.e, concept: `bank|${b.t}|${b.q}`, kind: 'recall' }
     } else {
       // regenerate until this exact prompt hasn't appeared in the test yet
       let spec = chosen.gen!.make(rng)
-      for (let i = 0; i < 12 && (used.has(`p:${spec.prompt}`) || avoid?.(spec.prompt)); i++) spec = chosen.gen!.make(rng)
+      for (let i = 0; i < 12 && (used.has(`p:${spec.prompt}`) || avoid?.(`${spec.prompt}‖${spec.correct}`)); i++) spec = chosen.gen!.make(rng)
       used.add(`p:${spec.prompt}`)
       q = build(rng, section === 'math' ? 'math' : 'english', tier, spec)
     }

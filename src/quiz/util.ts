@@ -142,6 +142,8 @@ export function build(rng: Rng, subject: Subject, level: Level, s: Spec): Questi
     answer: order.indexOf(s.correct),
     hint: s.hint,
     explanation: s.explanation,
+    concept: s.concept ?? s.explanation,
+    kind: s.kind ?? 'recall',
     check: s.check,
   }
 }
