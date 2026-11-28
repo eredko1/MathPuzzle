@@ -45,7 +45,7 @@ Integrate the inside variable first (treating the other as a constant), then the
 ! Sketch the region first. Most mistakes are wrong limits, not wrong algebra.
 
 ## Polar coordinates for circles
-Over a disk or wedge, switch to $x = r\\cos\\theta,\; y = r\\sin\\theta$. The area element becomes
+Over a disk or wedge, switch to $x = r\\cos\\theta,\\quad y = r\\sin\\theta$. The area element becomes
 
 $$dA = r\\,dr\\,d\\theta$$
 

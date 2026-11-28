@@ -42,7 +42,7 @@ function formulas(topic: string, rows: Row[]): Gen[] {
       }),
       g(level, topic, rng => {
         const [name, tex] = pick(rng, pool)
-        return { topic, prompt: `What is the name of this result? ${M(tex)}`, correct: name, wrong: take(rng, rows, r => r[0] === name, 5).map(r => r[0]), hint: 'Think about where you have seen it.', explanation: `${M(tex)} is ${name}.` }
+        return { topic, prompt: `Which law, quantity or result does this expression state? ${M(tex)}`, correct: name, wrong: take(rng, rows, r => r[0] === name, 5).map(r => r[0]), hint: 'Think about where you have seen it.', explanation: `${M(tex)} is ${name}.` }
       }),
     ]
   })
@@ -80,7 +80,7 @@ const PHENOMENA: Row[] = [
 const physics: Gen[] = [
   ...formulas('Physics equations', PHYS_EQ),
   ...twoWay('Physicists', PHYSICISTS, a => `What is ${a} best known for?`, b => `Who is best known for ${b}?`, 'Recall the era and field.', 'Match the achievement to the scientist.'),
-  ...twoWay('Everyday physics', PHENOMENA, a => a, b => `Which phenomenon is explained by this: ${b}?`, 'Think about the physical principle.', 'Match the principle to the phenomenon.'),
+  ...twoWay('Everyday physics', PHENOMENA, a => a, b => `Which everyday question is answered by this explanation: ${b}?`, 'Think about the physical principle.', 'Match the principle to the phenomenon.'),
 ]
 
 // ============================================================ CHEMISTRY
@@ -163,7 +163,7 @@ const THEOREMS: Row[] = [
   ['The fundamental theorem of algebra', 'every nonconstant polynomial has a root in the complex numbers', 2], ['The intermediate value theorem', 'a continuous function on an interval takes every value between its endpoint values', 2],
   ['The mean value theorem', 'somewhere between two points the instantaneous rate equals the average rate', 2], ['The pigeonhole principle', 'if more items are put into fewer boxes, some box holds at least two', 1],
   ['Euclid’s theorem on primes', 'there are infinitely many prime numbers', 2], ['Gödel’s incompleteness theorems', 'any consistent formal system rich enough for arithmetic has true statements it cannot prove', 3],
-  ['Cantor’s theorem', 'the real numbers cannot be listed: they are an uncountable infinity larger than the integers', 3], ['The four color theorem', 'any map can be colored with four colors so no neighbors match', 3],
+  ['Cantor’s diagonal argument', 'the real numbers cannot be listed: they are an uncountable infinity larger than the integers', 3], ['The four color theorem', 'any map can be colored with four colors so no neighbors match', 3],
   ['Fermat’s Last Theorem', 'no positive integers satisfy aⁿ + bⁿ = cⁿ for n greater than 2', 3], ['The central limit theorem', 'averages of many independent samples tend toward a normal distribution', 2],
   ['L’Hôpital’s rule', 'a limit of the form 0/0 or ∞/∞ can be found from the ratio of derivatives', 2], ['The triangle inequality', 'the direct path between two points is never longer than a detour', 1],
   ['Stokes’ theorem', 'the circulation around a surface’s boundary equals the flux of the curl through the surface', 3], ['The law of large numbers', 'sample averages converge to the expected value as samples grow', 2],

@@ -41,6 +41,9 @@ function pool(subject: Subject, level: Level, topic?: string) {
 }
 
 /** Build the question for a pick. Deterministic. Falls back to nearby levels if a pool is empty. */
+/** Identity of a question for no-repeat tracking: the stem plus the correct answer (so one stem with new content differs). */
+export const questionKey = (q: Question) => `${q.prompt}‖${q.choices[q.answer]}`
+
 export function makeQuestion(p: Pick): Question {
   let { gens, bank } = pool(p.subject, p.level, p.topic)
   let level = p.level
@@ -99,9 +102,9 @@ export function dailyPick(date: string, subject: Subject): Pick {
     let pick = basePick(day, subject, 0)
     for (let attempt = 0; attempt < 80; attempt++) {
       pick = basePick(day, subject, attempt)
-      if (!h.seen.has(makeQuestion(pick).prompt)) break
+      if (!h.seen.has(questionKey(makeQuestion(pick)))) break
     }
-    h.seen.add(makeQuestion(pick).prompt)
+    h.seen.add(questionKey(makeQuestion(pick)))
     h.picks.push(pick)
   }
   return h.picks[d]
@@ -122,7 +125,7 @@ export function dailySubjects(date: string, chosen: Subject[], size: number): Su
 export function freshPractice(subject: Subject, level: Level, topic: string | undefined, isSeen: (prompt: string) => boolean): Pick {
   let pick = practicePick(subject, level, topic)
   for (let i = 0; i < 40; i++) {
-    if (!isSeen(makeQuestion(pick).prompt)) return pick
+    if (!isSeen(questionKey(makeQuestion(pick)))) return pick
     pick = practicePick(subject, level, topic)
   }
   return pick

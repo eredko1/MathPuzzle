@@ -404,7 +404,7 @@ Climate and energy shape settlement: the Sahel's drought belt, oil under the Gul
 ## Time zones, borders, and languages
 Many borders follow rivers and mountains; others were drawn by colonial powers across ethnic lines, which is a source of continuing tension in parts of Africa and the Middle East. Learn a map, and the news starts to make sense.`,
     quiz: [
-      ['Geography lesson', 1, 'Which chokepoint carries a large share of the world’s seaborne oil?', 'Strait of Hormuz', ['Strait of Gibraltar', 'Bering Strait', 'Strait of Dover'], 'Between Iran and Oman.', 'The Persian Gulf’s outlet.'],
+      ['Geography lesson', 1, 'Which narrow strait at the mouth of the Persian Gulf carries a large share of the world’s seaborne oil?', 'Strait of Hormuz', ['Strait of Gibraltar', 'Bering Strait', 'Strait of Dover'], 'Between Iran and Oman.', 'The Persian Gulf’s outlet.'],
       ['Geography lesson', 1, 'The Panama Canal connects', 'the Atlantic and Pacific oceans', ['the Mediterranean and Red Seas', 'the Black and Caspian Seas', 'the Baltic and North Seas'], 'Central America.', 'It shortens routes between coasts.'],
       ['Geography lesson', 1, 'Early civilizations clustered along rivers mainly because rivers supplied', 'water, fertile silt and transport', ['mountains', 'defense from the sea', 'iron ore'], 'Think of the Nile.', 'Farming surpluses support cities.'],
       ['Geography lesson', 1, 'The Strait of Malacca is important because it', 'links the Indian Ocean to the Pacific for East Asian trade', ['borders the Arctic', 'connects the Mediterranean and the Atlantic', 'lies in the Caribbean'], 'Singapore sits at its end.', 'A huge fraction of Asia’s trade passes through it.'],

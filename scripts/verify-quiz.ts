@@ -1,6 +1,6 @@
 // Stress-tests the quiz engine: structural validity, LaTeX renders, numeric cross-checks,
 // and how many distinct questions a player would see across two years of daily play.
-import { SUBJECTS, dailyPick, makeQuestion, practicePick, topicsFor } from '../src/quiz'
+import { SUBJECTS, dailyPick, makeQuestion, practicePick, questionKey, topicsFor } from '../src/quiz'
 import { GENS } from '../src/quiz/gen'
 import { BANKS } from '../src/quiz/bank'
 import { rngFor } from '../src/quiz/util'
@@ -39,7 +39,7 @@ for (const subject of SUBJECTS) {
     const date = new Date(start + d * 86400000).toISOString().slice(0, 10)
     try {
       const q = makeQuestion(dailyPick(date, subject))
-      seen.add(q.prompt)
+      seen.add(questionKey(q))
       perLevel[q.level]++
     } catch (e) {
       fail(null, `${subject} daily ${date} threw: ${(e as Error).message.slice(0, 140)}`)

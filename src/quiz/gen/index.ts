@@ -11,6 +11,11 @@ import { factGens } from './facts'
 import { tableGens } from './tables'
 import { conceptGens } from './concept_tables'
 import { moreTableGens } from './tables_more'
+import { coreForms } from './forms_core'
+import { pmGens } from './pro_pm'
+import { orgGens } from './pro_org'
+import { archGens } from './pro_arch'
+import { strategyGens } from './pro_strategy'
 import { calc1 } from './math2'
 import { upper } from './math3'
 
@@ -21,12 +26,13 @@ import { upper } from './math3'
  * practice pools. (The SAT test mode has its own, deliberately computational, pools.)
  */
 const KEEP: Partial<Record<Subject, string[]>> = {
-  math: ['Derivative rules', 'Unit circle', 'Trigonometry', 'Exponent rules', 'Complex numbers', 'Parabolas', 'Circles', 'Limits', 'Critical points (2 variables)', 'Change of variables', 'Laplace transforms', 'Second-order ODEs', 'Series convergence', 'Radius of convergence', 'Rank & nullity', 'Logarithms', 'Absolute value', 'Rational functions', 'Transformations', 'Quadratics', 'Polar & complex'],
-  physics: ['Coulomb’s law', 'Rolling motion', 'Controls: second-order systems', 'Op-amps', 'Buckling', 'Units'],
-  chem: ['pH', 'Rate laws', 'Empirical formulas', 'Periodic table'],
-  bio: ['Monohybrid crosses', 'DNA base pairing', 'Transcription', 'Energy flow', 'Dihybrid crosses', 'Genetic code', 'Mutations', 'Human body'],
+  // second pass (after the owner-critic review): algebra drills, plug-and-chug and arithmetic tracing are out
+  math: ['Derivative rules', 'Unit circle', 'Trigonometry', 'Parabolas', 'Circles', 'Critical points (2 variables)', 'Change of variables', 'Laplace transforms', 'Second-order ODEs', 'Series convergence', 'Radius of convergence', 'Rank & nullity', 'Rational functions', 'Transformations'],
+  physics: ['Rolling motion', 'Controls: second-order systems', 'Units'],
+  chem: ['Periodic table'],
+  bio: ['Monohybrid crosses', 'DNA base pairing', 'Dihybrid crosses', 'Genetic code', 'Human body'],
 }
-const RETIRE_CS = ['Binary & number systems', 'Bits & data', 'Binary search', 'Bitwise operations', 'Shortest paths', 'Dynamic programming', 'Hashing & collisions']
+const RETIRE_CS = ['Binary & number systems', 'Bits & data', 'Binary search', 'Bitwise operations', 'Shortest paths', 'Dynamic programming', 'Hashing & collisions', 'Loop tracing', 'Integer division & modulo', 'Operator precedence', 'Array tracing', 'Nested loops', 'Sorting passes', 'Graph traversal', 'Recurrences']
 const concept = (subject: Subject, list: Gen[]) => {
   if (subject === 'cs') return list.filter(g => !RETIRE_CS.includes(g.topic))
   const keep = KEEP[subject]
@@ -47,6 +53,10 @@ const ALL: Record<Subject, Gen[]> = {
   history: [...tableGens.history, ...moreTableGens.history],
   humanities: [...tableGens.humanities, ...moreTableGens.humanities],
   world: [...tableGens.world, ...moreTableGens.world],
+  pm: pmGens,
+  org: orgGens,
+  arch: archGens,
+  strategy: strategyGens,
 }
 
 const EXTRA: Partial<Record<Subject, Gen[]>> = {
@@ -54,4 +64,4 @@ const EXTRA: Partial<Record<Subject, Gen[]>> = {
   physics: [...conceptGens.physics, ...moreTableGens.physics],
   chem: [...conceptGens.chem, ...moreTableGens.chem],
 }
-export const GENS: Record<Subject, Gen[]> = Object.fromEntries((Object.keys(ALL) as Subject[]).map(s => [s, [...concept(s, ALL[s]), ...(EXTRA[s] ?? [])]])) as Record<Subject, Gen[]>
+export const GENS: Record<Subject, Gen[]> = Object.fromEntries((Object.keys(ALL) as Subject[]).map(s => [s, [...concept(s, ALL[s]), ...(EXTRA[s] ?? []), ...(coreForms[s] ?? [])]])) as Record<Subject, Gen[]>
