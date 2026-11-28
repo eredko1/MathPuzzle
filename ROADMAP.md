@@ -5,30 +5,36 @@ Open the app every morning for 1–5 minutes and feel a little sharper: remember
 decades ago (10th grade, an engineering degree), keep skills current, or learn something new.
 Breadth *and* depth, with the feel of being back in school. It should work on any device.
 
-## What exists today (merged, live at math-crosswords.vercel.app)
-- **Crosswords** tab (the original game) and a **Daily Quiz** tab.
-- Daily Quiz: one multiple-choice question per subject per day (Math to Calc 3/4, English, Physics &
-  Engineering, Chemistry, Biology, CS), practice by subject/level/topic, two-step hints, explanations,
-  streaks, weak-spot tracking. ~210 generators + ~300 hand-written questions; no repeats across 2 years for
-  most subjects (English is thinnest).
-- **SAT Practice Test**: 5/10/15/20 questions, optional timing, estimated 400–1600 score with range,
-  section scores and percentile, answer review, save/resume. Generic engine in `src/quiz/test.ts` and
-  `src/Test.tsx` (meant to be reused, e.g. for an IQ-style test).
+## What exists today (merged, live at math-quiz-neon.vercel.app)
+- **Crosswords** tab (the original game), **Daily Quiz** tab and **Learn** tab.
+- **Daily Quiz**: a personal daily mix of 3/6/9/12 questions drawn from the subjects you choose (profile screen, `mc.profile`)
+  across **12 subjects**: Math (to Calc 3/4, linear algebra, DEs), English, Physics & Engineering, Chemistry, Biology,
+  Computer Science, Materials Science, Economics, Government & Politics, History, Classics & Humanities, World Cultures &
+  Geography. Practice by subject/level/topic, two-step hints, explanations, streaks, weak-spot tracking, seen-tracking so
+  practice never repeats a question.
+- **House rule: concept-only.** A question must be answerable by recognising an idea, not by pen, paper or calculator.
+  `src/quiz/gen/index.ts` keeps a whitelist (`KEEP`) of generators that pass that test; computational generators are retired
+  from the daily/practice pools. (The SAT test has its own deliberately computational pools.) `scripts/scan-calc.ts` is the
+  heuristic check (currently ~3% flagged, all mental-math sized).
+- **Learn mode**: 58 short lessons (2–5 min) with math, code, callouts and a 4-question "check yourself" quiz; lesson of the
+  day; progress saved (`mc.learn`). Lesson quizzes also feed the practice pools (`lessonBank` in `src/learn/lessons.ts`).
+  Content lives in `src/learn/content/*.ts`; `scripts/verify-lessons.ts` validates it.
+- **SAT Practice Test**: 5/10/15/20 questions, optional timing, estimated 400–1600 score with range, section scores and
+  percentile, review, save/resume. Generic engine in `src/quiz/test.ts` and `src/Test.tsx` (reusable for an IQ-style test).
 - Responsive from 280px to 2560px, light/dark, large text, keyboard, reduced motion.
+- Pool depth (distinct daily questions over 730 days): math 713, english 730, bio 730, cs 730, history 730, world ~510,
+  chem ~490, physics ~440, humanities ~330, gov ~210, econ ~200, materials ~190. **The last six are the thin ones**: add more
+  rows to `src/quiz/gen/tables*.ts` and `src/quiz/bank/*` (and lessons) first.
 
 ## Requested next (in the owner's words, roughly in order)
-1. **Learn mode ("lectures")**: per topic, a short lesson, then a quiz on exactly that lesson.
-   - Example: *Sorting* → "here is bubble sort, here is how you implement it" → quiz: "what must change in this
-     loop to sort descending?"
-   - Example: *C strings* → "how do you read a string in C? like this" → quiz on it.
-   - Every area (math, physics, chem, bio, CS, engineering, new subjects) gets lessons plus matching quizzes.
+1. **More depth and freshness** in materials, economics, government, humanities, physics, chemistry (target 700+ distinct each),
+   and more lessons (target ~80): a "personalized learning platform" feel.
 2. **Teaching mode**: on any question, an "explain it / how to solve it" walkthrough (step by step).
-3. **Coding mode**: given a snippet, work out its output; find and fix the bug; "what change makes it do X?".
-4. **A lot more questions** (especially English, conceptual/engineering, and the new subjects).
-5. **New subjects**: Materials Science (crystal lattices: FCC/BCC/HCP, packing fraction, density from lattice
-   parameter, Miller indices, Bragg's law, defects, phase diagrams, stress–strain...), Political Science, History,
-   and other 10th-grade / Stony Brook-engineering-era topics. Chemistry needs more depth.
-6. **IQ-style test** (reusing the test engine) after the SAT work.
+3. **Coding mode**: given a snippet, work out its output; find and fix the bug; "what change makes it do X?" (C important).
+4. **Daily ritual**: one "Today" session of 1–5 minutes mixing review, a new question and a mini-lesson; spaced repetition of misses.
+5. **Personal profile**: interests, level per subject, goals; recommend lessons from weak spots (product/engineering background,
+   loves travel and cultures: lean into global perspective).
+6. **IQ-style test** (reusing the test engine).
 
 ## Design notes for whoever builds this
 - Subjects live in `src/quiz/types.ts` (`Subject`, `SUBJECT_INFO`); content in `src/quiz/gen/*` (generators:
