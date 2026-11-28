@@ -107,48 +107,64 @@ function targetKind(date: string, subject: Subject): Kind {
 }
 
 interface DayState {
+  /** question key → day index it was last shown */
   keys: Map<string, number>
-  concepts: string[]
-  topics: string[]
-  picks: Pick[]
+  /** concept → day index it was last shown */
+  concepts: Map<string, number>
+  topics: { day: number; topic: string }[]
+  picks: Map<number, Pick>
+  next: number
 }
 const history = new Map<string, DayState>()
 
+export interface MixContext {
+  subjects: Subject[]
+  size: number
+}
+
 /**
- * The day's pick for a subject. Walks forward from a fixed epoch so that no question repeats, the same idea
- * (even phrased differently) stays away for 60 days, no topic dominates a fortnight, and the day’s shape
- * (scenario / group / sequence / recall) follows a fixed mix. Deterministic: every device computes the same history.
+ * The day's pick for a subject. Walks forward from a fixed epoch, advancing only on the days the subject is really
+ * in the player's mix, so pools last twice as long. Rules: a recall question never repeats; the same idea stays away
+ * (60 days for recall ideas, less for scenarios that have several phrasings); no topic dominates a fortnight; the day's
+ * shape follows a fixed scenario/group/sequence/recall mix. When a pool runs dry the least-recently-shown candidate wins,
+ * never a random one. Deterministic: every device computes the same history for the same profile.
  */
-export function dailyPick(date: string, subject: Subject, minLevel: Level = 1): Pick {
+export function dailyPick(date: string, subject: Subject, minLevel: Level = 1, mix?: MixContext): Pick {
   const d = dayNumber(date) - EPOCH
   if (d < 0 || d > 4000) return basePick(date, subject, 0, minLevel)
-  const hk = `${subject}:${minLevel}`
+  const hk = `${subject}:${minLevel}:${mix ? mix.subjects.join(',') + ':' + mix.size : '*'}`
   let h = history.get(hk)
-  if (!h) history.set(hk, (h = { keys: new Map(), concepts: [], topics: [], picks: [] }))
-  while (h.picks.length <= d) {
-    const day = dateOf(EPOCH + h.picks.length)
+  if (!h) history.set(hk, (h = { keys: new Map(), concepts: new Map(), topics: [], picks: new Map(), next: 0 }))
+  for (; h.next <= d; h.next++) {
+    const di = h.next
+    const day = dateOf(EPOCH + di)
+    if (mix && !dailySubjects(day, mix.subjects, mix.size).includes(subject)) continue
     const want = targetKind(day, subject)
-    let pick = basePick(day, subject, 0, minLevel)
-    let q = makeQuestion(pick)
-    let fallback: { pick: Pick; q: Question } | undefined
-    for (let attempt = 0; attempt < 90; attempt++) {
-      pick = basePick(day, subject, attempt, minLevel)
-      q = makeQuestion(pick)
-      // recall questions never repeat; scenario-style ones (a smaller authored pool) may return after ~5 months
-      const last = h.keys.get(questionKey(q))
-      if (last !== undefined && (q.kind === 'recall' || h.picks.length - last < REPEAT_AFTER)) continue
-      const fresh = !h.concepts.slice(-CONCEPT_WINDOW[q.kind]).includes(q.concept)
-      const topicOk = q.kind !== 'recall' || h.topics.slice(-TOPIC_WINDOW).filter(t => t === q.topic).length < TOPIC_CAP
-      if (fresh && topicOk && (q.kind === want || attempt >= 45)) break
-      if (!fallback && fresh) fallback = { pick, q }
-      if (attempt === 89 && fallback) ({ pick, q } = fallback)
+    let best: { pick: Pick; q: Question; score: number } | undefined
+    let chosen: { pick: Pick; q: Question } | undefined
+    for (let attempt = 0; attempt < 90 && !chosen; attempt++) {
+      const pick = basePick(day, subject, attempt, minLevel)
+      const q = makeQuestion(pick)
+      const k = questionKey(q)
+      const keyAge = h.keys.has(k) ? di - h.keys.get(k)! : Infinity
+      const conceptAge = h.concepts.has(q.concept) ? di - h.concepts.get(q.concept)! : Infinity
+      const keyOk = keyAge === Infinity || (q.kind !== 'recall' && keyAge >= REPEAT_AFTER)
+      const topicOk = q.kind !== 'recall' || h.topics.filter(t => di - t.day <= TOPIC_WINDOW && t.topic === q.topic).length < TOPIC_CAP
+      if (keyOk && conceptAge >= CONCEPT_WINDOW[q.kind] && topicOk && (q.kind === want || attempt >= 45)) chosen = { pick, q }
+      else {
+        // fallback ranking: wanted kind first, then the idea shown longest ago
+        const score = (q.kind === want ? 1e6 : 0) + Math.min(keyAge === Infinity ? 1e5 : keyAge * (q.kind === 'recall' ? 0 : 1), conceptAge === Infinity ? 1e5 : conceptAge) - (keyOk ? 0 : 5e5)
+        if (!best || score > best.score) best = { pick, q, score }
+      }
     }
-    h.keys.set(questionKey(q), h.picks.length)
-    h.concepts.push(q.concept)
-    h.topics.push(q.topic)
-    h.picks.push(pick)
+    const { pick, q } = chosen ?? best!
+    h.keys.set(questionKey(q), di)
+    h.concepts.set(q.concept, di)
+    h.topics.push({ day: di, topic: q.topic })
+    if (h.topics.length > 80) h.topics.shift()
+    h.picks.set(di, pick)
   }
-  return h.picks[d]
+  return h.picks.get(d) ?? basePick(date, subject, 0, minLevel)
 }
 
 export function practicePick(subject: Subject, level: Level, topic?: string): Pick {

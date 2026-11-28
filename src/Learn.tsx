@@ -153,7 +153,7 @@ export default function LearnApp(props: { mode: Mode; onMode: (m: Mode) => void;
         <span className="subject-badge">{info.emoji}</span>
         <span className="lesson-text">
           <span className="lesson-title">{l.title}</span>
-          <span className="lesson-sub">{l.summary}</span>
+          <span className="lesson-sub"><Rich text={l.summary} md /></span>
           <span className="lesson-meta">
             {info.short} · {l.minutes} min · {LEVEL_NAMES[l.level]}
           </span>
@@ -188,7 +188,7 @@ export default function LearnApp(props: { mode: Mode; onMode: (m: Mode) => void;
           <div>
             <div className="card-kicker">Lesson of the day · {SUBJECT_INFO[lessonOfDay.subject].short}</div>
             <div className="card-title">{lessonOfDay.title}</div>
-            <div className="card-sub">{lessonOfDay.minutes} min · {lessonOfDay.summary}</div>
+            <div className="card-sub">{lessonOfDay.minutes} min · <Rich text={lessonOfDay.summary} md /></div>
           </div>
           <Icon name="next" />
         </button>

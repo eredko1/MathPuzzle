@@ -153,8 +153,8 @@ const LINES: Row[] = [
 // ======================================================= Materials science
 const ALLOYS: Row[] = [
   ['brass', 'copper and zinc', 1], ['bronze', 'copper and tin', 1], ['steel', 'iron with a small amount of carbon', 1], ['stainless steel', 'iron with chromium (and often nickel)', 1], ['traditional solder', 'tin and lead', 2],
-  ['sterling silver', 'silver with a little copper', 2], ['cast iron', 'iron with roughly 2 to 4 percent carbon', 2], ['nichrome', 'nickel and chromium', 3], ['pewter', 'mostly tin with small amounts of antimony and copper', 3], ['duralumin', 'aluminum with copper (and magnesium)', 3],
-  ['18-karat gold', 'about 75 percent gold with other metals', 2], ['amalgam', 'mercury alloyed with another metal', 3], ['Invar', 'iron and nickel, with very low thermal expansion', 3], ['Inconel', 'a nickel–chromium superalloy for extreme heat', 3], ['white gold', 'gold alloyed with white metals such as palladium or nickel', 2],
+  ['sterling silver', 'silver with a little copper', 2], ['cast iron', 'iron with roughly 2 to 4 percent carbon', 2], ['nichrome', 'nickel and chromium, the classic heating-element wire', 3], ['pewter', 'mostly tin with small amounts of antimony and copper', 3], ['duralumin', 'aluminum with copper (and magnesium)', 3],
+  ['18-karat gold', 'about 75 percent gold with other metals', 2], ['amalgam', 'mercury alloyed with another metal', 3], ['Invar', 'iron and nickel, with very low thermal expansion', 3], ['Inconel', 'a nickel-based superalloy used in jet engines and turbines', 3], ['white gold', 'gold alloyed with white metals such as palladium or nickel', 2],
 ]
 const MATERIALS_USES: Row[] = [
   ['Kevlar', 'a strong aramid fiber used in body armor', 1], ['Teflon (PTFE)', 'a slippery polymer used for non-stick coatings', 1], ['polyethylene', 'the most common plastic, used in bags and bottles', 1], ['PVC', 'a rigid plastic used for pipes and window frames', 1],
@@ -236,7 +236,7 @@ export const moreTableGens: Record<'world' | 'econ' | 'gov' | 'history' | 'human
   ],
   history: [
     ...mk('Empires', EMPIRES, a => `Which of these best describes ${a}?`, b => `Which empire matches this description: ${b}?`, 'Recall its era and region.', 'Match the description to the empire.'),
-    ...mk('Inventions and discoveries', INVENTIONS, a => `Who is credited with ${a}?`, b => `${b} is credited with which invention or discovery?`, 'Recall the era.', 'Match the person to their achievement.'),
+    ...mk('Inventions and discoveries', INVENTIONS, a => `Who is credited with ${a}?`, b => `Which invention or discovery is credited to ${b}?`, 'Recall the era.', 'Match the person to their achievement.'),
     ...mk('Wars and conflicts', WARS, a => `Which of these best describes ${a}?`, b => `Which war matches this description: ${b}?`, 'Recall the era and the sides.', 'Match the description to the war.'),
   ],
   humanities: [
@@ -259,7 +259,7 @@ export const moreTableGens: Record<'world' | 'econ' | 'gov' | 'history' | 'human
   ],
   chem: [
     ...mk('Reactions and families', CHEM_VOCAB, a => `Which of these best describes ${a}?`, b => `Which term describes ${b}?`, 'Recall the chemistry definition.', 'Match the description to the term.'),
-    ...mk('Everyday chemistry', EVERYDAY_CHEM, a => `Why is it that ${a}?`, b => `Which everyday observation is explained by this: ${b}?`, 'Think about what molecules are doing.', 'Think about the chemistry behind the observation.'),
+    ...mk('Everyday chemistry', EVERYDAY_CHEM, a => `What explains the fact that ${a}?`, b => `Which everyday observation is explained by this: ${b}?`, 'Think about what molecules are doing.', 'Think about the chemistry behind the observation.'),
   ],
 }
 

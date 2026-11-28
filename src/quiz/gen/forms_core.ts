@@ -205,7 +205,7 @@ const GROUPS: Record<string, Group[]> = {
 const SEQS: Record<string, Sequence[]> = {
   bio: [
     { topic: 'Biology frameworks', label: 'the phases of mitosis', level: 2, items: ['prophase', 'metaphase', 'anaphase', 'telophase'], extra: ['interphase', 'synapsis'] },
-    { topic: 'Biology frameworks', label: 'the central dogma of molecular biology', level: 1, items: ['DNA', 'RNA', 'protein'], extra: ['lipid', 'sugar', 'enzyme'] },
+    { topic: 'Biology frameworks', label: 'the central dogma of molecular biology', level: 1, items: ['DNA', 'RNA', 'protein'], extra: ['lipid', 'sugar', 'cholesterol'] },
   ],
   physics: [
     { topic: 'Physics frameworks', label: 'the electromagnetic spectrum from lowest to highest frequency', level: 1, items: ['radio waves', 'microwaves', 'infrared', 'visible light', 'ultraviolet', 'X-rays', 'gamma rays'] },
