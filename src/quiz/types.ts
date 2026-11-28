@@ -1,7 +1,7 @@
-export type Subject = 'math' | 'english' | 'physics' | 'chem' | 'bio' | 'cs'
+export type Subject = 'math' | 'english' | 'physics' | 'chem' | 'bio' | 'cs' | 'econ' | 'gov' | 'history' | 'humanities' | 'materials' | 'world'
 export type Level = 1 | 2 | 3
 
-export const SUBJECTS: Subject[] = ['math', 'english', 'physics', 'chem', 'bio', 'cs']
+export const SUBJECTS: Subject[] = ['math', 'english', 'physics', 'chem', 'bio', 'cs', 'materials', 'econ', 'gov', 'history', 'humanities', 'world']
 export const LEVELS: Level[] = [1, 2, 3]
 
 export const SUBJECT_INFO: Record<Subject, { name: string; short: string; emoji: string; color: string; blurb: string }> = {
@@ -11,6 +11,12 @@ export const SUBJECT_INFO: Record<Subject, { name: string; short: string; emoji:
   chem: { name: 'Chemistry', short: 'Chem', emoji: '⚗', color: '#0ca678', blurb: 'Gen chem to physical & organic' },
   bio: { name: 'Biology', short: 'Bio', emoji: '🧬', color: '#37b24d', blurb: 'AP bio to genetics & physiology' },
   cs: { name: 'Computer Science', short: 'CS', emoji: '</>', color: '#0b7285', blurb: 'AP CS A, CS Principles, algorithms' },
+  materials: { name: 'Materials Science', short: 'Materials', emoji: '⬡', color: '#5c7cfa', blurb: 'Lattices, defects, properties, phase diagrams' },
+  econ: { name: 'Economics', short: 'Econ', emoji: '$', color: '#f59f00', blurb: 'Microeconomics, macroeconomics, trade' },
+  gov: { name: 'Government & Politics', short: 'Gov', emoji: '⚖', color: '#c92a2a', blurb: 'US government and systems around the world' },
+  history: { name: 'History', short: 'History', emoji: '⌛', color: '#8c6d46', blurb: 'US and world history, ancient to modern' },
+  humanities: { name: 'Classics & Humanities', short: 'Classics', emoji: 'Ω', color: '#e64980', blurb: 'Great books, philosophy, religion, art' },
+  world: { name: 'World Cultures & Geography', short: 'World', emoji: '🌍', color: '#15aabf', blurb: 'Places, peoples, languages, how cultures differ' },
 }
 
 export const LEVEL_NAMES: Record<Level, string> = { 1: 'Easy', 2: 'Medium', 3: 'Hard' }

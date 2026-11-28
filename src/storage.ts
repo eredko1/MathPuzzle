@@ -1,5 +1,5 @@
 import type { Difficulty, Puzzle } from './engine/puzzle'
-import type { Level, Subject } from './quiz/types'
+import { SUBJECTS, type Level, type Subject } from './quiz/types'
 import type { TestItem } from './quiz/test'
 
 // localStorage can be unavailable (private mode, blocked storage) — never let that break the game.
@@ -125,10 +125,11 @@ const DEFAULT_QUIZ: QuizProgress = { daily: {}, streak: { count: 0, lastDate: ''
 export const loadQuiz = () => read('mc.quiz', DEFAULT_QUIZ)
 export const saveQuiz = (q: QuizProgress) => write('mc.quiz', q)
 
-export type Mode = 'puzzles' | 'quiz'
+export type Mode = 'puzzles' | 'quiz' | 'learn'
 export const loadMode = (): Mode => {
   try {
-    return localStorage.getItem('mc.mode') === 'quiz' ? 'quiz' : 'puzzles'
+    const m = localStorage.getItem('mc.mode')
+    return m === 'quiz' || m === 'learn' ? m : 'puzzles'
   } catch {
     return 'puzzles'
   }
@@ -192,3 +193,28 @@ export const saveTestCurrent = (t: TestInProgress | null) => {
     /* ignore */
   }
 }
+
+// ---------- Profile (what the daily set is made of) ----------
+
+export interface Profile {
+  /** Subjects you want in your daily mix. */
+  subjects: Subject[]
+  /** How many subjects per day (≈ 40 seconds each). */
+  size: number
+}
+export const DEFAULT_PROFILE: Profile = { subjects: SUBJECTS, size: 6 }
+export const loadProfile = (): Profile => {
+  const p = read<Profile>('mc.profile', DEFAULT_PROFILE)
+  const subjects = (Array.isArray(p.subjects) ? p.subjects : SUBJECTS).filter(s => SUBJECTS.includes(s))
+  return { subjects: subjects.length ? subjects : SUBJECTS, size: Math.min(12, Math.max(1, Number(p.size) || 6)) }
+}
+export const saveProfile = (p: Profile) => write('mc.profile', p)
+
+// ---------- Learn mode ----------
+
+export interface LearnProgress {
+  /** lesson id → best quiz result */
+  done: Record<string, { score: number; total: number; t: number }>
+}
+export const loadLearn = () => read<LearnProgress>('mc.learn', { done: {} })
+export const saveLearn = (l: LearnProgress) => write('mc.learn', l)

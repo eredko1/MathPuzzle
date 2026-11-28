@@ -112,6 +112,12 @@ export function practicePick(subject: Subject, level: Level, topic?: string): Pi
   return { subject, level, seed, cursor: hashString(seed), topic }
 }
 
+/** Which subjects make up a day's set: a rotating, deterministic selection from the user's chosen interests. */
+export function dailySubjects(date: string, chosen: Subject[], size: number): Subject[] {
+  const pool = chosen.length ? SUBJECTS.filter(s => chosen.includes(s)) : SUBJECTS
+  return shuffle(rngFor(`mix:${date}`), pool).slice(0, Math.max(1, Math.min(size, pool.length)))
+}
+
 /** A practice pick whose question this device hasn't seen yet (falls back to any once a pool is exhausted). */
 export function freshPractice(subject: Subject, level: Level, topic: string | undefined, isSeen: (prompt: string) => boolean): Pick {
   let pick = practicePick(subject, level, topic)
