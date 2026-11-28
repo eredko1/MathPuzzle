@@ -2,22 +2,23 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Icon } from './Icons'
 import Rich from './Rich'
 import {
-  LEVELS, LEVEL_NAMES, SUBJECTS, SUBJECT_INFO, dailyPick, dailySubjects, decodePick, freshPractice, makeQuestion, questionKey, topicsFor,
+  LEVELS, LEVEL_NAMES, SUBJECTS, SUBJECT_INFO, dailyPick, dailySubjects, decodePick, encodePick, freshPractice, makeQuestion, questionKey, topicsFor,
   type Level, type Pick, type Question, type Subject,
 } from './quiz'
+import { LESSONS, lessonOfTheDay, relatedLesson } from './learn/lessons'
 import { hasSeen, markSeen } from './quiz/seen'
 import { hashString } from './quiz/util'
 import { TestResult, TestRun, TestSetup } from './Test'
 import { buildSatTest, scoreSat, type SatResult, type TestItem } from './quiz/test'
 import {
-  loadProfile, loadQuiz, loadTestCurrent, loadTests, saveProfile, saveQuiz, saveTestCurrent, saveTests, todayString,
+  loadLearn, loadProfile, loadQuiz, loadSrs, loadTestCurrent, loadTests, saveProfile, saveQuiz, saveSrs, saveTestCurrent, saveTests, srsAfter, srsDue, todayString,
   type Mode, type Profile, type QuizProgress, type QuizResult, type TestInProgress, type TestRecord,
 } from './storage'
 
 type Screen =
   | { name: 'home' }
   | { name: 'stats' }
-  | { name: 'play'; pick: Pick; daily: boolean }
+  | { name: 'play'; pick: Pick; daily: boolean; review?: boolean }
   | { name: 'profile' }
   | { name: 'testSetup' }
   | { name: 'test' }
@@ -41,12 +42,13 @@ export function ModeSwitch({ mode, onChange }: { mode: Mode; onChange: (m: Mode)
   )
 }
 
-export default function QuizApp(props: { mode: Mode; onMode: (m: Mode) => void; onSettings: () => void }) {
+export default function QuizApp(props: { mode: Mode; onMode: (m: Mode) => void; onSettings: () => void; onOpenLesson: (id: string) => void }) {
   const [progress, setProgress] = useState<QuizProgress>(loadQuiz)
   const [screen, setScreen] = useState<Screen>({ name: 'home' })
   const [tests, setTests] = useState<TestRecord[]>(loadTests)
   const [current, setCurrent] = useState<TestInProgress | null>(loadTestCurrent)
   const [profile, setProfile] = useState<Profile>(loadProfile)
+  const [srs, setSrs] = useState(loadSrs)
   const today = todayString()
   const set = useMemo(() => dailySubjects(today, profile.subjects, profile.size), [today, profile])
 
@@ -106,6 +108,12 @@ export default function QuizApp(props: { mode: Mode; onMode: (m: Mode) => void; 
   }
 
   const record = (pick: Pick, q: Question, r: QuizResult, daily: boolean) => {
+    // misses come back tomorrow, then after 3, 7 and 21 days
+    setSrs(prev => {
+      const next = srsAfter(prev, q.id, r.solved && r.tries === 1 && r.hints === 0)
+      saveSrs(next)
+      return next
+    })
     update(p => {
       p.answered += 1
       p.totalPoints += r.points
@@ -160,13 +168,19 @@ export default function QuizApp(props: { mode: Mode; onMode: (m: Mode) => void; 
         key={screen.pick.seed + screen.pick.subject}
         pick={screen.pick}
         daily={screen.daily}
+        review={screen.review}
+        onOpenLesson={props.onOpenLesson}
         today={today}
         set={set}
         progress={progress}
         onDone={(q, r) => record(screen.pick, q, r, screen.daily)}
         onNext={() => {
           const cur = screen.pick
-          if (screen.daily) {
+          if (screen.review) {
+            const nxt = srsDue(srs, today).find(id => id !== encodePick(cur))
+            if (nxt) setScreen({ name: 'play', pick: decodePick(nxt), daily: false, review: true })
+            else goHome()
+          } else if (screen.daily) {
             const left = set.find(s => !progress.daily[today]?.[s] && s !== cur.subject)
             if (left) setScreen({ name: 'play', pick: dailyPick(today, left), daily: true })
             else goHome()
@@ -204,6 +218,13 @@ export default function QuizApp(props: { mode: Mode; onMode: (m: Mode) => void; 
       onMode={props.onMode}
       onSettings={props.onSettings}
       onDaily={s => go({ name: 'play', pick: dailyPick(today, s), daily: true })}
+      dueCount={srsDue(srs, today).length}
+      onReview={() => {
+        const first = srsDue(srs, today)[0]
+        if (first) go({ name: 'play', pick: decodePick(first), daily: false, review: true })
+      }}
+      lessonToday={lessonOfTheDay(today, profile.subjects, loadLearn().done)}
+      onOpenLesson={props.onOpenLesson}
       onPractice={(s, l) => go({ name: 'play', pick: freshPractice(s, l, undefined, hasSeen), daily: false })}
       onStats={() => go({ name: 'stats' })}
       onTest={() => go({ name: 'testSetup' })}
@@ -227,6 +248,10 @@ function QuizHome(props: {
   onPractice: (s: Subject, l: Level) => void
   onStats: () => void
   onTest: () => void
+  dueCount: number
+  onReview: () => void
+  lessonToday: (typeof LESSONS)[number]
+  onOpenLesson: (id: string) => void
   testInProgress: boolean
   bestScore: number
 }) {
@@ -303,11 +328,22 @@ function QuizHome(props: {
         <Icon name="next" />
       </button>
 
-      <button className="card learn-card" onClick={() => props.onMode('learn')}>
+      {props.dueCount > 0 && (
+        <button className="card review-card" onClick={props.onReview}>
+          <div>
+            <div className="card-kicker">Review</div>
+            <div className="card-title">{props.dueCount} {props.dueCount === 1 ? 'question' : 'questions'} to revisit</div>
+            <div className="card-sub">Ones you missed, resurfacing on a 1, 3, 7 and 21 day rhythm</div>
+          </div>
+          <Icon name="next" />
+        </button>
+      )}
+
+      <button className="card learn-card" onClick={() => props.onOpenLesson(props.lessonToday.id)}>
         <div>
-          <div className="card-kicker">New</div>
-          <div className="card-title">Learn something</div>
-          <div className="card-sub">Short lessons with a quiz: calculus to classics, economics to materials</div>
+          <div className="card-kicker">Lesson of the day · {SUBJECT_INFO[props.lessonToday.subject].short} · {props.lessonToday.minutes} min</div>
+          <div className="card-title">{props.lessonToday.title}</div>
+          <div className="card-sub">{props.lessonToday.summary}</div>
         </div>
         <Icon name="next" />
       </button>
@@ -367,6 +403,8 @@ function Stars({ n }: { n: number }) {
 function QuestionScreen(props: {
   pick: Pick
   daily: boolean
+  review?: boolean
+  onOpenLesson: (id: string) => void
   today: string
   set: Subject[]
   progress: QuizProgress
@@ -375,6 +413,7 @@ function QuestionScreen(props: {
   onHome: () => void
 }) {
   const q = useMemo(() => makeQuestion(props.pick), [props.pick])
+  const related = useMemo(() => relatedLesson(q), [q])
   const info = SUBJECT_INFO[q.subject]
   useEffect(() => markSeen(questionKey(q)), [q])
   const already = props.daily ? props.progress.daily[props.today]?.[q.subject] : undefined
@@ -501,6 +540,11 @@ function QuestionScreen(props: {
             <div className="explain-label">Why</div>
             <Rich text={q.explanation} />
           </div>
+          {related && (
+            <button className="btn soft lesson-link" onClick={() => props.onOpenLesson(related.lesson.id)}>
+              <Icon name="bulb" /> {related.exact ? 'From the lesson' : solved === 'right' ? 'Go deeper' : 'Refresh the idea'}: {related.lesson.title}
+            </button>
+          )}
           <button className="btn primary big" onClick={props.onNext}>
             {nextLabel}
           </button>

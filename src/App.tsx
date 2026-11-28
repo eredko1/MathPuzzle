@@ -132,11 +132,26 @@ export default function App() {
   }
 
   const today = todayString()
+  const [lessonReq, setLessonReq] = useState<string | null>(null)
+  const switchMode = (m: Mode) => {
+    setLessonReq(null)
+    setMode(m)
+  }
 
   return (
     <>
-      {mode === 'quiz' && <QuizApp mode={mode} onMode={setMode} onSettings={() => setShowSettings(true)} />}
-      {mode === 'learn' && <LearnApp mode={mode} onMode={setMode} onSettings={() => setShowSettings(true)} />}
+      {mode === 'quiz' && (
+        <QuizApp
+          mode={mode}
+          onMode={switchMode}
+          onSettings={() => setShowSettings(true)}
+          onOpenLesson={id => {
+            setLessonReq(id)
+            setMode('learn')
+          }}
+        />
+      )}
+      {mode === 'learn' && <LearnApp key={lessonReq ?? 'learn'} mode={mode} onMode={switchMode} onSettings={() => setShowSettings(true)} initialLesson={lessonReq} />}
       {mode === 'puzzles' && screen.name === 'home' && (
         <Home
           progress={progress}

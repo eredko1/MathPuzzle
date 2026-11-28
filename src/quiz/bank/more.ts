@@ -92,7 +92,6 @@ const CS: Row[] = [
 
 const MATH: Row[] = [
   ['Geometry', 1, 'The sum of the interior angles of a triangle is', '180°', ['90°', '360°', '270°'], 'A basic fact.', 'Any triangle’s angles add to 180°.'],
-  ['Algebra', 1, 'What is 3 × (4 + 2)?', '18', ['14', '12', '10'], 'Parentheses first.', '3 × 6 = 18.'],
   ['Algebra', 2, 'The solutions of x² = 9 are', 'x = 3 and x = −3', ['x = 3 only', 'x = 9 and x = −9', 'x = ±√3'], 'Both roots count.', 'Taking square roots gives ±3.'],
   ['Calculus concepts', 2, 'If f′(x) > 0 on an interval, then f is', 'increasing there', ['decreasing there', 'constant there', 'concave up there'], 'Slope sign.', 'A positive derivative means the function rises.'],
   ['Statistics', 2, 'Which measure of center is least affected by outliers?', 'The median', ['The mean', 'The range', 'The standard deviation'], 'It depends only on the middle value.', 'Extreme values barely move the median.'],

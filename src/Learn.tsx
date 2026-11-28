@@ -2,10 +2,10 @@ import { useEffect, useMemo, useState } from 'react'
 import { Icon } from './Icons'
 import Rich from './Rich'
 import { ModeSwitch } from './Quiz'
-import { LESSONS } from './learn/lessons'
+import { LESSONS, lessonOfTheDay } from './learn/lessons'
 import type { Lesson } from './learn/types'
 import { LEVEL_NAMES, SUBJECTS, SUBJECT_INFO, type Subject } from './quiz'
-import { hashString, shuffle, rngFor } from './quiz/util'
+import { shuffle, rngFor } from './quiz/util'
 import { loadLearn, loadProfile, saveLearn, todayString, type LearnProgress, type Mode } from './storage'
 
 type Screen = { name: 'home' } | { name: 'lesson'; id: string } | { name: 'quiz'; id: string } | { name: 'done'; id: string; score: number; total: number }
@@ -47,8 +47,8 @@ export function parseBody(src: string): Block[] {
   return out
 }
 
-export default function LearnApp(props: { mode: Mode; onMode: (m: Mode) => void; onSettings: () => void }) {
-  const [screen, setScreen] = useState<Screen>({ name: 'home' })
+export default function LearnApp(props: { mode: Mode; onMode: (m: Mode) => void; onSettings: () => void; initialLesson?: string | null }) {
+  const [screen, setScreen] = useState<Screen>(props.initialLesson && LESSONS.some(l => l.id === props.initialLesson) ? { name: 'lesson', id: props.initialLesson } : { name: 'home' })
   const [learn, setLearn] = useState<LearnProgress>(loadLearn)
   const [filter, setFilter] = useState<Subject | 'all'>('all')
 
@@ -125,10 +125,7 @@ export default function LearnApp(props: { mode: Mode; onMode: (m: Mode) => void;
   // ---- home
   const profile = loadProfile()
   const today = todayString()
-  const mine = LESSONS.filter(l => profile.subjects.includes(l.subject))
-  const fresh = mine.filter(l => !learn.done[l.id])
-  const poolForDay = fresh.length ? fresh : mine.length ? mine : LESSONS
-  const lessonOfDay = poolForDay[hashString(today) % poolForDay.length]
+  const lessonOfDay = lessonOfTheDay(today, profile.subjects, learn.done)
   const list = LESSONS.filter(l => filter === 'all' || l.subject === filter)
   const completed = LESSONS.filter(l => learn.done[l.id]).length
   const subjectsWithLessons = SUBJECTS.filter(s => LESSONS.some(l => l.subject === s))

@@ -1,7 +1,7 @@
 // One-time import of saved progress from the app's old web address.
 // The old address now redirects here with the data in the URL fragment (#migrate=…). Saved data lives per
 // web address, so without this the crossword progress, quiz streaks and settings would appear to vanish.
-const KEYS = ['mc.progress', 'mc.settings', 'mc.quiz', 'mc.tests', 'mc.mode', 'mc.profile', 'mc.learn']
+const KEYS = ['mc.progress', 'mc.settings', 'mc.quiz', 'mc.tests', 'mc.mode', 'mc.profile', 'mc.learn', 'mc.srs']
 
 export function importMigratedData() {
   const m = location.hash.match(/^#migrate=(.+)$/)

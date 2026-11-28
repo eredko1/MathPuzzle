@@ -218,3 +218,31 @@ export interface LearnProgress {
 }
 export const loadLearn = () => read<LearnProgress>('mc.learn', { done: {} })
 export const saveLearn = (l: LearnProgress) => write('mc.learn', l)
+
+// ---------- spaced repetition of missed questions
+export interface SrsItem {
+  due: string
+  step: number
+}
+export type Srs = Record<string, SrsItem>
+export const SRS_STEPS = [1, 3, 7, 21]
+export const loadSrs = () => read<Srs>('mc.srs', {})
+export const saveSrs = (s: Srs) => write('mc.srs', s)
+const inDays = (n: number) => todayString(new Date(Date.now() + n * 86400000))
+/** Update the schedule after an answer: misses return tomorrow; passes climb 1 → 3 → 7 → 21 days, then retire. */
+export function srsAfter(srs: Srs, id: string, passed: boolean): Srs {
+  const next = { ...srs }
+  const cur = next[id]
+  if (!passed) next[id] = { due: inDays(SRS_STEPS[0]), step: 0 }
+  else if (cur) {
+    if (cur.step + 1 >= SRS_STEPS.length) delete next[id]
+    else next[id] = { due: inDays(SRS_STEPS[cur.step + 1]), step: cur.step + 1 }
+  }
+  return next
+}
+export const srsDue = (srs: Srs, today: string) =>
+  Object.entries(srs)
+    .filter(([, v]) => v.due <= today)
+    .sort((a, b) => (a[1].due < b[1].due ? -1 : 1))
+    .slice(0, 12)
+    .map(([id]) => id)
