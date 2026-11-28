@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import Game, { starsFor, type GameState } from './Game'
 import { Icon } from './Icons'
+import LearnApp from './Learn'
 import QuizApp, { ModeSwitch } from './Quiz'
 import { dailyKey, generatePuzzle, levelKey, type Difficulty, type Puzzle } from './engine/puzzle'
 import {
@@ -135,6 +136,7 @@ export default function App() {
   return (
     <>
       {mode === 'quiz' && <QuizApp mode={mode} onMode={setMode} onSettings={() => setShowSettings(true)} />}
+      {mode === 'learn' && <LearnApp mode={mode} onMode={setMode} onSettings={() => setShowSettings(true)} />}
       {mode === 'puzzles' && screen.name === 'home' && (
         <Home
           progress={progress}

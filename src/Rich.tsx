@@ -19,12 +19,21 @@ function renderMath(src: string, display = false): string {
   return html
 }
 
+/** **bold** and *italic* inside a plain-text run (lesson bodies only). */
+function inline(text: string, key: string) {
+  return text.split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*)/g).map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) return <strong key={`${key}b${i}`}>{part.slice(2, -2)}</strong>
+    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) return <em key={`${key}i${i}`}>{part.slice(1, -1)}</em>
+    return part
+  })
+}
+
 /** Renders text with $math$, `code`, ```code blocks``` and newlines. */
-export default memo(function Rich({ text, className }: { text: string; className?: string }) {
+export default memo(function Rich({ text, className, display = false, md = false }: { text: string; className?: string; display?: boolean; md?: boolean }) {
   const nodes = useMemo(
     () =>
       tokenize(text).map((t, i) => {
-        if (t.k === 'math') return <span key={i} className="m" dangerouslySetInnerHTML={{ __html: renderMath(t.s) }} />
+        if (t.k === 'math') return <span key={i} className="m" dangerouslySetInnerHTML={{ __html: renderMath(t.s, display) }} />
         if (t.k === 'code') return <code key={i}>{t.s}</code>
         if (t.k === 'block')
           return (
@@ -32,9 +41,12 @@ export default memo(function Rich({ text, className }: { text: string; className
               <code>{t.s}</code>
             </pre>
           )
-        return t.s.split('\n').flatMap((line, j, arr) => (j < arr.length - 1 ? [line, <br key={`${i}-${j}`} />] : [line]))
+        return t.s.split('\n').flatMap((line, j, arr) => {
+          const parts = md ? inline(line, `${i}-${j}`) : [line]
+          return j < arr.length - 1 ? [...parts, <br key={`${i}-${j}`} />] : parts
+        })
       }),
-    [text],
+    [text, display, md],
   )
   return <span className={className}>{nodes}</span>
 })

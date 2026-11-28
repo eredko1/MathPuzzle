@@ -1344,3 +1344,52 @@ input:focus-visible {
 
 /* Keep an inline formula on one line; the surrounding card scrolls if it is wider than the screen */
 .m .katex-html { white-space: nowrap; }
+
+
+/* ================= profile, learn-card and three-tab switch ================= */
+.mode-switch { grid-template-columns: repeat(3, 1fr); }
+.mode-switch button { font-size: 0.875rem; padding: 9px 4px; }
+.link-chip {
+  border: none; background: none; color: var(--select); font-weight: 700; font-size: 0.875rem; min-height: 44px; padding: 0 4px;
+  text-transform: none; letter-spacing: 0; cursor: pointer;
+}
+.learn-card { margin-top: 12px; background: var(--panel); border: 1px solid var(--panel-border); }
+.profile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 10px; }
+.profile-chip {
+  position: relative; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; text-align: left;
+  border: 2px solid var(--panel-border); border-left: 5px solid var(--sc); background: var(--panel); border-radius: 14px; opacity: 0.7;
+}
+.profile-chip.on { opacity: 1; border-color: var(--sc); background: color-mix(in srgb, var(--sc) 8%, var(--panel)); }
+.profile-name { font-weight: 600; font-size: 0.9375rem; flex: 1; min-width: 0; }
+.profile-check { width: 20px; height: 20px; color: var(--sc); }
+
+
+/* ================= learn mode ================= */
+.lesson-day { margin-top: 12px; }
+.lesson-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.lesson-card {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; min-height: 72px; padding: 12px 14px;
+  border: 1px solid var(--panel-border); border-left: 5px solid var(--sc); background: var(--panel); border-radius: 14px; box-shadow: var(--shadow);
+}
+.lesson-card.done { background: color-mix(in srgb, var(--sc) 7%, var(--panel)); }
+.lesson-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lesson-title { font-weight: 700; font-size: 1.0625rem; }
+.lesson-sub { color: var(--muted); font-size: 0.875rem; line-height: 1.35; }
+.lesson-meta { color: var(--muted); font-size: 0.75rem; }
+.lesson-score { display: inline-flex; align-items: center; gap: 4px; color: var(--accent); font-weight: 700; font-size: 0.875rem; white-space: nowrap; }
+.lesson-score .icon { width: 18px; height: 18px; }
+.lesson-body { padding: 4px 2px 8px; line-height: 1.65; font-size: 1.0625rem; }
+.lesson-h1 { font-size: 1.625rem; line-height: 1.2; margin: 8px 0 12px; letter-spacing: -0.01em; }
+.lesson-body h3 { font-size: 1.1875rem; margin: 22px 0 6px; color: var(--sc); }
+.lesson-body p { margin: 0 0 12px; }
+.lesson-body ul { margin: 0 0 12px; padding-left: 22px; }
+.lesson-body li { margin-bottom: 6px; }
+.lesson-note {
+  display: flex; gap: 10px; align-items: flex-start; margin: 14px 0; padding: 12px 14px; border-radius: 12px;
+  background: var(--fixed-bg); color: var(--fixed-text); line-height: 1.5;
+}
+.lesson-note .icon { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+.lesson-math { margin: 12px 0; text-align: center; overflow-x: auto; overflow-y: hidden; padding: 6px 0; }
+.lesson-body .codeblock { font-size: 0.875rem; }
+.lesson-done .score-big { font-size: 3.5rem; }
+@media (min-width: 700px) { .lesson-body { font-size: 1.125rem; } .lesson-h1 { font-size: 2rem; } }

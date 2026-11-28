@@ -1,0 +1,343 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Icon } from './Icons'
+import Rich from './Rich'
+import { ModeSwitch } from './Quiz'
+import { LESSONS } from './learn/lessons'
+import type { Lesson } from './learn/types'
+import { LEVEL_NAMES, SUBJECTS, SUBJECT_INFO, type Subject } from './quiz'
+import { hashString, shuffle, rngFor } from './quiz/util'
+import { loadLearn, loadProfile, saveLearn, todayString, type LearnProgress, type Mode } from './storage'
+
+type Screen = { name: 'home' } | { name: 'lesson'; id: string } | { name: 'quiz'; id: string } | { name: 'done'; id: string; score: number; total: number }
+
+// ------------------------------------------------------------ lesson body parser
+type Block = { k: 'h' | 'p' | 'note' | 'math' | 'code'; s: string } | { k: 'ul'; items: string[] }
+export function parseBody(src: string): Block[] {
+  const out: Block[] = []
+  const lines = src.split('\n')
+  let para: string[] = []
+  let ul: string[] = []
+  const flush = () => {
+    if (para.length) out.push({ k: 'p', s: para.join(' ') })
+    if (ul.length) out.push({ k: 'ul', items: ul })
+    para = []
+    ul = []
+  }
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]
+    if (line.startsWith('```')) {
+      flush()
+      const code: string[] = []
+      i++
+      while (i < lines.length && !lines[i].startsWith('```')) code.push(lines[i++])
+      out.push({ k: 'code', s: code.join('\n') })
+    } else if (line.startsWith('## ')) (flush(), out.push({ k: 'h', s: line.slice(3) }))
+    else if (line.startsWith('! ')) (flush(), out.push({ k: 'note', s: line.slice(2) }))
+    else if (line.startsWith('$$')) (flush(), out.push({ k: 'math', s: line.replace(/^\$\$|\$\$$/g, '').trim() }))
+    else if (line.startsWith('- ')) {
+      if (para.length) flush()
+      ul.push(line.slice(2))
+    } else if (!line.trim()) flush()
+    else {
+      if (ul.length) flush()
+      para.push(line.trim())
+    }
+  }
+  flush()
+  return out
+}
+
+export default function LearnApp(props: { mode: Mode; onMode: (m: Mode) => void; onSettings: () => void }) {
+  const [screen, setScreen] = useState<Screen>({ name: 'home' })
+  const [learn, setLearn] = useState<LearnProgress>(loadLearn)
+  const [filter, setFilter] = useState<Subject | 'all'>('all')
+
+  useEffect(() => {
+    const onPop = () => setScreen({ name: 'home' })
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+  const go = (s: Screen) => {
+    if (s.name !== 'home' && history.state?.screen !== 'inner') history.pushState({ screen: 'inner' }, '')
+    setScreen(s)
+  }
+  const goHome = () => {
+    if (history.state?.screen === 'inner') history.back()
+    else setScreen({ name: 'home' })
+  }
+  const byId = (id: string) => LESSONS.find(l => l.id === id)!
+
+  const finish = (l: Lesson, score: number, total: number) => {
+    const next: LearnProgress = { done: { ...learn.done } }
+    const old = next.done[l.id]
+    if (!old || score >= old.score) next.done[l.id] = { score, total, t: Date.now() }
+    setLearn(next)
+    saveLearn(next)
+    setScreen({ name: 'done', id: l.id, score, total })
+  }
+
+  if (screen.name === 'lesson') {
+    const l = byId(screen.id)
+    return <LessonReader lesson={l} done={learn.done[l.id]} onBack={goHome} onQuiz={() => setScreen({ name: 'quiz', id: l.id })} />
+  }
+  if (screen.name === 'quiz') {
+    const l = byId(screen.id)
+    return <LessonQuiz key={l.id} lesson={l} onBack={() => setScreen({ name: 'lesson', id: l.id })} onFinish={(s, t) => finish(l, s, t)} />
+  }
+  if (screen.name === 'done') {
+    const l = byId(screen.id)
+    const next = LESSONS.find(x => x.subject === l.subject && x.level >= l.level && x.id !== l.id && !learn.done[x.id]) ?? LESSONS.find(x => !learn.done[x.id] && x.id !== l.id)
+    return (
+      <div className="page levels learnpage">
+        <header className="topbar">
+          <button className="icon-btn" onClick={goHome} aria-label="Back to lessons">
+            <Icon name="back" />
+          </button>
+          <div className="title">
+            <div className="title-main">Lesson complete</div>
+          </div>
+        </header>
+        <div className="score-hero lesson-done">
+          <div className="score-kicker">{l.title}</div>
+          <div className="score-big">
+            {screen.score}
+            <span className="score-of"> / {screen.total}</span>
+          </div>
+          <div className="score-range">{screen.score === screen.total ? 'Perfect — that one’s locked in.' : screen.score >= screen.total / 2 ? 'Nicely done. Skim the lesson again to lock in the rest.' : 'Worth another read — then try the questions again.'}</div>
+        </div>
+        <div className="result-actions">
+          {next && (
+            <button className="btn primary big" onClick={() => setScreen({ name: 'lesson', id: next.id })}>
+              Next: {next.title}
+            </button>
+          )}
+          <button className="btn soft big" onClick={() => setScreen({ name: 'lesson', id: l.id })}>
+            Review the lesson
+          </button>
+          <button className="btn soft big" onClick={goHome}>
+            All lessons
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  // ---- home
+  const profile = loadProfile()
+  const today = todayString()
+  const mine = LESSONS.filter(l => profile.subjects.includes(l.subject))
+  const fresh = mine.filter(l => !learn.done[l.id])
+  const poolForDay = fresh.length ? fresh : mine.length ? mine : LESSONS
+  const lessonOfDay = poolForDay[hashString(today) % poolForDay.length]
+  const list = LESSONS.filter(l => filter === 'all' || l.subject === filter)
+  const completed = LESSONS.filter(l => learn.done[l.id]).length
+  const subjectsWithLessons = SUBJECTS.filter(s => LESSONS.some(l => l.subject === s))
+
+  return (
+    <div className="page home quiz learnhome">
+      <header className="home-head">
+        <svg className="logo" viewBox="0 0 48 48" aria-hidden="true">
+          <rect x="2" y="2" width="44" height="44" rx="10" fill="#E4F2E7" stroke="#188038" strokeWidth="1.5" />
+          <path d="M12 16h10c2 0 2 2 2 2v16s0-2-2-2H12zM36 16H26c-2 0-2 2-2 2v16s0-2 2-2h10z" fill="none" stroke="#188038" strokeWidth="2" strokeLinejoin="round" />
+        </svg>
+        <h1>Math Quiz</h1>
+        <button className="icon-btn" onClick={props.onSettings} aria-label="Settings">
+          <Icon name="settings" />
+        </button>
+      </header>
+      <ModeSwitch mode={props.mode} onChange={props.onMode} />
+
+      {lessonOfDay && (
+        <button className="card continue lesson-day" onClick={() => go({ name: 'lesson', id: lessonOfDay.id })}>
+          <div>
+            <div className="card-kicker">Lesson of the day · {SUBJECT_INFO[lessonOfDay.subject].short}</div>
+            <div className="card-title">{lessonOfDay.title}</div>
+            <div className="card-sub">{lessonOfDay.minutes} min · {lessonOfDay.summary}</div>
+          </div>
+          <Icon name="next" />
+        </button>
+      )}
+
+      <section>
+        <h2>
+          Lessons
+          <span className="best-pill">
+            {completed} of {LESSONS.length} done
+          </span>
+        </h2>
+        <div className="chip-row">
+          <button className={`chip ${filter === 'all' ? 'active' : ''}`} style={{ ['--sc' as string]: '#2f6fe4' }} onClick={() => setFilter('all')}>
+            All
+          </button>
+          {subjectsWithLessons.map(s => (
+            <button key={s} className={`chip ${filter === s ? 'active' : ''}`} style={{ ['--sc' as string]: SUBJECT_INFO[s].color }} onClick={() => setFilter(s)}>
+              {SUBJECT_INFO[s].short}
+            </button>
+          ))}
+        </div>
+        <div className="lesson-list">
+          {list.map(l => {
+            const info = SUBJECT_INFO[l.subject]
+            const d = learn.done[l.id]
+            return (
+              <button key={l.id} className={`lesson-card ${d ? 'done' : ''}`} style={{ ['--sc' as string]: info.color }} onClick={() => go({ name: 'lesson', id: l.id })}>
+                <span className="subject-badge">{info.emoji}</span>
+                <span className="lesson-text">
+                  <span className="lesson-title">{l.title}</span>
+                  <span className="lesson-sub">{l.summary}</span>
+                  <span className="lesson-meta">
+                    {info.short} · {l.minutes} min · {LEVEL_NAMES[l.level]}
+                  </span>
+                </span>
+                {d ? (
+                  <span className="lesson-score" aria-label={`Completed, ${d.score} of ${d.total}`}>
+                    <Icon name="check" /> {d.score}/{d.total}
+                  </span>
+                ) : (
+                  <Icon name="next" />
+                )}
+              </button>
+            )
+          })}
+        </div>
+      </section>
+      <p className="footnote">Lessons are short and self-contained. Each ends with a quick check, and those questions come back in your daily practice.</p>
+    </div>
+  )
+}
+
+function LessonReader(props: { lesson: Lesson; done?: { score: number; total: number }; onBack: () => void; onQuiz: () => void }) {
+  const { lesson: l } = props
+  const blocks = useMemo(() => parseBody(l.body), [l])
+  const info = SUBJECT_INFO[l.subject]
+  return (
+    <div className="page levels learnpage lessonpage" style={{ ['--sc' as string]: info.color }}>
+      <header className="topbar">
+        <button className="icon-btn" onClick={props.onBack} aria-label="Back to lessons">
+          <Icon name="back" />
+        </button>
+        <div className="title">
+          <div className="title-main">{info.name}</div>
+          <div className="timer">
+            {l.minutes} min read · {LEVEL_NAMES[l.level]}
+          </div>
+        </div>
+      </header>
+      <article className="lesson-body">
+        <h1 className="lesson-h1">{l.title}</h1>
+        {blocks.map((b, i) => {
+          if (b.k === 'h') return <h3 key={i}>{b.s}</h3>
+          if (b.k === 'p') return <p key={i}><Rich text={b.s} md /></p>
+          if (b.k === 'ul') return <ul key={i}>{b.items.map((t, j) => <li key={j}><Rich text={t} md /></li>)}</ul>
+          if (b.k === 'note') return <div key={i} className="lesson-note"><Icon name="bulb" /><Rich text={b.s} md /></div>
+          if (b.k === 'math') return <div key={i} className="lesson-math"><Rich text={`$${b.s}$`} display /></div>
+          return <pre key={i} className="codeblock"><code>{b.s}</code></pre>
+        })}
+      </article>
+      <button className="btn primary big start-test" onClick={props.onQuiz}>
+        Check yourself ({l.quiz.length} questions)
+      </button>
+      {props.done && <p className="fineprint">Best so far: {props.done.score} of {props.done.total}</p>}
+    </div>
+  )
+}
+
+function LessonQuiz(props: { lesson: Lesson; onBack: () => void; onFinish: (score: number, total: number) => void }) {
+  const { lesson: l } = props
+  const items = useMemo(
+    () => l.quiz.map(([topic, , q, a, w, h, e], i) => ({ topic, q, a, h, e, choices: shuffle(rngFor(`lq:${l.id}:${i}:${Math.random()}`), [a, ...w]) })),
+    [l],
+  )
+  const [i, setI] = useState(0)
+  const [picked, setPicked] = useState<number | null>(null)
+  const [hint, setHint] = useState(false)
+  const [score, setScore] = useState(0)
+  const it = items[i]
+  const answer = it.choices.indexOf(it.a)
+  const choose = (k: number) => {
+    if (picked !== null) return
+    setPicked(k)
+    if (k === answer) setScore(s => s + 1)
+  }
+  const next = () => {
+    if (i + 1 >= items.length) props.onFinish(score, items.length)
+    else {
+      setI(i + 1)
+      setPicked(null)
+      setHint(false)
+    }
+  }
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const k = e.key.toLowerCase()
+      const n = '1234'.indexOf(k) >= 0 && k.length === 1 ? Number(k) - 1 : 'abcd'.indexOf(k)
+      if (k.length === 1 && n >= 0 && n < it.choices.length) choose(n)
+      else if (e.key === 'Enter' && picked !== null) next()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+  const info = SUBJECT_INFO[l.subject]
+  return (
+    <div className="page qpage learnquiz" style={{ ['--sc' as string]: info.color }}>
+      <header className="topbar">
+        <button className="icon-btn" onClick={props.onBack} aria-label="Back to the lesson">
+          <Icon name="back" />
+        </button>
+        <div className="title">
+          <div className="title-main">{l.title}</div>
+          <div className="timer">
+            Question {i + 1} of {items.length}
+          </div>
+        </div>
+      </header>
+      <div className="qbody">
+        <div className="qleft">
+          <div className="qcard">
+            <Rich text={it.q} className="qprompt" />
+          </div>
+        </div>
+        <div className="qright">
+          <div className="choices" role="group" aria-label="Answer choices">
+            {it.choices.map((c, k) => (
+              <button key={k} className={`choice ${picked !== null && k === answer ? 'right' : ''} ${picked === k && k !== answer ? 'wrong' : ''}`} disabled={picked !== null} onClick={() => choose(k)}>
+                <span className="choice-key">{'ABCD'[k]}</span>
+                <Rich text={c} className="choice-text" />
+                {picked !== null && k === answer && <Icon name="check" className="choice-mark" />}
+                {picked === k && k !== answer && <Icon name="close" className="choice-mark" />}
+              </button>
+            ))}
+          </div>
+          {picked === null ? (
+            <div className="hint-area">
+              {hint && (
+                <div className="hint-box">
+                  <Icon name="bulb" />
+                  <Rich text={it.h} />
+                </div>
+              )}
+              {!hint && (
+                <button className="btn soft" onClick={() => setHint(true)}>
+                  <Icon name="bulb" /> Hint
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="reveal">
+              <div className={`reveal-head ${picked === answer ? 'right' : 'gaveup'}`} role="status" aria-live="polite">
+                {picked === answer ? 'Correct' : `The answer was ${'ABCD'[answer]}`}
+              </div>
+              <div className="explain">
+                <div className="explain-label">Why</div>
+                <Rich text={it.e} />
+              </div>
+              <button className="btn primary big" onClick={next}>
+                {i + 1 >= items.length ? 'Finish' : 'Next'}
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
