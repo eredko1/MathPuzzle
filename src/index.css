@@ -1361,7 +1361,7 @@ input:focus-visible {
 }
 .profile-chip.on { opacity: 1; border-color: var(--sc); background: color-mix(in srgb, var(--sc) 8%, var(--panel)); }
 .profile-name { font-weight: 600; font-size: 0.9375rem; flex: 1; min-width: 0; }
-.profile-check { width: 20px; height: 20px; color: var(--sc); }
+.profile-check { width: 20px; height: 20px; color: var(--sc); position: static !important; flex: none; margin-left: 2px; }
 
 
 /* ================= learn mode ================= */

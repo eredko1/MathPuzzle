@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Icon } from './Icons'
 import Rich from './Rich'
 import {
-  LEVELS, LEVEL_NAMES, SUBJECTS, SUBJECT_INFO, dailyPick, dailySubjects, decodePick, encodePick, freshPractice, makeQuestion, questionKey, topicsFor,
+  LEVELS, LEVEL_NAMES, SUBJECTS, SUBJECT_INFO, dailyPick, dailySubjects, decodePick, encodePick, freshPractice, makeQuestion, questionKey, topicsFor, type MixContext,
   type Level, type Pick, type Question, type Subject,
 } from './quiz'
 import { LESSONS, lessonOfTheDay, relatedLesson } from './learn/lessons'
@@ -51,6 +51,7 @@ export default function QuizApp(props: { mode: Mode; onMode: (m: Mode) => void; 
   const [srs, setSrs] = useState(loadSrs)
   const today = todayString()
   const set = useMemo(() => dailySubjects(today, profile.subjects, profile.size), [today, profile])
+  const mix = useMemo<MixContext>(() => ({ subjects: profile.subjects, size: profile.size }), [profile.subjects, profile.size])
 
   const updateCurrent = useCallback((fn: (s: TestInProgress) => TestInProgress) => {
     setCurrent(prev => {
@@ -182,7 +183,7 @@ export default function QuizApp(props: { mode: Mode; onMode: (m: Mode) => void; 
             else goHome()
           } else if (screen.daily) {
             const left = set.find(s => !progress.daily[today]?.[s] && s !== cur.subject)
-            if (left) setScreen({ name: 'play', pick: dailyPick(today, left, profile.minLevel), daily: true })
+            if (left) setScreen({ name: 'play', pick: dailyPick(today, left, profile.minLevel, mix), daily: true })
             else goHome()
           } else setScreen({ name: 'play', pick: freshPractice(cur.subject, cur.level, cur.topic, hasSeen), daily: false })
         }}
@@ -218,7 +219,8 @@ export default function QuizApp(props: { mode: Mode; onMode: (m: Mode) => void; 
       onMode={props.onMode}
       onSettings={props.onSettings}
       minLevel={profile.minLevel}
-      onDaily={s => go({ name: 'play', pick: dailyPick(today, s, profile.minLevel), daily: true })}
+      mix={mix}
+      onDaily={s => go({ name: 'play', pick: dailyPick(today, s, profile.minLevel, mix), daily: true })}
       dueCount={srsDue(srs, today).length}
       onReview={() => {
         const first = srsDue(srs, today)[0]
@@ -250,6 +252,7 @@ function QuizHome(props: {
   onStats: () => void
   onTest: () => void
   minLevel: 1 | 2
+  mix: MixContext
   dueCount: number
   onReview: () => void
   lessonToday: (typeof LESSONS)[number]
@@ -282,7 +285,7 @@ function QuizHome(props: {
           <div>
             <div className="card-kicker">{done === 0 ? 'Start today’s set' : `${done} of ${props.set.length} done`}</div>
             <div className="card-title">
-              {SUBJECT_INFO[nextUp].name} · {LEVEL_NAMES[dailyPick(today, nextUp, props.minLevel).level]}
+              {SUBJECT_INFO[nextUp].name} · {LEVEL_NAMES[dailyPick(today, nextUp, props.minLevel, props.mix).level]}
             </div>
           </div>
           <Icon name="next" />
@@ -305,7 +308,7 @@ function QuizHome(props: {
           {props.set.map(s => {
             const info = SUBJECT_INFO[s]
             const r = todays[s]
-            const lvl = dailyPick(today, s, props.minLevel).level
+            const lvl = dailyPick(today, s, props.minLevel, props.mix).level
             return (
               <button key={s} className={`subject-card ${r ? 'done' : ''}`} style={{ ['--sc' as string]: info.color }} onClick={() => props.onDaily(s)}>
                 <span className="subject-badge">{info.emoji}</span>
@@ -345,7 +348,7 @@ function QuizHome(props: {
         <div>
           <div className="card-kicker">Lesson of the day · {SUBJECT_INFO[props.lessonToday.subject].short} · {props.lessonToday.minutes} min</div>
           <div className="card-title">{props.lessonToday.title}</div>
-          <div className="card-sub">{props.lessonToday.summary}</div>
+          <div className="card-sub"><Rich text={props.lessonToday.summary} md /></div>
         </div>
         <Icon name="next" />
       </button>
@@ -468,7 +471,7 @@ function QuestionScreen(props: {
           <div className="title-main">
             {info.name}
           </div>
-          <div className="timer">{props.daily ? 'Daily' : 'Practice'} · {q.topic}</div>
+          <div className="timer">{props.review ? 'Review' : props.daily ? 'Daily' : 'Practice'} · {q.topic}</div>
         </div>
         <span className={`lvl-pill ${LEVEL_CLASS[q.level]}`}>{LEVEL_NAMES[q.level]}</span>
       </header>
