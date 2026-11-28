@@ -127,12 +127,12 @@ function sequenceGens0(seqs: Sequence[]): Gen[] {
         g(sq.level, sq.topic, rng => {
           const i = Math.floor(rng() * (n - 1))
           const a = sq.items[i], b = sq.items[i + 1]
-          return { topic: sq.topic, prompt: `In ${sq.label}, which step comes right after “${a}”?`, correct: b, wrong: shuffle(rng, pool([a, b])).slice(0, 5), hint: 'Picture the sequence from the start.', explanation: `${cap(sq.label)}: ${sq.items.join(' → ')}.${sq.note ? ' ' + sq.note : ''}`, concept: `seq|${sq.label}`, kind: 'sequence' }
+          return { topic: sq.topic, prompt: `In ${sq.label}, which step comes right after “${a}”?`, correct: b, wrong: shuffle(rng, pool([a, b])).slice(0, 5), hint: `It is step ${i + 2} of ${n} in the sequence.`, explanation: `${cap(sq.label)}: ${sq.items.join(' → ')}.${sq.note ? ' ' + sq.note : ''}`, concept: `seq|${sq.label}`, kind: 'sequence' }
         }),
         g(sq.level, sq.topic, rng => {
           const i = 1 + Math.floor(rng() * (n - 1))
           const a = sq.items[i], b = sq.items[i - 1]
-          return { topic: sq.topic, prompt: `In ${sq.label}, which step comes right before “${a}”?`, correct: b, wrong: shuffle(rng, pool([a, b])).slice(0, 5), hint: 'Walk the sequence backward.', explanation: `${cap(sq.label)}: ${sq.items.join(' → ')}.${sq.note ? ' ' + sq.note : ''}`, concept: `seq|${sq.label}`, kind: 'sequence' }
+          return { topic: sq.topic, prompt: `In ${sq.label}, which step comes right before “${a}”?`, correct: b, wrong: shuffle(rng, pool([a, b])).slice(0, 5), hint: `It is step ${i} of ${n} in the sequence.`, explanation: `${cap(sq.label)}: ${sq.items.join(' → ')}.${sq.note ? ' ' + sq.note : ''}`, concept: `seq|${sq.label}`, kind: 'sequence' }
         }),
       )
     // first / last

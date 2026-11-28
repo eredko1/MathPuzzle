@@ -129,7 +129,7 @@ export type Mode = 'puzzles' | 'quiz' | 'learn'
 export const loadMode = (): Mode => {
   try {
     const m = localStorage.getItem('mc.mode')
-    return m === 'quiz' || m === 'learn' ? m : 'puzzles'
+    return m === 'quiz' || m === 'learn' || m === 'puzzles' ? m : 'quiz'
   } catch {
     return 'puzzles'
   }
@@ -201,12 +201,28 @@ export interface Profile {
   subjects: Subject[]
   /** How many subjects per day (≈ 40 seconds each). */
   size: number
+  /** Skip the Easy tier in the daily set (smart-adult mode). */
+  minLevel: 1 | 2
 }
-export const DEFAULT_PROFILE: Profile = { subjects: SUBJECTS, size: 6 }
+export interface Preset {
+  id: string
+  name: string
+  blurb: string
+  subjects: Subject[]
+  minLevel: 1 | 2
+}
+export const PRESETS: Preset[] = [
+  { id: 'leader', name: 'Product & engineering leader', blurb: 'Engineering depth plus product, teams, strategy and the wider world', minLevel: 2, subjects: ['math', 'physics', 'materials', 'cs', 'arch', 'pm', 'org', 'strategy', 'econ', 'gov', 'history', 'world'] },
+  { id: 'engineer', name: 'Engineering refresher', blurb: 'Math, physics, chemistry, materials, computing and systems', minLevel: 2, subjects: ['math', 'physics', 'chem', 'materials', 'cs', 'arch', 'bio'] },
+  { id: 'business', name: 'Business & strategy', blurb: 'Product, teams, strategy, economics, systems and global affairs', minLevel: 2, subjects: ['pm', 'org', 'strategy', 'econ', 'arch', 'gov', 'world'] },
+  { id: 'ideas', name: 'World & ideas', blurb: 'History, classics, government, cultures and the economy', minLevel: 1, subjects: ['history', 'humanities', 'gov', 'world', 'econ', 'org'] },
+  { id: 'all', name: 'Everything', blurb: 'All 16 subjects, every level', minLevel: 1, subjects: SUBJECTS },
+]
+export const DEFAULT_PROFILE: Profile = { subjects: PRESETS[0].subjects, size: 6, minLevel: 2 }
 export const loadProfile = (): Profile => {
   const p = read<Profile>('mc.profile', DEFAULT_PROFILE)
   const subjects = (Array.isArray(p.subjects) ? p.subjects : SUBJECTS).filter(s => SUBJECTS.includes(s))
-  return { subjects: subjects.length ? subjects : SUBJECTS, size: Math.min(12, Math.max(1, Number(p.size) || 6)) }
+  return { subjects: subjects.length ? subjects : SUBJECTS, size: Math.min(12, Math.max(1, Number(p.size) || 6)), minLevel: p.minLevel === 2 ? 2 : p.minLevel === 1 ? 1 : DEFAULT_PROFILE.minLevel }
 }
 export const saveProfile = (p: Profile) => write('mc.profile', p)
 

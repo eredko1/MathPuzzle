@@ -45,7 +45,7 @@ const CONCEPTS: Concept[] = [
   { name: 'The winner’s curse', level: 3, hint: 'Winning can mean you overpaid.', why: 'the highest bidder is usually the one most optimistic about the value.', templates: ['{firm} wins a bidding war to acquire a rival, then discovers that the price it paid exceeded what the business is worth.'] },
   { name: 'Stuck in the middle', level: 3, hint: 'Neither cheapest nor best.', why: 'a firm with no clear cost or differentiation advantage earns poor returns.', templates: ['{firm} tries to be both cheapest and premium in {market}; it is undercut by low-cost rivals and out-featured by premium ones.'] },
   { name: 'A real option', level: 3, hint: 'Flexibility has value.', why: 'staging an investment keeps the right, not the obligation, to expand once uncertainty clears.', templates: ['{firm} funds a small pilot in a new market first, keeping the right to scale up if it works or walk away if it does not.'] },
-  { name: 'A margin of safety', level: 3, hint: 'Buffer against being wrong.', why: 'buying well below estimated value protects against mistakes in the estimate.', templates: ['An investor estimates {firm} is worth $100 a share but buys only at $60, so even a big error in the estimate would not cause a loss.'] },
+  { name: 'A margin of safety', level: 3, hint: 'Buffer against being wrong.', why: 'buying well below estimated value protects against mistakes in the estimate.', templates: ['An investor estimates {firm} is worth \\$100 a share but buys only at \\$60, so even a big error in the estimate would not cause a loss.'] },
   { name: 'The resource-based view', level: 3, hint: 'Look inside the firm.', why: 'sustained advantage comes from valuable, rare, inimitable resources.', templates: ['Rivals can copy {firm}’s product, but not its decades of accumulated data, its engineering culture, and its relationships; those explain why it keeps winning.'] },
 ]
 
@@ -54,7 +54,7 @@ const GROUPS: Group[] = [
   { topic: 'Strategy frameworks', label: 'Porter’s generic strategies', level: 1, members: ['cost leadership', 'differentiation', 'focus'], decoys: ['diversification', 'imitation', 'harvesting', 'integration'] },
   { topic: 'Strategy frameworks', label: 'the four options in the Ansoff matrix', level: 2, members: ['market penetration', 'market development', 'product development', 'diversification'], decoys: ['divestiture', 'consolidation', 'liquidation', 'franchising'] },
   { topic: 'Strategy frameworks', label: 'the four quadrants of a SWOT analysis', level: 1, members: ['strengths', 'weaknesses', 'opportunities', 'threats'], decoys: ['stakeholders', 'objectives', 'tactics', 'wishes'] },
-  { topic: 'Finance basics', label: 'the three core financial statements', level: 1, members: ['the balance sheet', 'the income statement', 'the cash flow statement'], decoys: ['the budget forecast', 'the audit letter', 'the org chart', 'the pitch deck'] },
+  { topic: 'Finance basics', label: 'the three core financial statements', level: 1, members: ['the balance sheet', 'the income statement', 'the cash flow statement'], decoys: ['the budget forecast', 'the audit letter', 'the cash-flow forecast', 'the management report'] },
   { topic: 'Finance basics', label: 'the parts of the accounting equation', level: 1, members: ['assets', 'liabilities', 'equity'], decoys: ['revenue', 'profit', 'goodwill', 'depreciation'] },
   { topic: 'Strategy frameworks', label: 'the VRIN tests for a resource that gives lasting advantage', level: 3, members: ['valuable', 'rare', 'inimitable', 'non-substitutable'], decoys: ['visible', 'renewable', 'inexpensive', 'standardized'] },
 ]
@@ -63,7 +63,7 @@ const SEQUENCES: Sequence[] = [
   { topic: 'Strategy frameworks', label: 'Porter’s primary value-chain activities, in flow order', level: 2, items: ['inbound logistics', 'operations', 'outbound logistics', 'marketing and sales', 'service'], extra: ['procurement'] },
   { topic: 'Finance basics', label: 'an income statement read from the top', level: 1, items: ['revenue', 'gross profit', 'operating income', 'net income'], extra: ['total assets', 'equity'] },
   { topic: 'Venture funding', label: 'the usual venture funding stages', level: 2, items: ['pre-seed', 'seed', 'Series A', 'Series B', 'Series C', 'IPO'] },
-  { topic: 'Strategy frameworks', label: 'a classic strategic-planning process', level: 2, items: ['define mission and goals', 'analyze the environment', 'formulate strategy', 'implement', 'evaluate and adjust'], extra: ['liquidate'] },
+  { topic: 'Strategy frameworks', label: 'a classic strategic-planning process', level: 2, items: ['define mission and goals', 'analyze the environment', 'formulate strategy', 'implement', 'evaluate and adjust'], extra: ['rebrand'] },
 ]
 
 export const strategyGens: Gen[] = [

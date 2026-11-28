@@ -11,7 +11,7 @@ import { hashString } from './quiz/util'
 import { TestResult, TestRun, TestSetup } from './Test'
 import { buildSatTest, scoreSat, type SatResult, type TestItem } from './quiz/test'
 import {
-  loadLearn, loadProfile, loadQuiz, loadSrs, loadTestCurrent, loadTests, saveProfile, saveQuiz, saveSrs, saveTestCurrent, saveTests, srsAfter, srsDue, todayString,
+  PRESETS, loadLearn, loadProfile, loadQuiz, loadSrs, loadTestCurrent, loadTests, saveProfile, saveQuiz, saveSrs, saveTestCurrent, saveTests, srsAfter, srsDue, todayString,
   type Mode, type Profile, type QuizProgress, type QuizResult, type TestInProgress, type TestRecord,
 } from './storage'
 
@@ -182,7 +182,7 @@ export default function QuizApp(props: { mode: Mode; onMode: (m: Mode) => void; 
             else goHome()
           } else if (screen.daily) {
             const left = set.find(s => !progress.daily[today]?.[s] && s !== cur.subject)
-            if (left) setScreen({ name: 'play', pick: dailyPick(today, left), daily: true })
+            if (left) setScreen({ name: 'play', pick: dailyPick(today, left, profile.minLevel), daily: true })
             else goHome()
           } else setScreen({ name: 'play', pick: freshPractice(cur.subject, cur.level, cur.topic, hasSeen), daily: false })
         }}
@@ -217,7 +217,8 @@ export default function QuizApp(props: { mode: Mode; onMode: (m: Mode) => void; 
       mode={props.mode}
       onMode={props.onMode}
       onSettings={props.onSettings}
-      onDaily={s => go({ name: 'play', pick: dailyPick(today, s), daily: true })}
+      minLevel={profile.minLevel}
+      onDaily={s => go({ name: 'play', pick: dailyPick(today, s, profile.minLevel), daily: true })}
       dueCount={srsDue(srs, today).length}
       onReview={() => {
         const first = srsDue(srs, today)[0]
@@ -248,6 +249,7 @@ function QuizHome(props: {
   onPractice: (s: Subject, l: Level) => void
   onStats: () => void
   onTest: () => void
+  minLevel: 1 | 2
   dueCount: number
   onReview: () => void
   lessonToday: (typeof LESSONS)[number]
@@ -280,7 +282,7 @@ function QuizHome(props: {
           <div>
             <div className="card-kicker">{done === 0 ? 'Start today’s set' : `${done} of ${props.set.length} done`}</div>
             <div className="card-title">
-              {SUBJECT_INFO[nextUp].name} · {LEVEL_NAMES[dailyPick(today, nextUp).level]}
+              {SUBJECT_INFO[nextUp].name} · {LEVEL_NAMES[dailyPick(today, nextUp, props.minLevel).level]}
             </div>
           </div>
           <Icon name="next" />
@@ -303,7 +305,7 @@ function QuizHome(props: {
           {props.set.map(s => {
             const info = SUBJECT_INFO[s]
             const r = todays[s]
-            const lvl = dailyPick(today, s).level
+            const lvl = dailyPick(today, s, props.minLevel).level
             return (
               <button key={s} className={`subject-card ${r ? 'done' : ''}`} style={{ ['--sc' as string]: info.color }} onClick={() => props.onDaily(s)}>
                 <span className="subject-badge">{info.emoji}</span>
@@ -653,6 +655,24 @@ function ProfileScreen(props: { profile: Profile; onChange: (p: Profile) => void
           <div className="title-main">Your daily mix</div>
         </div>
       </header>
+      <section>
+        <h2>Start from a preset</h2>
+        <div className="preset-list">
+          {PRESETS.map(pr => {
+            const on = pr.minLevel === profile.minLevel && pr.subjects.length === profile.subjects.length && pr.subjects.every(x => profile.subjects.includes(x))
+            return (
+              <button key={pr.id} className={`preset ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => props.onChange({ ...profile, subjects: pr.subjects, minLevel: pr.minLevel })}>
+                <span className="preset-name">{pr.name}</span>
+                <span className="preset-blurb">{pr.blurb}</span>
+              </button>
+            )
+          })}
+        </div>
+        <label className="level-toggle">
+          <input type="checkbox" checked={profile.minLevel === 2} onChange={e => props.onChange({ ...profile, minLevel: e.target.checked ? 2 : 1 })} />
+          <span>Skip the easy tier in my daily set</span>
+        </label>
+      </section>
       <section>
         <h2>
           What do you want to keep sharp?

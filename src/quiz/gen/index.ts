@@ -13,6 +13,7 @@ import { conceptGens } from './concept_tables'
 import { moreTableGens } from './tables_more'
 import { coreForms } from './forms_core'
 import { moreForms } from './forms_more'
+import { proMoreGens } from './pro_more'
 import { pmGens } from './pro_pm'
 import { orgGens } from './pro_org'
 import { archGens } from './pro_arch'
@@ -54,10 +55,10 @@ const ALL: Record<Subject, Gen[]> = {
   history: [...tableGens.history, ...moreTableGens.history],
   humanities: [...tableGens.humanities, ...moreTableGens.humanities],
   world: [...tableGens.world, ...moreTableGens.world],
-  pm: pmGens,
-  org: orgGens,
-  arch: archGens,
-  strategy: strategyGens,
+  pm: [...pmGens, ...proMoreGens.pm],
+  org: [...orgGens, ...proMoreGens.org],
+  arch: [...archGens, ...proMoreGens.arch],
+  strategy: [...strategyGens, ...proMoreGens.strategy],
 }
 
 const EXTRA: Partial<Record<Subject, Gen[]>> = {

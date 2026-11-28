@@ -18,7 +18,7 @@ const TRACKS: { name: string; blurb: string; subjects: Subject[] }[] = [
 type Screen = { name: 'home' } | { name: 'lesson'; id: string } | { name: 'quiz'; id: string } | { name: 'done'; id: string; score: number; total: number }
 
 // ------------------------------------------------------------ lesson body parser
-type Block = { k: 'h' | 'p' | 'note' | 'math' | 'code'; s: string } | { k: 'ul'; items: string[] }
+type Block = { k: 'h' | 'p' | 'note' | 'math' | 'code' | 'example'; s: string } | { k: 'ul'; items: string[] }
 export function parseBody(src: string): Block[] {
   const out: Block[] = []
   const lines = src.split('\n')
@@ -40,6 +40,12 @@ export function parseBody(src: string): Block[] {
       out.push({ k: 'code', s: code.join('\n') })
     } else if (line.startsWith('## ')) (flush(), out.push({ k: 'h', s: line.slice(3) }))
     else if (line.startsWith('! ')) (flush(), out.push({ k: 'note', s: line.slice(2) }))
+    else if (line.startsWith('> ')) {
+      flush()
+      const last = out[out.length - 1]
+      if (last && last.k === 'example') last.s += '\n' + line.slice(2)
+      else out.push({ k: 'example', s: line.slice(2) })
+    }
     else if (line.startsWith('$$')) (flush(), out.push({ k: 'math', s: line.replace(/^\$\$|\$\$$/g, '').trim() }))
     else if (line.startsWith('- ')) {
       if (para.length) flush()
@@ -263,6 +269,7 @@ function LessonReader(props: { lesson: Lesson; done?: { score: number; total: nu
           if (b.k === 'h') return <h3 key={i}>{b.s}</h3>
           if (b.k === 'p') return <p key={i}><Rich text={b.s} md /></p>
           if (b.k === 'ul') return <ul key={i}>{b.items.map((t, j) => <li key={j}><Rich text={t} md /></li>)}</ul>
+          if (b.k === 'example') return <div key={i} className="lesson-example">{b.s.split('\n').map((t, j) => <p key={j}><Rich text={t} md /></p>)}</div>
           if (b.k === 'note') return <div key={i} className="lesson-note"><Icon name="bulb" /><Rich text={b.s} md /></div>
           if (b.k === 'math') return <div key={i} className="lesson-math"><Rich text={`$${b.s}$`} display /></div>
           return <pre key={i} className="codeblock"><code>{b.s}</code></pre>

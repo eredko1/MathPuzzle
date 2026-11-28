@@ -8,7 +8,7 @@ export const moreWorldLessons = [
 
 ## Common quirks
 - **Loss aversion:** a loss hurts about twice as much as an equal gain pleases. That is why people hold losing stocks too long.
-- **Anchoring:** the first number you see sways your estimate, which is why list prices and "was $100, now $60" work.
+- **Anchoring:** the first number you see sways your estimate, which is why list prices and "was \\$100, now \\$60" work.
 - **Sunk-cost fallacy:** finishing a bad movie or project "because I've already spent so much."
 - **Endowment effect:** you value what you own more than you'd pay for it.
 - **Present bias:** we overweight today versus later, which is why saving is hard and defaults matter.

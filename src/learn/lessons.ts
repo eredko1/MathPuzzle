@@ -3,6 +3,7 @@ import type { BankItem, Subject } from '../quiz/types'
 import { SUBJECTS } from '../quiz/types'
 import type { Lesson } from './types'
 import { hashString } from '../quiz/util'
+import { EXAMPLES } from './examples'
 import { mathLessons } from './content/math'
 import { scienceLessons } from './content/science'
 import { csLessons } from './content/cs'
@@ -14,7 +15,8 @@ import { archLessons, strategyLessons } from './content/pro_arch_strategy'
 import { engGlobalLessons } from './content/eng_global'
 
 const ORDER = (s: Subject) => SUBJECTS.indexOf(s)
-export const LESSONS: Lesson[] = [...mathLessons, ...scienceLessons, ...csLessons, ...worldLessons, ...moreStemLessons, ...moreWorldLessons, ...pmLessons, ...orgLessons, ...archLessons, ...strategyLessons, ...engGlobalLessons].sort((a, b) => ORDER(a.subject) - ORDER(b.subject) || a.level - b.level)
+const withExamples = (l: Lesson): Lesson => (EXAMPLES[l.id] ? { ...l, body: `${l.body}\n\n## Worked example\n${EXAMPLES[l.id].map(x => '> ' + x).join('\n')}` } : l)
+export const LESSONS: Lesson[] = [...mathLessons, ...scienceLessons, ...csLessons, ...worldLessons, ...moreStemLessons, ...moreWorldLessons, ...pmLessons, ...orgLessons, ...archLessons, ...strategyLessons, ...engGlobalLessons].map(withExamples).sort((a, b) => ORDER(a.subject) - ORDER(b.subject) || a.level - b.level)
 
 /** Lesson quizzes also feed the practice pools, so lessons keep coming back as questions. */
 export function lessonBank(subject: Subject): BankItem[] {
@@ -25,21 +27,34 @@ export function lessonBank(subject: Subject): BankItem[] {
 const STOP = new Set('which these their there about would could where what when that this with from have been into than then them they your does most some such also each other because between through'.split(' '))
 const tokens = (s: string) => new Set(s.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(w => w.length > 4 && !STOP.has(w)))
 let index: { lesson: Lesson; tok: Set<string> }[] | null = null
+let idf: Map<string, number> | null = null
 
 /** The lesson that best teaches the idea behind a question (exact when it came from that lesson's own quiz). */
 export function relatedLesson(q: { subject: Subject; topic: string; prompt: string; explanation: string }): { lesson: Lesson; exact: boolean } | undefined {
   const exact = LESSONS.find(l => l.subject === q.subject && l.quiz.some(r => r[0] === q.topic))
   if (exact) return { lesson: exact, exact: true }
-  index ??= LESSONS.map(l => ({ lesson: l, tok: tokens(`${l.title} ${l.summary} ${l.body}`) }))
-  const qt = tokens(`${q.topic} ${q.prompt} ${q.explanation}`)
-  let best: { lesson: Lesson; n: number } | undefined
+  if (!index) {
+    index = LESSONS.map(l => ({ lesson: l, tok: tokens(`${l.title} ${l.summary} ${l.body}`) }))
+    const df = new Map<string, number>()
+    index.forEach(e => e.tok.forEach(w => df.set(w, (df.get(w) ?? 0) + 1)))
+    idf = new Map([...df].map(([w, n]) => [w, Math.log(index!.length / n)]))
+  }
+  // rare shared words count for much more than common ones; the explanation names the idea, so it is weighted in
+  const qt = tokens(`${q.topic} ${q.prompt} ${q.explanation} ${q.explanation}`)
+  let best: { lesson: Lesson; score: number; n: number } | undefined
   for (const e of index) {
     if (e.lesson.subject !== q.subject) continue
+    let score = 0
     let n = 0
-    qt.forEach(w => e.tok.has(w) && n++)
-    if (!best || n > best.n) best = { lesson: e.lesson, n }
+    qt.forEach(w => {
+      if (e.tok.has(w)) {
+        score += idf!.get(w) ?? 0
+        n++
+      }
+    })
+    if (!best || score > best.score) best = { lesson: e.lesson, score, n }
   }
-  return best && best.n >= 4 ? { lesson: best.lesson, exact: false } : undefined
+  return best && best.n >= 3 && best.score >= 7 ? { lesson: best.lesson, exact: false } : undefined
 }
 
 /** A deterministic daily lesson from the learner’s chosen subjects, preferring ones not yet completed. */

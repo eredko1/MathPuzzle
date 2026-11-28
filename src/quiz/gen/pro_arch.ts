@@ -77,7 +77,7 @@ const SEQUENCES: Sequence[] = [
   { topic: 'Enterprise architecture', label: 'the TOGAF Architecture Development Method phases', level: 3, items: ['Architecture Vision', 'Business Architecture', 'Information Systems Architectures', 'Technology Architecture', 'Opportunities and Solutions', 'Migration Planning', 'Implementation Governance', 'Architecture Change Management'] },
   { topic: 'Software delivery', label: 'a typical CI/CD pipeline', level: 1, items: ['commit', 'build', 'test', 'release', 'deploy', 'monitor'] },
   { topic: 'Software delivery', label: 'the classic software development life cycle', level: 1, items: ['requirements', 'design', 'implementation', 'testing', 'deployment', 'maintenance'] },
-  { topic: 'Security', label: 'the NIST incident-response life cycle', level: 3, items: ['preparation', 'detection and analysis', 'containment, eradication and recovery', 'post-incident activity'], extra: ['denial', 'payment'] },
+  { topic: 'Security', label: 'the NIST incident-response life cycle', level: 3, items: ['preparation', 'detection and analysis', 'containment, eradication and recovery', 'post-incident activity'], extra: ['risk assessment', 'audit'] },
 ]
 
 export const archGens: Gen[] = [

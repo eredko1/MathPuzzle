@@ -6,6 +6,8 @@ import { M, pick, shuffle } from '../util'
 const g = (level: Level, topic: string, make: (rng: Rng) => Spec): Gen => ({ level, topic, make })
 const take = <T,>(rng: Rng, list: T[], not: (x: T) => boolean, n: number) => shuffle(rng, list.filter(x => !not(x))).slice(0, n)
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
+/** A real nudge: besides the topic hint, short answers get their first letter. */
+const nudge = (hint: string, answer: string) => (answer.length <= 26 && answer.split(' ').length <= 3 && /^[A-Za-z]/.test(answer) ? `${hint ? hint + ' ' : ''}It starts with “${answer[0].toUpperCase()}”.`.trim() : hint)
 type Row = [string, string, Level?]
 
 function twoWay(topic: string, rows: Row[], fwd: (a: string) => string, rev: (b: string) => string, hf: string, hr: string): Gen[] {
@@ -16,13 +18,13 @@ function twoWay(topic: string, rows: Row[], fwd: (a: string) => string, rev: (b:
     return [
       g(level, topic, rng => {
         const [a, b] = pick(rng, pool)
-        return { topic, prompt: fwd(a), correct: b, wrong: [...new Set(take(rng, rows, r => r[1] === b, rows.length).map(r => r[1]))].slice(0, 5), hint: hf, explanation: `${cap(a)}: ${b}.` }
+        return { topic, prompt: fwd(a), correct: b, wrong: [...new Set(take(rng, rows, r => r[1] === b, rows.length).map(r => r[1]))].slice(0, 5), hint: nudge(hf, b), explanation: `${cap(a)}: ${b}.` }
       }),
       ...(uniq.length >= 3
         ? [
             g(level, topic, rng => {
               const [a, b] = pick(rng, uniq)
-              return { topic, prompt: rev(b), correct: a, wrong: [...new Set(take(rng, rows, r => r[0] === a || r[1] === b, rows.length).map(r => r[0]))].slice(0, 5), hint: hr, explanation: `${cap(a)}: ${b}.` }
+              return { topic, prompt: rev(b), correct: a, wrong: [...new Set(take(rng, rows, r => r[0] === a || r[1] === b, rows.length).map(r => r[0]))].slice(0, 5), hint: nudge(hr, a), explanation: `${cap(a)}: ${b}.` }
             }),
           ]
         : []),
