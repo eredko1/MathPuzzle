@@ -10,7 +10,7 @@ const LANDMARKS: Row[] = [
   ['the Serengeti plains', 'Tanzania', 2], ['Mount Kilimanjaro', 'Tanzania', 2], ['Ha Long Bay', 'Vietnam', 2], ['the Petronas Towers', 'Malaysia', 2], ['the Burj Khalifa', 'the United Arab Emirates', 2],
   ['the Galápagos Islands', 'Ecuador', 2], ['the Kremlin', 'Russia', 2], ['Stonehenge', 'the United Kingdom', 2],
   ['Borobudur', 'Indonesia', 3], ['Bagan’s temples', 'Myanmar', 3], ['the moai of Easter Island', 'Chile', 3], ['Meteora’s cliff-top monasteries', 'Greece', 3], ['the rock-hewn churches of Lalibela', 'Ethiopia', 3],
-  ['Great Zimbabwe', 'Zimbabwe', 3], ['the fjord of Geirangerfjord', 'Norway', 3], ['Prague Castle', 'Czechia', 3], ['the village of Hallstatt', 'Austria', 3], ['Table Mountain', 'South Africa', 3],
+  ['the fjord of Geirangerfjord', 'Norway', 3], ['Prague Castle', 'Czechia', 3], ['the village of Hallstatt', 'Austria', 3], ['Table Mountain', 'South Africa', 3],
 ]
 const FEATURES: Row[] = [
   ['the Amazon River', 'South America', 1], ['the Nile', 'Africa', 1], ['Mount Everest', 'Asia', 1], ['the Sahara', 'Africa', 1], ['the Rocky Mountains', 'North America', 1], ['the Alps', 'Europe', 1], ['the Andes', 'South America', 1],
@@ -60,9 +60,9 @@ const ECON_MORE: Row[] = [
 ]
 const ECON_HISTORY: Row[] = [
   ['the Great Depression (from 1929)', 'a stock-market crash followed by a decade-long worldwide slump', 1], ['the 2008 financial crisis', 'a housing-bubble collapse that froze credit and caused a global recession', 1], ['the dot-com bubble', 'a late-1990s surge in internet stocks that crashed in 2000', 1],
-  ['the Bretton Woods conference (1944)', 'created the IMF, the World Bank and a dollar-centered currency system', 2], ['1970s stagflation', 'high inflation and high unemployment at the same time', 2], ['the 1973 oil embargo', 'an OPEC export cut that sent oil prices soaring', 2],
-  ['the introduction of the euro', 'a single currency launched in 1999 for the first group of EU countries', 2], ['tulip mania', 'a 1630s Dutch speculative bubble in tulip bulbs', 2], ['the New Deal', 'Franklin Roosevelt’s programs of relief, recovery and reform in the 1930s', 1],
-  ['the Marshall Plan', 'US aid that helped rebuild Western Europe after World War II', 1], ['the South Sea Bubble', 'a 1720 British stock mania and crash', 3], ['the Asian financial crisis (1997)', 'currency collapses that began in Thailand and spread across East Asia', 3],
+  ['the Bretton Woods conference (1944)', 'created the IMF, the World Bank and a dollar-centered currency system', 2], ['1970s stagflation', 'high inflation and high unemployment at the same time', 2], ['the 1973 oil embargo', 'an Arab-led oil export cut that sent prices soaring', 2],
+  ['the introduction of the euro', 'a single currency launched in 1999 for the first group of EU countries', 2], ['tulip mania', 'a 1630s Dutch speculative bubble in tulip bulbs', 2], ['the New Deal', 'a set of 1930s relief, recovery and reform programs led by Franklin Roosevelt', 1],
+  ['the Marshall Plan', 'a US aid program that helped rebuild Western Europe after World War II', 1], ['the South Sea Bubble', 'a 1720 British stock mania and crash', 3], ['the Asian financial crisis (1997)', 'currency collapses that began in Thailand and spread across East Asia', 3],
   ['the founding of the Dutch East India Company', 'an early joint-stock company that issued tradable shares', 3], ['China’s economic reforms (from 1978)', 'market opening led by Deng Xiaoping that fueled decades of rapid growth', 2], ['the Great Recession’s Eurozone debt crisis', 'sovereign-debt stress in Greece and other euro members after 2009', 3], ['the Plaza Accord (1985)', 'an agreement to weaken the US dollar against the yen and mark', 3],
 ]
 
@@ -89,7 +89,7 @@ const DOCUMENTS: Row[] = [
 
 // ======================================================= History
 const EMPIRES: Row[] = [
-  ['the Roman Empire', 'law, roads and rule over the Mediterranean world', 1], ['the Mongol Empire', 'the largest contiguous land empire in history', 1], ['the Ottoman Empire', 'a long-lived empire centered on Constantinople that ended in 1922', 1],
+  ['the Roman Empire', 'law, roads and rule over the Mediterranean world', 1], ['the Mongol Empire', 'sweeping conquests across Eurasia under Genghis Khan and his heirs', 1], ['the Ottoman Empire', 'a long-lived empire centered on Constantinople that ended in 1922', 1],
   ['the British Empire', 'the “empire on which the sun never sets”', 1], ['the Aztec Empire', 'a capital at Tenochtitlan in the valley of Mexico', 2], ['the Inca Empire', 'an Andean realm centered on Cusco, with a vast road network', 2], ['the Mughal Empire', 'rule over much of India and the building of the Taj Mahal', 2],
   ['the Byzantine Empire', 'the eastern Roman state that lasted until 1453', 2], ['the Han dynasty', 'a Chinese golden age that opened the Silk Road', 2], ['the Persian (Achaemenid) Empire', 'a vast, tolerant realm founded by Cyrus the Great', 2],
   ['the Mali Empire', 'West African wealth from gold and salt under Mansa Musa', 3], ['the Songhai Empire', 'a West African empire with Timbuktu as a center of learning', 3], ['the Maurya Empire', 'unified most of India under Ashoka', 3], ['the Qing dynasty', 'China’s last imperial dynasty, ending in 1912', 3],
@@ -217,8 +217,8 @@ const mk = (topic: string, rows: Row[], f: (a: string) => string, r: (b: string)
 
 export const moreTableGens: Record<'world' | 'econ' | 'gov' | 'history' | 'humanities' | 'materials' | 'physics' | 'chem', Gen[]> = {
   world: [
-    ...mk('Landmarks', LANDMARKS, a => `In which country is ${a}?`, b => `Which famous landmark is found in ${b}?`, 'Picture where on the map it sits.', 'Think of the country’s best-known sights.'),
-    ...mk('Geographic features', FEATURES, a => `On which continent is ${a}?`, b => `Which feature is found in ${b}?`, 'Picture the world map.', 'Think of the continent’s geography.'),
+    ...mk('Landmarks', LANDMARKS, a => `Which country is home to ${a}?`, b => `Which famous landmark is found in ${b}?`, 'Picture where on the map it sits.', 'Think of the country’s best-known sights.'),
+    ...mk('Geographic features', FEATURES, a => `On which continent would you find ${a}?`, b => `Which feature is found in ${b}?`, 'Picture the world map.', 'Think of the continent’s geography.'),
     ...mk('Rivers and cities', RIVER_CITIES, a => `Which major city sits on ${a}?`, b => `Which river runs through ${b}?`, 'Recall the city’s river.', 'Recall the city’s river.'),
     ...mk('Food and cuisine', DISHES, a => `Which country is most famous for ${a}?`, b => `Which dish is most associated with ${b}?`, 'Think of the cuisine’s home.', 'Think of the national cuisine.'),
     ...mk('Greetings', GREETINGS, a => `Which language does ${a} come from?`, b => `Which greeting is used in ${b}?`, 'Hear the sound of the language.', 'Recall the language’s hello.'),
@@ -227,38 +227,38 @@ export const moreTableGens: Record<'world' | 'econ' | 'gov' | 'history' | 'human
   ],
   econ: [
     ...mk('More economic concepts', ECON_MORE, a => `In economics, what is ${a}?`, b => `Which concept is described as ${b}?`, 'Recall the textbook definition.', 'Match the definition to the term.'),
-    ...mk('Economic history', ECON_HISTORY, a => `What was ${a}?`, b => `Which economic event or program was ${b}?`, 'Recall the era and what happened.', 'Match the description to the event.'),
+    ...mk('Economic history', ECON_HISTORY, a => `Which of these best describes ${a}?`, b => `Which event or program matches this description: ${b}?`, 'Recall the era and what happened.', 'Match the description to the event.'),
   ],
   gov: [
     ...mk('Branch powers', POWERS, a => `In the US system, who ${a}?`, b => `Which of these powers belongs to ${b}?`, 'Recall the Constitution’s division of powers.', 'Recall which branch holds the power.').map(g => g),
     ...mk('Legislatures', LEGISLATURES, a => `What is the national legislature of ${a} called?`, b => `Which country’s legislature is ${b}?`, 'Recall the country’s parliament.', 'Recall the country’s parliament.'),
-    ...mk('Documents and doctrines', DOCUMENTS, a => `What was ${a}?`, b => `Which document or agreement ${b}?`, 'Recall the era it came from.', 'Match the description to the document.'),
+    ...mk('Documents and doctrines', DOCUMENTS, a => `Which of these best describes ${a}?`, b => `Which document or agreement matches this description: ${b}?`, 'Recall the era it came from.', 'Match the description to the document.'),
   ],
   history: [
-    ...mk('Empires', EMPIRES, a => `${a[0].toUpperCase() + a.slice(1)} is best remembered for what?`, b => `Which empire is best remembered for ${b}?`, 'Recall its era and region.', 'Match the description to the empire.'),
+    ...mk('Empires', EMPIRES, a => `Which of these best describes ${a}?`, b => `Which empire matches this description: ${b}?`, 'Recall its era and region.', 'Match the description to the empire.'),
     ...mk('Inventions and discoveries', INVENTIONS, a => `Who is credited with ${a}?`, b => `${b} is credited with which invention or discovery?`, 'Recall the era.', 'Match the person to their achievement.'),
-    ...mk('Wars and conflicts', WARS, a => `What was ${a}?`, b => `Which war was ${b}?`, 'Recall the era and the sides.', 'Match the description to the war.'),
+    ...mk('Wars and conflicts', WARS, a => `Which of these best describes ${a}?`, b => `Which war matches this description: ${b}?`, 'Recall the era and the sides.', 'Match the description to the war.'),
   ],
   humanities: [
     ...mk('Art', PAINTINGS, a => `Who created ${a}?`, b => `${b} created which work?`, 'Think of the style and era.', 'Think of the artist’s best-known work.'),
     ...mk('Music', MUSIC, a => `Who composed ${a}?`, b => `${b} composed which work?`, 'Think of the era and style.', 'Think of the composer’s best-known work.'),
     ...mk('Art movements', MOVEMENTS, a => `What is ${a} known for?`, b => `Which movement is known for ${b}?`, 'Recall the artists and the era.', 'Match the style to the movement.'),
     ...mk('Gods and myths of the world', GODS, a => `Who or what is ${a}?`, b => `Which figure or place is ${b}?`, 'Recall the culture it belongs to.', 'Match the description to the myth.'),
-    ...mk('World religions', RELIGION, a => `What is ${a}?`, b => `Which of these is ${b}?`, 'Recall the tradition it belongs to.', 'Match the description to the term.'),
-    ...mk('Famous lines', LINES, a => `Which work contains the line ${a}?`, b => `Which famous line comes from ${b}?`, 'Recall the opening or famous passage.', 'Recall the work’s best-known line.'),
+    ...mk('World religions', RELIGION, a => `Which of these best describes ${a}?`, b => `Which of these matches this description: ${b}?`, 'Recall the tradition it belongs to.', 'Match the description to the term.'),
+    ...mk('Famous lines', LINES, a => `What is the source of the line ${a}?`, b => `Which famous line comes from ${b}?`, 'Recall the opening or famous passage.', 'Recall the work’s best-known line.'),
   ],
   materials: [
     ...mk('Alloys', ALLOYS, a => `What is ${a} made of?`, b => `Which alloy is made of ${b}?`, 'Recall the base metal and the additions.', 'Match the composition to the alloy.'),
     ...mk('Materials in use', MATERIALS_USES, a => `What is ${a} known for?`, b => `Which material is ${b}?`, 'Recall its signature property.', 'Match the description to the material.'),
   ],
   physics: [
-    ...mk('Famous experiments', EXPERIMENTS, a => `What did ${a} show?`, b => `Which experiment ${b}?`, 'Recall the era and the question being asked.', 'Match the result to the experiment.'),
+    ...mk('Famous experiments', EXPERIMENTS, a => `Which of these describes the result of ${a}?`, b => `Which experiment ${b}?`, 'Recall the era and the question being asked.', 'Match the result to the experiment.'),
     ...mk('Laws and effects', LAWS, a => `What does ${a} describe?`, b => `Which law or effect describes ${b}?`, 'Recall the phenomenon.', 'Match the description to the name.'),
     ...mk('Astronomy and cosmology', COSMOS, a => `What is ${a}?`, b => `Which term describes ${b}?`, 'Recall the astronomy definition.', 'Match the description to the term.'),
-    ...mk('Particles and forces', PARTICLES, a => `What is ${a}?`, b => `Which term describes ${b}?`, 'Recall the standard-model picture.', 'Match the description to the particle or force.'),
+    ...mk('Particles and forces', PARTICLES, a => `Which of these best describes ${a}?`, b => `Which term describes ${b}?`, 'Recall the standard-model picture.', 'Match the description to the particle or force.'),
   ],
   chem: [
-    ...mk('Reactions and families', CHEM_VOCAB, a => `What is ${a}?`, b => `Which term describes ${b}?`, 'Recall the chemistry definition.', 'Match the description to the term.'),
+    ...mk('Reactions and families', CHEM_VOCAB, a => `Which of these best describes ${a}?`, b => `Which term describes ${b}?`, 'Recall the chemistry definition.', 'Match the description to the term.'),
     ...mk('Everyday chemistry', EVERYDAY_CHEM, a => `Why is it that ${a}?`, b => `Which everyday fact is explained by this: ${b}?`, 'Think about what molecules are doing.', 'Think about the chemistry behind the observation.'),
   ],
 }
