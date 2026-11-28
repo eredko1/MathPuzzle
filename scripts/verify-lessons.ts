@@ -12,7 +12,7 @@ for (const l of LESSONS) {
   if (words < 120 || words > 700) fail(`${l.id}: body ${words} words`)
   if (l.quiz.length < 3) fail(`${l.id}: only ${l.quiz.length} quiz rows`)
   // every math span must render without KaTeX errors
-  for (const m of l.body.matchAll(/\$\$?([^$]+)\$\$?/g)) {
+  for (const m of l.body.matchAll(/(?<!\\)\$\$?([^$]+?)(?<!\\)\$\$?/g)) {
     try { katex.renderToString(m[1], { throwOnError: true, strict: 'ignore' }) } catch (e) { fail(`${l.id}: math "${m[1].slice(0, 40)}" ${(e as Error).message}`) }
   }
   if (!/\n! /.test('\n' + l.body)) fail(`${l.id}: no "!" takeaway`)

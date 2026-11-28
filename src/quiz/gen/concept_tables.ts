@@ -6,6 +6,8 @@ import { M, pick, shuffle } from '../util'
 const g = (level: Level, topic: string, make: (rng: Rng) => Spec): Gen => ({ level, topic, make })
 const take = <T,>(rng: Rng, list: T[], not: (x: T) => boolean, n: number) => shuffle(rng, list.filter(x => !not(x))).slice(0, n)
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
+/** A real nudge: besides the topic hint, short answers get their first letter. */
+const nudge = (hint: string, answer: string) => (answer.length <= 26 && answer.split(' ').length <= 3 && /^[A-Za-z]/.test(answer) ? `${hint ? hint + ' ' : ''}It starts with “${answer[0].toUpperCase()}”.`.trim() : hint)
 type Row = [string, string, Level?]
 
 function twoWay(topic: string, rows: Row[], fwd: (a: string) => string, rev: (b: string) => string, hf: string, hr: string): Gen[] {
@@ -16,13 +18,13 @@ function twoWay(topic: string, rows: Row[], fwd: (a: string) => string, rev: (b:
     return [
       g(level, topic, rng => {
         const [a, b] = pick(rng, pool)
-        return { topic, prompt: fwd(a), correct: b, wrong: [...new Set(take(rng, rows, r => r[1] === b, rows.length).map(r => r[1]))].slice(0, 5), hint: hf, explanation: `${cap(a)}: ${b}.` }
+        return { topic, prompt: fwd(a), correct: b, wrong: [...new Set(take(rng, rows, r => r[1] === b, rows.length).map(r => r[1]))].slice(0, 5), hint: nudge(hf, b), explanation: `${cap(a)}: ${b}.` }
       }),
       ...(uniq.length >= 3
         ? [
             g(level, topic, rng => {
               const [a, b] = pick(rng, uniq)
-              return { topic, prompt: rev(b), correct: a, wrong: [...new Set(take(rng, rows, r => r[0] === a || r[1] === b, rows.length).map(r => r[0]))].slice(0, 5), hint: hr, explanation: `${cap(a)}: ${b}.` }
+              return { topic, prompt: rev(b), correct: a, wrong: [...new Set(take(rng, rows, r => r[0] === a || r[1] === b, rows.length).map(r => r[0]))].slice(0, 5), hint: nudge(hr, a), explanation: `${cap(a)}: ${b}.` }
             }),
           ]
         : []),
@@ -159,14 +161,14 @@ const FORMULAS: Row[] = [
   ['a Taylor series about a', 'f(x) = \\sum_{n=0}^{\\infty}\\dfrac{f^{(n)}(a)}{n!}(x-a)^n', 3], ['the derivative of eˣ', '\\dfrac{d}{dx}e^x = e^x', 1], ['the derivative of sin x', '\\dfrac{d}{dx}\\sin x = \\cos x', 1],
 ]
 const THEOREMS: Row[] = [
-  ['The Pythagorean theorem', 'in a right triangle, the squares of the legs sum to the square of the hypotenuse', 1], ['The fundamental theorem of arithmetic', 'every integer greater than 1 factors uniquely into primes', 2],
-  ['The fundamental theorem of algebra', 'every nonconstant polynomial has a root in the complex numbers', 2], ['The intermediate value theorem', 'a continuous function on an interval takes every value between its endpoint values', 2],
-  ['The mean value theorem', 'somewhere between two points the instantaneous rate equals the average rate', 2], ['The pigeonhole principle', 'if more items are put into fewer boxes, some box holds at least two', 1],
+  ['the Pythagorean theorem', 'in a right triangle, the squares of the legs sum to the square of the hypotenuse', 1], ['the fundamental theorem of arithmetic', 'every integer greater than 1 factors uniquely into primes', 2],
+  ['the fundamental theorem of algebra', 'every nonconstant polynomial has a root in the complex numbers', 2], ['the intermediate value theorem', 'a continuous function on an interval takes every value between its endpoint values', 2],
+  ['the mean value theorem', 'somewhere between two points the instantaneous rate equals the average rate', 2], ['the pigeonhole principle', 'if more items are put into fewer boxes, some box holds at least two', 1],
   ['Euclid’s theorem on primes', 'there are infinitely many prime numbers', 2], ['Gödel’s incompleteness theorems', 'any consistent formal system rich enough for arithmetic has true statements it cannot prove', 3],
-  ['Cantor’s diagonal argument', 'the real numbers cannot be listed: they are an uncountable infinity larger than the integers', 3], ['The four color theorem', 'any map can be colored with four colors so no neighbors match', 3],
-  ['Fermat’s Last Theorem', 'no positive integers satisfy aⁿ + bⁿ = cⁿ for n greater than 2', 3], ['The central limit theorem', 'averages of many independent samples tend toward a normal distribution', 2],
-  ['L’Hôpital’s rule', 'a limit of the form 0/0 or ∞/∞ can be found from the ratio of derivatives', 2], ['The triangle inequality', 'the direct path between two points is never longer than a detour', 1],
-  ['Stokes’ theorem', 'the circulation around a surface’s boundary equals the flux of the curl through the surface', 3], ['The law of large numbers', 'sample averages converge to the expected value as samples grow', 2],
+  ['Cantor’s diagonal argument', 'the real numbers cannot be listed: they are an uncountable infinity larger than the integers', 3], ['the four color theorem', 'any map can be colored with four colors so no neighbors match', 3],
+  ['Fermat’s Last Theorem', 'no positive integers satisfy aⁿ + bⁿ = cⁿ for n greater than 2', 3], ['the central limit theorem', 'averages of many independent samples tend toward a normal distribution', 2],
+  ['L’Hôpital’s rule', 'a limit of the form 0/0 or ∞/∞ can be found from the ratio of derivatives', 2], ['the triangle inequality', 'the direct path between two points is never longer than a detour', 1],
+  ['Stokes’ theorem', 'the circulation around a surface’s boundary equals the flux of the curl through the surface', 3], ['the law of large numbers', 'sample averages converge to the expected value as samples grow', 2],
 ]
 const MATHEMATICIANS: Row[] = [
   ['Euclid', 'the Elements, the foundation of axiomatic geometry', 1], ['Archimedes', 'the method of exhaustion and the principle of buoyancy', 2], ['Al-Khwarizmi', 'systematic algebra, from whose name the word “algorithm” derives', 2],

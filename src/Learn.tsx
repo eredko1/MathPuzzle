@@ -8,10 +8,17 @@ import { LEVEL_NAMES, SUBJECTS, SUBJECT_INFO, type Subject } from './quiz'
 import { shuffle, rngFor } from './quiz/util'
 import { loadLearn, loadProfile, saveLearn, todayString, type LearnProgress, type Mode } from './storage'
 
+const TRACKS: { name: string; blurb: string; subjects: Subject[] }[] = [
+  { name: 'Engineering & science', blurb: 'The math, physics, chemistry, biology and materials behind it all', subjects: ['math', 'physics', 'chem', 'bio', 'materials'] },
+  { name: 'Computing & systems', blurb: 'Code, algorithms, architecture, security and the edge', subjects: ['cs', 'arch'] },
+  { name: 'Product, teams & strategy', blurb: 'Marketing, org behavior, finance and the economy', subjects: ['pm', 'org', 'strategy', 'econ'] },
+  { name: 'World, history & ideas', blurb: 'Government, history, classics and cultures', subjects: ['gov', 'history', 'humanities', 'world'] },
+]
+
 type Screen = { name: 'home' } | { name: 'lesson'; id: string } | { name: 'quiz'; id: string } | { name: 'done'; id: string; score: number; total: number }
 
 // ------------------------------------------------------------ lesson body parser
-type Block = { k: 'h' | 'p' | 'note' | 'math' | 'code'; s: string } | { k: 'ul'; items: string[] }
+type Block = { k: 'h' | 'p' | 'note' | 'math' | 'code' | 'example'; s: string } | { k: 'ul'; items: string[] }
 export function parseBody(src: string): Block[] {
   const out: Block[] = []
   const lines = src.split('\n')
@@ -33,6 +40,12 @@ export function parseBody(src: string): Block[] {
       out.push({ k: 'code', s: code.join('\n') })
     } else if (line.startsWith('## ')) (flush(), out.push({ k: 'h', s: line.slice(3) }))
     else if (line.startsWith('! ')) (flush(), out.push({ k: 'note', s: line.slice(2) }))
+    else if (line.startsWith('> ')) {
+      flush()
+      const last = out[out.length - 1]
+      if (last && last.k === 'example') last.s += '\n' + line.slice(2)
+      else out.push({ k: 'example', s: line.slice(2) })
+    }
     else if (line.startsWith('$$')) (flush(), out.push({ k: 'math', s: line.replace(/^\$\$|\$\$$/g, '').trim() }))
     else if (line.startsWith('- ')) {
       if (para.length) flush()
@@ -129,6 +142,32 @@ export default function LearnApp(props: { mode: Mode; onMode: (m: Mode) => void;
   const list = LESSONS.filter(l => filter === 'all' || l.subject === filter)
   const completed = LESSONS.filter(l => learn.done[l.id]).length
   const subjectsWithLessons = SUBJECTS.filter(s => LESSONS.some(l => l.subject === s))
+  const lastDone = Object.entries(learn.done).sort((a, b) => b[1].t - a[1].t)[0]
+  const lastLesson = lastDone ? LESSONS.find(l => l.id === lastDone[0]) : undefined
+  const upNext = lastLesson ? LESSONS.find(l => l.subject === lastLesson.subject && !learn.done[l.id] && l.level >= lastLesson.level) ?? LESSONS.find(l => l.subject === lastLesson.subject && !learn.done[l.id]) : undefined
+  const card = (l: Lesson) => {
+    const info = SUBJECT_INFO[l.subject]
+    const d = learn.done[l.id]
+    return (
+      <button key={l.id} className={`lesson-card ${d ? 'done' : ''}`} style={{ ['--sc' as string]: info.color }} onClick={() => go({ name: 'lesson', id: l.id })}>
+        <span className="subject-badge">{info.emoji}</span>
+        <span className="lesson-text">
+          <span className="lesson-title">{l.title}</span>
+          <span className="lesson-sub">{l.summary}</span>
+          <span className="lesson-meta">
+            {info.short} · {l.minutes} min · {LEVEL_NAMES[l.level]}
+          </span>
+        </span>
+        {d ? (
+          <span className="lesson-score" aria-label={`Completed, ${d.score} of ${d.total}`}>
+            <Icon name="check" /> {d.score}/{d.total}
+          </span>
+        ) : (
+          <Icon name="next" />
+        )}
+      </button>
+    )
+  }
 
   return (
     <div className="page home quiz learnhome">
@@ -155,6 +194,17 @@ export default function LearnApp(props: { mode: Mode; onMode: (m: Mode) => void;
         </button>
       )}
 
+      {upNext && upNext.id !== lessonOfDay?.id && (
+        <button className="card continue" onClick={() => go({ name: 'lesson', id: upNext.id })}>
+          <div>
+            <div className="card-kicker">Up next · {SUBJECT_INFO[upNext.subject].short}</div>
+            <div className="card-title">{upNext.title}</div>
+            <div className="card-sub">{upNext.minutes} min · picks up where you left off</div>
+          </div>
+          <Icon name="next" />
+        </button>
+      )}
+
       <section>
         <h2>
           Lessons
@@ -172,31 +222,24 @@ export default function LearnApp(props: { mode: Mode; onMode: (m: Mode) => void;
             </button>
           ))}
         </div>
-        <div className="lesson-list">
-          {list.map(l => {
-            const info = SUBJECT_INFO[l.subject]
-            const d = learn.done[l.id]
+        {filter === 'all' ? (
+          TRACKS.map(t => {
+            const ls = LESSONS.filter(l => t.subjects.includes(l.subject))
+            const n = ls.filter(l => learn.done[l.id]).length
             return (
-              <button key={l.id} className={`lesson-card ${d ? 'done' : ''}`} style={{ ['--sc' as string]: info.color }} onClick={() => go({ name: 'lesson', id: l.id })}>
-                <span className="subject-badge">{info.emoji}</span>
-                <span className="lesson-text">
-                  <span className="lesson-title">{l.title}</span>
-                  <span className="lesson-sub">{l.summary}</span>
-                  <span className="lesson-meta">
-                    {info.short} · {l.minutes} min · {LEVEL_NAMES[l.level]}
-                  </span>
-                </span>
-                {d ? (
-                  <span className="lesson-score" aria-label={`Completed, ${d.score} of ${d.total}`}>
-                    <Icon name="check" /> {d.score}/{d.total}
-                  </span>
-                ) : (
-                  <Icon name="next" />
-                )}
-              </button>
+              <div key={t.name} className="track">
+                <h3 className="track-head">
+                  {t.name}
+                  <span className="track-count">{n} of {ls.length}</span>
+                </h3>
+                <p className="track-blurb">{t.blurb}</p>
+                <div className="lesson-list">{ls.map(card)}</div>
+              </div>
             )
-          })}
-        </div>
+          })
+        ) : (
+          <div className="lesson-list">{list.map(card)}</div>
+        )}
       </section>
       <p className="footnote">Lessons are short and self-contained. Each ends with a quick check, and those questions come back in your daily practice.</p>
     </div>
@@ -226,6 +269,7 @@ function LessonReader(props: { lesson: Lesson; done?: { score: number; total: nu
           if (b.k === 'h') return <h3 key={i}>{b.s}</h3>
           if (b.k === 'p') return <p key={i}><Rich text={b.s} md /></p>
           if (b.k === 'ul') return <ul key={i}>{b.items.map((t, j) => <li key={j}><Rich text={t} md /></li>)}</ul>
+          if (b.k === 'example') return <div key={i} className="lesson-example">{b.s.split('\n').map((t, j) => <p key={j}><Rich text={t} md /></p>)}</div>
           if (b.k === 'note') return <div key={i} className="lesson-note"><Icon name="bulb" /><Rich text={b.s} md /></div>
           if (b.k === 'math') return <div key={i} className="lesson-math"><Rich text={`$${b.s}$`} display /></div>
           return <pre key={i} className="codeblock"><code>{b.s}</code></pre>

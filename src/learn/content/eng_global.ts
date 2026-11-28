@@ -293,7 +293,7 @@ Shared themes (rice, fish sauce or shrimp paste, chili, lemongrass, coconut) wit
 Greece and Rome gave institutions and law; the **Middle Ages** brought feudalism and the Church; the **Renaissance**, **Reformation**, **Enlightenment** and **Industrial Revolution** reshaped the world; two **world wars** devastated the continent, followed by the **Cold War** division at the **Iron Curtain**.
 
 ## The European Union
-Born from the **1951 Coal and Steel Community** and the **1957 Treaty of Rome**, the EU aims to make war between members unthinkable by tying economies together. It has a **single market**, a common **currency (the euro**, used by 20 members), free movement in the **Schengen Area**, shared regulation (GDPR) and institutions: the **Commission** (proposes laws), **Parliament** (directly elected), **Council** (member governments) and the **Court of Justice**. The UK left in **2020 (Brexit)**.
+Born from the **1951 Coal and Steel Community** and the **1957 Treaty of Rome**, the EU aims to make war between members unthinkable by tying economies together. It has a **single market**, a common **currency (the euro**, used by most members), free movement in the **Schengen Area**, shared regulation (GDPR) and institutions: the **Commission** (proposes laws), **Parliament** (directly elected), **Council** (member governments) and the **Court of Justice**. The UK left in **2020 (Brexit)**.
 
 ! Europe isn't a country: national languages, histories and identities remain strong, and "Europe" means different things in Warsaw and Lisbon.
 

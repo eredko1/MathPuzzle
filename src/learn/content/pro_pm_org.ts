@@ -73,7 +73,7 @@ Positioning is the strategy; messaging is the words you use for each audience (a
 ## Three anchors
 - **Cost-plus:** cost times a markup. Easy, but ignores what customers value, so it either leaves money on the table or overshoots.
 - **Competitor-based:** price relative to alternatives. A useful reference, not a strategy.
-- **Value-based:** price as a share of the **value delivered**. If your scanner saves a warehouse $50,000 a year, charging $5,000 is easy to defend; charging cost plus 20% is not.
+- **Value-based:** price as a share of the **value delivered**. If your scanner saves a warehouse \\$50,000 a year, charging \\$5,000 is easy to defend; charging cost plus 20% is not.
 
 ## Structuring the offer
 - **Good-better-best tiers** let different segments self-select; the middle tier is often the target.
@@ -91,7 +91,7 @@ Positioning is the strategy; messaging is the words you use for each audience (a
 ## Learning your price
 Ask **Van Westendorp**-style questions (too cheap, a bargain, getting expensive, too expensive) or run conjoint studies; watch how conversion changes with tests, not just opinions.`,
     quiz: [
-      ['PM pricing lesson', 2, 'A device saves each customer roughly $50,000 a year, yet the team prices it at cost plus 20 percent. The likely mistake is', 'ignoring value-based pricing and leaving money on the table', ['pricing too high', 'using too many tiers', 'not discounting enough'], 'What is it worth to them?', 'Value-based pricing captures part of the benefit delivered.'],
+      ['PM pricing lesson', 2, 'A device saves each customer roughly \\$50,000 a year, yet the team prices it at cost plus 20 percent. The likely mistake is', 'ignoring value-based pricing and leaving money on the table', ['pricing too high', 'using too many tiers', 'not discounting enough'], 'What is it worth to them?', 'Value-based pricing captures part of the benefit delivered.'],
       ['PM pricing lesson', 2, 'A company adds a mid-sized plan priced barely below its large plan and large-plan sales rise. This illustrates', 'the decoy effect', ['price skimming', 'cost-plus pricing', 'channel conflict'], 'The third option changes the comparison.', 'The inferior option makes the target look like a better deal.'],
       ['PM pricing lesson', 2, 'A printer sold near cost with high-margin label rolls follows the', 'razor-and-blades model', ['freemium model', 'penetration model with no profit', 'cost-plus model'], 'Think about where the profit is.', 'Consumables earn the margin.'],
       ['PM pricing lesson', 2, 'Why is persistent discounting risky?', 'it trains customers to wait for deals and erodes perceived value', ['it always raises volume', 'it improves margins', 'it ends competition'], 'What do buyers learn?', 'Prices become anchored low.'],
@@ -259,7 +259,7 @@ If users or sellers can easily use several platforms (**multi-homing**), network
 What gets better with each customer? What would take a rival years, not months, to replicate? Where could we be disintermediated?`,
     quiz: [
       ['PM platforms lesson', 3, 'A new marketplace has no sellers and no buyers. A standard way to start is to', 'focus on one narrow side or niche and seed it first', ['launch in every city at once', 'cut prices to zero on both sides', 'wait for organic growth'], 'Chicken-and-egg problem.', 'Concentrating supply or demand makes the first side valuable.'],
-      ['PM platforms lesson', 3, 'Which is most likely to be a durable moat?', 'high switching costs combined with a network effect', ['a feature a rival can build in one quarter', 'a larger ad budget', 'a better slide deck'], 'Hard to replicate.', 'Customers and partners are locked in by use.'],
+      ['PM platforms lesson', 3, 'Which is most likely to be a durable moat?', 'high switching costs combined with a network effect', ['a feature a rival can build in one quarter', 'a larger ad budget', 'a well-designed logo'], 'Hard to replicate.', 'Customers and partners are locked in by use.'],
       ['PM platforms lesson', 3, 'Multi-homing weakens network effects because', 'users can easily participate in several competing networks', ['users forget passwords', 'networks stop growing', 'data becomes private'], 'Switching is trivial.', 'Loyalty to any one network is low.'],
       ['PM platforms lesson', 3, 'A data network effect means', 'more usage generates data that improves the product for everyone', ['more engineers join', 'users pay more', 'the app becomes slower'], 'Think recommendations.', 'The product learns from users.'],
     ],

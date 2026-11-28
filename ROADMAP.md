@@ -7,8 +7,8 @@ Breadth *and* depth, with the feel of being back in school. It should work on an
 
 ## What exists today (merged, live at math-quiz-neon.vercel.app)
 - **Crosswords** tab (the original game), **Daily Quiz** tab and **Learn** tab.
-- **Daily Quiz**: a personal daily mix of 3/6/9/12 questions drawn from the subjects you choose (profile screen, `mc.profile`)
-  across **12 subjects**: Math (to Calc 3/4, linear algebra, DEs), English, Physics & Engineering, Chemistry, Biology,
+- **Daily Quiz**: a personal daily mix of 3/6/9/12 questions drawn from the subjects you choose (profile screen with presets, `mc.profile`)
+  across **16 subjects** (the 12 below plus Product & Marketing, Organizations & Teams, Systems & Architecture, Strategy & Finance): Math (to Calc 3/4, linear algebra, DEs), English, Physics & Engineering, Chemistry, Biology,
   Computer Science, Materials Science, Economics, Government & Politics, History, Classics & Humanities, World Cultures &
   Geography. Practice by subject/level/topic, two-step hints, explanations, streaks, weak-spot tracking, seen-tracking so
   practice never repeats a question.
@@ -16,7 +16,7 @@ Breadth *and* depth, with the feel of being back in school. It should work on an
   `src/quiz/gen/index.ts` keeps a whitelist (`KEEP`) of generators that pass that test; computational generators are retired
   from the daily/practice pools. (The SAT test has its own deliberately computational pools.) `scripts/scan-calc.ts` is the
   heuristic check (currently ~3% flagged, all mental-math sized).
-- **Learn mode**: 58 short lessons (2–5 min) with math, code, callouts and a 4-question "check yourself" quiz; lesson of the
+- **Learn mode**: 97 short lessons (2–5 min) with math, code, callouts and a 4-question "check yourself" quiz; lesson of the
   day; progress saved (`mc.learn`). Lesson quizzes also feed the practice pools (`lessonBank` in `src/learn/lessons.ts`).
   Content lives in `src/learn/content/*.ts`; `scripts/verify-lessons.ts` validates it.
 - **SAT Practice Test**: 5/10/15/20 questions, optional timing, estimated 400–1600 score with range, section scores and
@@ -71,3 +71,10 @@ Breadth *and* depth, with the feel of being back in school. It should work on an
 5. Which subjects first: Materials Science, Political Science, History (US / world / European?), economics,
    geography, literature, more physics/engineering? Target level: 10th grade, college, or a mix?
 6. Which should come first: Learn mode, Teaching mode, or Coding mode?
+
+## Critic loop (owner-persona reviews)
+Two rounds of an owner-persona critic (see `/tmp` reports, summarized here): round 1 averaged ~5.6, round 2 ~6.9. Biggest remaining gaps:
+concept depth in the older subjects (scenario/why questions, 25+ concepts each), the 60-concept pools in the new tracks (target 280 per subject
+for two years of a 6-of-16 daily mix), lesson quizzes written as 1 recall / 2 apply / 1 why, diagrams in lessons, a true "Today" flow
+(2 review, 3 new, 1 micro-lesson), and cross-cultural "you are in Seoul" scenarios. The selection engine now keys on concept (60 days),
+topic share (3 per fortnight) and question kind (scenario 42% / group 10% / sequence 4% / recall 44%): `src/quiz/index.ts`.

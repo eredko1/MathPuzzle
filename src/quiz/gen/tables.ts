@@ -5,6 +5,8 @@ import { pick, shuffle } from '../util'
 const g = (level: Level, topic: string, make: (rng: Rng) => Spec): Gen => ({ level, topic, make })
 const take = <T,>(rng: Rng, list: T[], not: (x: T) => boolean, n: number) => shuffle(rng, list.filter(x => !not(x))).slice(0, n)
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
+/** A real nudge: besides the topic hint, short answers get their first letter. */
+const nudge = (hint: string, answer: string) => (answer.length <= 26 && answer.split(' ').length <= 3 && /^[A-Za-z]/.test(answer) ? `${hint ? hint + ' ' : ''}It starts with “${answer[0].toUpperCase()}”.`.trim() : hint)
 /** “the” unless the phrase starts with a possessive proper noun (“Napoleon’s defeat”). */
 const the = (ev: string) => (/^[A-Z][\p{L}.]*(?: [A-Z][\p{L}.]*)*[’']s /u.test(ev) ? ev : `the ${ev}`)
 
@@ -18,14 +20,14 @@ export function twoWay(topic: string, rows: Row[], fwd: (a: string, b: string) =
     return [
       g(level, topic, rng => {
         const [a, b] = pick(rng, pool)
-        return { topic, prompt: fwd(a, b), correct: b, wrong: [...new Set(take(rng, rows, r => r[1] === b, rows.length).map(r => r[1]))].slice(0, 5), hint: hintF, explanation: `${cap(a)}: ${b}.` }
+        return { topic, prompt: fwd(a, b), correct: b, wrong: [...new Set(take(rng, rows, r => r[1] === b, rows.length).map(r => r[1]))].slice(0, 5), hint: nudge(hintF, b), explanation: `${cap(a)}: ${b}.` }
       }),
       // reverse questions only when the answer is unique (e.g. never “which country uses the euro?”)
       ...(rev && uniq.length >= 4
         ? [
             g(level, topic, rng => {
               const [a, b] = pick(rng, uniq)
-              return { topic, prompt: rev!(a, b), correct: a, wrong: [...new Set(take(rng, rows, r => r[0] === a || r[1] === b, rows.length).map(r => r[0]))].slice(0, 5), hint: hintR, explanation: `${cap(a)}: ${b}.` }
+              return { topic, prompt: rev!(a, b), correct: a, wrong: [...new Set(take(rng, rows, r => r[0] === a || r[1] === b, rows.length).map(r => r[0]))].slice(0, 5), hint: nudge(hintR, a), explanation: `${cap(a)}: ${b}.` }
             }),
           ]
         : []),

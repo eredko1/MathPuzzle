@@ -33,6 +33,8 @@ for (const subject of SUBJECTS) {
   // two years of daily play
   const start = Date.UTC(2026, 10, 22)
   const seen = new Set<string>()
+  const concepts = new Set<string>()
+  const kinds: Record<string, number> = {}
   const perLevel = [0, 0, 0, 0]
   const days = 730
   for (let d = 0; d < days; d++) {
@@ -40,6 +42,8 @@ for (const subject of SUBJECTS) {
     try {
       const q = makeQuestion(dailyPick(date, subject))
       seen.add(questionKey(q))
+      concepts.add(q.concept)
+      kinds[q.kind] = (kinds[q.kind] ?? 0) + 1
       perLevel[q.level]++
     } catch (e) {
       fail(null, `${subject} daily ${date} threw: ${(e as Error).message.slice(0, 140)}`)
@@ -47,7 +51,7 @@ for (const subject of SUBJECTS) {
   }
   console.log(
     `${subject.padEnd(8)} gens=${String(GENS[subject].length).padStart(3)} bank=${String(BANKS[subject].length).padStart(4)} topics=${String(topicsFor(subject).length).padStart(3)} ` +
-      `distinct in 730 days=${seen.size} (E/M/H ${perLevel[1]}/${perLevel[2]}/${perLevel[3]})  ${Math.round(dt)}ms`,
+      `distinct=${seen.size} concepts=${concepts.size} (E/M/H ${perLevel[1]}/${perLevel[2]}/${perLevel[3]}) recall ${Math.round(((kinds.recall ?? 0) / days) * 100)}%  ${Math.round(dt)}ms`,
   )
 }
 // every generator should be individually exercised

@@ -4,13 +4,15 @@ An ad-free puzzle and daily-learning app. It's an installable PWA that works off
 
 - **Crosswords**: Crossmath-style math puzzles (easy / medium / hard, levels + daily).
 - **SAT Practice Test** (inside Daily Quiz): pick 5, 10, 15 or 20 questions (optionally timed at the real SAT pace) from a Reading & Writing + Math mix. Results show an estimated 400–1600 score with a likely range, section scores, a percentile and a full answer review. Scoring uses a simple item-response model (question difficulty + a guessing floor) mapped to the SAT scale; it is a practice estimate, not an official score. The test engine (`src/quiz/test.ts`, `src/Test.tsx`) is generic so other test kinds can reuse it.
-- **Daily Quiz**: a personal daily mix (3, 6, 9 or 12 questions) from the subjects you choose: Math, English,
+- **Daily Quiz**: a personal daily mix (3, 6, 9 or 12 questions) from the subjects you choose (or a preset such as “Product & engineering leader”): Math, English,
   Physics & Engineering, Chemistry, Biology, Computer Science, Materials Science, Economics, Government & Politics,
-  History, Classics & Humanities, World Cultures & Geography. Plus free practice by subject, level and topic. Every
+  History, Classics & Humanities, World Cultures & Geography, Product & Marketing, Organizations & Teams,
+  Systems & Architecture and Strategy & Finance (16 in all). Days follow a fixed mix of scenario, group, sequence and recall
+  questions; the same idea never returns within 60 days. Missed questions come back after 1, 3, 7 and 21 days. Plus free practice by subject, level and topic. Every
   question has a two-step hint (a nudge, then a 50/50 eliminator) and an explanation. Questions are about recognising
   ideas, not grinding arithmetic (no pen, paper or calculator). Progress and weak topics stay on-device, and practice
   never repeats a question you've already seen.
-- **Learn**: short lessons (2 to 5 minutes) from multivariable integration and electromagnetism to crystal lattices, C
+- **Learn**: 97 short lessons (2 to 5 minutes, grouped into four tracks, some with worked examples) from multivariable integration and electromagnetism to crystal lattices, C
   strings, the US Constitution, Homer and cross-cultural skills, each with a check-yourself quiz and a lesson of the day.
 
 ## Commands

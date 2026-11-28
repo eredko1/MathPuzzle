@@ -169,7 +169,7 @@ IoT devices need **secure boot**, **signed firmware**, unique credentials (not f
 Assume it will happen: log, detect, rehearse, and keep backups you've actually restored.`,
     quiz: [
       ['Arch security lesson', 1, 'Zero trust means', 'every request is verified regardless of network location', ['trusting the internal network completely', 'no authentication is required', 'only external users are checked'], 'Assume breach.', 'Location doesn’t grant trust.'],
-      ['Arch security lesson', 1, 'Most breaches begin with', 'stolen or weak credentials, such as through phishing', ['quantum computers', 'cosmic rays', 'custom hardware attacks'], 'The easiest path.', 'Multi-factor authentication helps.'],
+      ['Arch security lesson', 1, 'Most breaches begin with', 'stolen or weak credentials, such as through phishing', ['unpatched zero-day exploits only', 'physical break-ins at data centers', 'custom hardware attacks'], 'The easiest path.', 'Multi-factor authentication helps.'],
       ['Arch security lesson', 1, 'A digitally signed firmware update ensures', 'the update is authentic and unaltered', ['it is faster', 'it is secret', 'it never fails'], 'Integrity and origin.', 'The device verifies the signature before installing.'],
       ['Arch security lesson', 1, 'Giving a service account only the access it needs illustrates', 'least privilege', ['defense in depth', 'availability', 'failover'], 'Minimum necessary.', 'A compromise then causes less damage.'],
     ],

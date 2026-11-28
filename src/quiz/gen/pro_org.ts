@@ -23,7 +23,7 @@ const slots = {
   team: ['the engineering team', 'the product group', 'a cross-functional project team', 'the leadership team', 'the support organization', 'a newly formed task force'],
   project: ['the product launch', 'the platform migration', 'the quarterly roadmap', 'the new firmware release', 'the customer pilot', 'the reorganization'],
   who: ['a junior engineer', 'a new hire', 'a senior designer', 'a quiet analyst', 'a regional sales lead'],
-  boss: ['The director', 'A new manager', 'The VP', 'Their team lead'],
+  boss: ['the director', 'a new manager', 'the VP', 'their team lead'],
 }
 
 const CONCEPTS: Concept[] = [

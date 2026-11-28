@@ -1,5 +1,7 @@
 export type Subject = 'math' | 'english' | 'physics' | 'chem' | 'bio' | 'cs' | 'econ' | 'gov' | 'history' | 'humanities' | 'materials' | 'world' | 'pm' | 'org' | 'arch' | 'strategy'
 export type Level = 1 | 2 | 3
+/** Shape of a question: plain recall, a situation to interpret, group membership, or ordering. */
+export type Kind = 'recall' | 'scenario' | 'group' | 'sequence'
 
 export const SUBJECTS: Subject[] = ['math', 'english', 'physics', 'chem', 'bio', 'cs', 'materials', 'econ', 'gov', 'history', 'humanities', 'world', 'pm', 'org', 'arch', 'strategy']
 export const LEVELS: Level[] = [1, 2, 3]
@@ -38,6 +40,9 @@ export interface Question {
   /** Hint 1: a nudge. (Hint 2 is a 50/50 eliminator computed by the UI.) */
   hint: string
   explanation: string
+  /** The underlying idea, shared by every phrasing of it (used to keep days fresh). */
+  concept: string
+  kind: Kind
   /** Dev-only cross-check: [closed form, independent numeric estimate]. */
   check?: [number, number]
 }
@@ -64,11 +69,14 @@ export interface Spec {
   hint: string
   explanation: string
   check?: [number, number]
+  concept?: string
+  kind?: Kind
 }
 
 /** A parameterised question template: produces a fresh Spec from random numbers. */
 export interface Gen {
   level: Level
+  kind?: Kind
   topic: string
   make: (rng: Rng) => Spec
 }
