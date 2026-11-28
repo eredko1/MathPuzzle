@@ -89,7 +89,9 @@ const dateOf = (day: number) => new Date(day * 86400000).toISOString().slice(0, 
 
 // How a day's question is shaped: mostly reasoning, with recall as the minority (when the subject has the content).
 const KIND_WEIGHTS: [Kind, number][] = [['scenario', 0.42], ['group', 0.1], ['sequence', 0.04], ['recall', 0.44]]
-const CONCEPT_WINDOW = 60 // days before the same underlying idea may return
+// days before the same underlying idea may return: recall ideas stay away longest; scenario ideas have several phrasings
+const CONCEPT_WINDOW: Record<Kind, number> = { recall: 60, scenario: 24, group: 30, sequence: 45 }
+const REPEAT_AFTER = 150 // days before a scenario-style question may recur once its pool is exhausted
 const TOPIC_WINDOW = 14
 const TOPIC_CAP = 3 // times one topic may appear within TOPIC_WINDOW days
 
@@ -105,7 +107,7 @@ function targetKind(date: string, subject: Subject): Kind {
 }
 
 interface DayState {
-  keys: Set<string>
+  keys: Map<string, number>
   concepts: string[]
   topics: string[]
   picks: Pick[]
@@ -122,7 +124,7 @@ export function dailyPick(date: string, subject: Subject, minLevel: Level = 1): 
   if (d < 0 || d > 4000) return basePick(date, subject, 0, minLevel)
   const hk = `${subject}:${minLevel}`
   let h = history.get(hk)
-  if (!h) history.set(hk, (h = { keys: new Set(), concepts: [], topics: [], picks: [] }))
+  if (!h) history.set(hk, (h = { keys: new Map(), concepts: [], topics: [], picks: [] }))
   while (h.picks.length <= d) {
     const day = dateOf(EPOCH + h.picks.length)
     const want = targetKind(day, subject)
@@ -132,14 +134,16 @@ export function dailyPick(date: string, subject: Subject, minLevel: Level = 1): 
     for (let attempt = 0; attempt < 90; attempt++) {
       pick = basePick(day, subject, attempt, minLevel)
       q = makeQuestion(pick)
-      if (h.keys.has(questionKey(q))) continue
-      const fresh = !h.concepts.slice(-CONCEPT_WINDOW).includes(q.concept)
-      const topicOk = h.topics.slice(-TOPIC_WINDOW).filter(t => t === q.topic).length < TOPIC_CAP
+      // recall questions never repeat; scenario-style ones (a smaller authored pool) may return after ~5 months
+      const last = h.keys.get(questionKey(q))
+      if (last !== undefined && (q.kind === 'recall' || h.picks.length - last < REPEAT_AFTER)) continue
+      const fresh = !h.concepts.slice(-CONCEPT_WINDOW[q.kind]).includes(q.concept)
+      const topicOk = q.kind !== 'recall' || h.topics.slice(-TOPIC_WINDOW).filter(t => t === q.topic).length < TOPIC_CAP
       if (fresh && topicOk && (q.kind === want || attempt >= 45)) break
       if (!fallback && fresh) fallback = { pick, q }
       if (attempt === 89 && fallback) ({ pick, q } = fallback)
     }
-    h.keys.add(questionKey(q))
+    h.keys.set(questionKey(q), h.picks.length)
     h.concepts.push(q.concept)
     h.topics.push(q.topic)
     h.picks.push(pick)
