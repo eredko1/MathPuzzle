@@ -6,9 +6,9 @@ const g = (level: Level, topic: string, make: (rng: Rng) => Spec): Gen => ({ lev
 const take = <T,>(rng: Rng, list: T[], not: (x: T) => boolean, n: number) => shuffle(rng, list.filter(x => !not(x))).slice(0, n)
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
 
-type Row = [string, string, Level?]
+export type Row = [string, string, Level?]
 /** a → b and b → a questions, per level (rows default to medium). */
-function twoWay(topic: string, rows: Row[], fwd: (a: string, b: string) => string, rev: (a: string, b: string) => string, hintF: string, hintR: string): Gen[] {
+export function twoWay(topic: string, rows: Row[], fwd: (a: string, b: string) => string, rev: (a: string, b: string) => string, hintF: string, hintR: string): Gen[] {
   return ([1, 2, 3] as Level[]).flatMap(level => {
     const pool = rows.filter(r => (r[2] ?? 2) === level)
     if (pool.length < 4) return []

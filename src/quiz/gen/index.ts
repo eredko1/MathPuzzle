@@ -10,6 +10,7 @@ import { english3 } from './english3'
 import { factGens } from './facts'
 import { tableGens } from './tables'
 import { conceptGens } from './concept_tables'
+import { moreTableGens } from './tables_more'
 import { calc1 } from './math2'
 import { upper } from './math3'
 
@@ -40,13 +41,17 @@ const ALL: Record<Subject, Gen[]> = {
   chem: [...chem, ...factGens.chem],
   bio: [...bio, ...factGens.bio],
   cs: [...cs, ...factGens.cs],
-  materials: [...tableGens.materials],
-  econ: [...tableGens.econ],
-  gov: [...tableGens.gov],
-  history: [...tableGens.history],
-  humanities: [...tableGens.humanities],
-  world: [...tableGens.world],
+  materials: [...tableGens.materials, ...moreTableGens.materials],
+  econ: [...tableGens.econ, ...moreTableGens.econ],
+  gov: [...tableGens.gov, ...moreTableGens.gov],
+  history: [...tableGens.history, ...moreTableGens.history],
+  humanities: [...tableGens.humanities, ...moreTableGens.humanities],
+  world: [...tableGens.world, ...moreTableGens.world],
 }
 
-const EXTRA: Partial<Record<Subject, Gen[]>> = { math: conceptGens.math, physics: conceptGens.physics, chem: conceptGens.chem }
+const EXTRA: Partial<Record<Subject, Gen[]>> = {
+  math: conceptGens.math,
+  physics: [...conceptGens.physics, ...moreTableGens.physics],
+  chem: [...conceptGens.chem, ...moreTableGens.chem],
+}
 export const GENS: Record<Subject, Gen[]> = Object.fromEntries((Object.keys(ALL) as Subject[]).map(s => [s, [...concept(s, ALL[s]), ...(EXTRA[s] ?? [])]])) as Record<Subject, Gen[]>
