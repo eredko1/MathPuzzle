@@ -26,11 +26,14 @@ export function lessonBank(subject: Subject): BankItem[] {
 // ------------------------------------------------------------ connecting quizzes and lessons
 const STOP = new Set('which these their there about would could where what when that this with from have been into than then them they your does most some such also each other because between through'.split(' '))
 const tokens = (s: string) => new Set(s.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(w => w.length > 4 && !STOP.has(w)))
+/** Pure fact lookups (capitals, languages, greetings...) shouldn't point at a lesson that merely shares some words. */
+const NO_LINK = /^(Capitals|Currencies|Languages|Regions|Greetings|Festivals|Food and cuisine|Landmarks|Geographic features|Rivers and cities|Cultural concepts|Periodic table|Timelines|Key figures)$/
 let index: { lesson: Lesson; tok: Set<string> }[] | null = null
 let idf: Map<string, number> | null = null
 
 /** The lesson that best teaches the idea behind a question (exact when it came from that lesson's own quiz). */
 export function relatedLesson(q: { subject: Subject; topic: string; prompt: string; explanation: string }): { lesson: Lesson; exact: boolean } | undefined {
+  if (NO_LINK.test(q.topic)) return undefined
   const exact = LESSONS.find(l => l.subject === q.subject && l.quiz.some(r => r[0] === q.topic))
   if (exact) return { lesson: exact, exact: true }
   if (!index) {

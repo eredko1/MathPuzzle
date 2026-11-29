@@ -62,7 +62,7 @@ const GROUPS: Group[] = [
 const SEQUENCES: Sequence[] = [
   { topic: 'Strategy frameworks', label: 'Porter’s primary value-chain activities, in flow order', level: 2, items: ['inbound logistics', 'operations', 'outbound logistics', 'marketing and sales', 'service'], extra: ['procurement'] },
   { topic: 'Finance basics', label: 'an income statement read from the top', level: 1, items: ['revenue', 'gross profit', 'operating income', 'net income'], extra: ['total assets', 'equity'] },
-  { topic: 'Venture funding', label: 'the usual venture funding stages', level: 2, items: ['pre-seed', 'seed', 'Series A', 'Series B', 'Series C', 'IPO'] },
+  { topic: 'Venture funding', label: 'the usual venture funding rounds', level: 2, items: ['pre-seed', 'seed', 'Series A', 'Series B', 'Series C'], extra: ['IPO', 'bridge loan'] },
   { topic: 'Strategy frameworks', label: 'a classic strategic-planning process', level: 2, items: ['define mission and goals', 'analyze the environment', 'formulate strategy', 'implement', 'evaluate and adjust'], extra: ['rebrand'] },
 ]
 

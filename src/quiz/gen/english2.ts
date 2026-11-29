@@ -234,7 +234,7 @@ const fallacies: Gen = g(3, 'Logical fallacies', rng => {
     correct: f,
     wrong: shuffle(rng, FNAMES.filter(x => x !== f)).slice(0, 5),
     hint: 'Ask: is the conclusion actually supported, or is the argument relying on a trick?',
-    explanation: `This is a ${f} fallacy.`,
+    explanation: `This is ${/^[aeiou]/i.test(f) ? 'an' : 'a'} ${f} fallacy.`,
   }
 })
 

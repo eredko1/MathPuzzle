@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useState } from 'react'
 import Game, { starsFor, type GameState } from './Game'
+import { Logo } from './Brand'
 import { Icon } from './Icons'
 import LearnApp from './Learn'
 import QuizApp, { ModeSwitch } from './Quiz'
 import YouApp from './You'
+import Onboarding from './Onboarding'
 import { setEpoch } from './quiz'
 import { dailyKey, generatePuzzle, levelKey, type Difficulty, type Puzzle } from './engine/puzzle'
 import {
-  formatTime, latestGame, loadStart, loadGames, loadMode, loadProgress, loadSettings, saveGameFor, saveMode, saveProgress, saveSettings,
+  formatTime, latestGame, loadStart, loadOnboarded, loadGames, loadMode, loadProgress, loadSettings, saveGameFor, saveMode, saveProgress, saveSettings,
   todayString, type Mode, type Progress, type Settings,
 } from './storage'
 
@@ -48,6 +50,7 @@ export default function App() {
   const [showSettings, setShowSettings] = useState(false)
   const [install, setInstall] = useState<InstallPrompt | null>(null)
   const [mode, setModeState] = useState<Mode>(loadMode)
+  const [onboarded, setOnboarded] = useState(loadOnboarded)
   const setMode = (m: Mode) => {
     saveMode(m)
     setScreen({ name: 'home' })
@@ -162,6 +165,7 @@ export default function App() {
           }}
         />
       )}
+      {!onboarded && <Onboarding onDone={() => { setOnboarded(true); window.location.reload() }} />}
       {mode === 'you' && <YouApp mode={mode} onMode={switchMode} onSettings={() => setShowSettings(true)} settings={settings} onSettingsChange={setSettings} />}
       {mode === 'learn' && <LearnApp key={lessonReq ?? 'learn'} mode={mode} onMode={switchMode} onSettings={() => setShowSettings(true)} initialLesson={lessonReq} />}
       {mode === 'puzzles' && screen.name === 'home' && (
@@ -240,8 +244,8 @@ function Home(props: {
   return (
     <div className="page home">
       <header className="home-head">
-        <Logo />
-        <h1>Math Quiz</h1>
+        <Logo size={40} />
+        <h1>Whetstone</h1>
         <button className="icon-btn" onClick={props.onSettings} aria-label="Settings">
           <Icon name="settings" />
         </button>
@@ -311,20 +315,6 @@ function Home(props: {
   )
 }
 
-function Logo() {
-  return (
-    <svg className="logo" viewBox="0 0 48 48" aria-hidden="true">
-      <rect x="2" y="2" width="20" height="20" rx="3" fill="#F5E6AD" stroke="#8A8275" strokeWidth="1.5" />
-      <rect x="26" y="2" width="20" height="20" rx="3" fill="#E4F2E7" stroke="#86B896" strokeWidth="1.5" />
-      <rect x="2" y="26" width="20" height="20" rx="3" fill="#E4F2E7" stroke="#86B896" strokeWidth="1.5" />
-      <rect x="26" y="26" width="20" height="20" rx="3" fill="#F5E6AD" stroke="#8A8275" strokeWidth="1.5" />
-      <text x="12" y="17.5" textAnchor="middle" fontSize="14" fontWeight="800" fill="#1F2937">+</text>
-      <text x="36" y="17.5" textAnchor="middle" fontSize="13" fontWeight="800" fill="#188038">7</text>
-      <text x="12" y="41.5" textAnchor="middle" fontSize="13" fontWeight="800" fill="#188038">3</text>
-      <text x="36" y="41.5" textAnchor="middle" fontSize="14" fontWeight="800" fill="#1F2937">=</text>
-    </svg>
-  )
-}
 
 // ---------- Levels ----------
 

@@ -127,7 +127,7 @@ export interface TopicStat {
 export interface QuizProgress {
   /** date → subject → result for the daily set. */
   daily: Record<string, Partial<Record<Subject, QuizResult>>>
-  streak: { count: number; lastDate: string }
+  streak: { count: number; lastDate: string; best?: number; freezeUsed?: string }
   /** "subject|topic" → running totals, drives weak-spot practice. */
   topics: Record<string, TopicStat>
   answered: number
@@ -291,3 +291,65 @@ export function weekStrip(progress: QuizProgress, today: string): WeekDay[] {
   }
   return out
 }
+
+// ---------- streaks with one forgiven day a week
+const dayDiff = (a: string, b: string) => Math.round((new Date(b + 'T12:00').getTime() - new Date(a + 'T12:00').getTime()) / 86400000)
+const freezeFree = (st: QuizProgress['streak'], date: string) => !st.freezeUsed || dayDiff(st.freezeUsed, date) >= 7
+
+/** Current streak, counting a single missed day as forgiven (once every seven days). */
+export function streakInfo(progress: QuizProgress, today: string): { count: number; forgiving: boolean; lapsed: boolean } {
+  const st = progress.streak
+  if (!st.lastDate || st.count === 0) return { count: 0, forgiving: false, lapsed: false }
+  const gap = dayDiff(st.lastDate, today)
+  if (gap <= 1) return { count: st.count, forgiving: false, lapsed: false }
+  if (gap === 2 && freezeFree(st, today)) return { count: st.count, forgiving: true, lapsed: false }
+  return { count: 0, forgiving: false, lapsed: true }
+}
+/** Apply a finished day to the streak (call once per day when the daily threshold is met). */
+export function streakAfter(st: QuizProgress['streak'], date: string): QuizProgress['streak'] {
+  if (st.lastDate === date) return st
+  const gap = st.lastDate ? dayDiff(st.lastDate, date) : 99
+  let count = 1
+  let freezeUsed = st.freezeUsed
+  if (gap === 1) count = st.count + 1
+  else if (gap === 2 && st.count > 0 && freezeFree(st, date)) {
+    count = st.count + 1
+    freezeUsed = date
+  }
+  return { count, lastDate: date, best: Math.max(st.best ?? 0, count), freezeUsed }
+}
+export const STREAK_MILESTONES = [3, 7, 14, 30, 50, 100, 200, 365]
+
+// ---------- daily reminder (a calendar event is the only reminder a web app can promise)
+export const loadRemind = () => {
+  try {
+    return localStorage.getItem('mc.remind') || '08:00'
+  } catch {
+    return '08:00'
+  }
+}
+export const saveRemind = (t: string) => write('mc.remind', t)
+export function reminderIcs(time: string, origin: string): string {
+  const [h, m] = time.split(':')
+  const d = new Date()
+  const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`
+  return [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Whetstone//Daily//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+    `UID:whetstone-daily@${origin.replace(/^https?:\/\//, '')}`, `DTSTAMP:${stamp}T000000Z`, `DTSTART:${stamp}T${h}${m}00`, `DTEND:${stamp}T${h}${String((Number(m) + 10) % 60).padStart(2, '0')}00`,
+    'RRULE:FREQ=DAILY', 'SUMMARY:Whetstone: today’s set', `DESCRIPTION:A few minutes to keep your mind sharp. ${origin}`, `URL:${origin}`,
+    'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:Whetstone', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR',
+  ].join('\r\n')
+}
+export const loadOnboarded = (): boolean => {
+  try {
+    if (localStorage.getItem('mc.onboarded')) return true
+    if (localStorage.getItem('mc.quiz') || localStorage.getItem('mc.progress')) {
+      localStorage.setItem('mc.onboarded', '1')
+      return true
+    }
+  } catch {
+    return true
+  }
+  return false
+}
+export const saveOnboarded = () => write('mc.onboarded', '1')
