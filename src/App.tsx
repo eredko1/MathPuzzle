@@ -6,7 +6,7 @@ import LearnApp from './Learn'
 import QuizApp, { ModeSwitch } from './Quiz'
 import YouApp from './You'
 import Onboarding from './Onboarding'
-import { setEpoch } from './quiz'
+import { setEpoch, type Subject } from './quiz'
 import { dailyKey, generatePuzzle, levelKey, type Difficulty, type Puzzle } from './engine/puzzle'
 import {
   formatTime, latestGame, loadStart, loadOnboarded, loadGames, loadMode, loadProgress, loadSettings, saveGameFor, saveMode, saveProgress, saveSettings,
@@ -147,8 +147,10 @@ export default function App() {
 
   const today = todayString()
   const [lessonReq, setLessonReq] = useState<string | null>(null)
+  const [practiceReq, setPracticeReq] = useState<{ subject: Subject; topic?: string } | null>(null)
   const switchMode = (m: Mode) => {
     setLessonReq(null)
+    setPracticeReq(null)
     setMode(m)
   }
 
@@ -156,6 +158,7 @@ export default function App() {
     <>
       {mode === 'quiz' && (
         <QuizApp
+          initialPractice={practiceReq}
           mode={mode}
           onMode={switchMode}
           onSettings={() => setShowSettings(true)}
@@ -166,7 +169,7 @@ export default function App() {
         />
       )}
       {!onboarded && <Onboarding onDone={() => { setOnboarded(true); window.location.reload() }} />}
-      {mode === 'you' && <YouApp mode={mode} onMode={switchMode} onSettings={() => setShowSettings(true)} settings={settings} onSettingsChange={setSettings} />}
+      {mode === 'you' && <YouApp mode={mode} onMode={switchMode} onSettings={() => setShowSettings(true)} settings={settings} onSettingsChange={setSettings} onPractice={(subject, topic) => { setPracticeReq({ subject, topic }); setMode('quiz') }} />}
       {mode === 'learn' && <LearnApp key={lessonReq ?? 'learn'} mode={mode} onMode={switchMode} onSettings={() => setShowSettings(true)} initialLesson={lessonReq} />}
       {mode === 'puzzles' && screen.name === 'home' && (
         <Home

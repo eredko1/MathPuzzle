@@ -3,13 +3,15 @@ import { SubjectIcon } from './Brand'
 import { Icon } from './Icons'
 import { ModeSwitch, ProfileScreen } from './Quiz'
 import { LESSONS } from './learn/lessons'
+import Thinking from './Thinking'
 import { SUBJECT_INFO, type Subject } from './quiz'
 import { loadLearn, loadProfile, loadQuiz, loadRemind, loadSrs, reminderIcs, saveProfile, saveRemind, srsDue, streakInfo, todayString, weekStrip, type Mode, type Profile, type Settings } from './storage'
 
 /** "You": progress, rhythm and preferences in one calm place. */
-export default function YouApp(props: { mode: Mode; onMode: (m: Mode) => void; onSettings: () => void; settings: Settings; onSettingsChange: (s: Settings) => void }) {
+export default function YouApp(props: { mode: Mode; onMode: (m: Mode) => void; onSettings: () => void; settings: Settings; onSettingsChange: (s: Settings) => void; onPractice: (s: Subject, topic?: string) => void }) {
   const [profile, setProfile] = useState<Profile>(loadProfile)
   const [editing, setEditing] = useState(false)
+  const [thinking, setThinking] = useState(false)
   const progress = useMemo(loadQuiz, [])
   const learn = useMemo(loadLearn, [])
   const today = todayString()
@@ -34,6 +36,7 @@ export default function YouApp(props: { mode: Mode; onMode: (m: Mode) => void; o
   const lessonsDone = LESSONS.filter(l => learn.done[l.id]).length
   const due = srsDue(loadSrs(), today).length
 
+  if (thinking) return <Thinking onBack={() => setThinking(false)} onPractice={props.onPractice} />
   if (editing)
     return (
       <ProfileScreen
@@ -111,6 +114,10 @@ export default function YouApp(props: { mode: Mode; onMode: (m: Mode) => void; o
         <div className="settings-list">
           <button className="settings-row" onClick={() => setEditing(true)}>
             <span><strong>Daily mix</strong><small>{profile.subjects.length} subjects · {profile.size} a day{profile.minLevel === 2 ? ' · skips easy' : ''}</small></span>
+            <Icon name="next" />
+          </button>
+          <button className="settings-row" onClick={() => setThinking(true)}>
+            <span><strong>Thinking snapshot</strong><small>12 gentle puzzles, about 5 minutes. Strengths first, with a tip for each skill</small></span>
             <Icon name="next" />
           </button>
           <div className="settings-row static">

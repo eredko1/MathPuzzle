@@ -53,9 +53,9 @@ export function ModeSwitch({ mode, onChange }: { mode: Mode; onChange: (m: Mode)
   )
 }
 
-export default function QuizApp(props: { mode: Mode; onMode: (m: Mode) => void; onSettings: () => void; onOpenLesson: (id: string) => void }) {
+export default function QuizApp(props: { mode: Mode; onMode: (m: Mode) => void; onSettings: () => void; onOpenLesson: (id: string) => void; initialPractice?: { subject: Subject; topic?: string } | null }) {
   const [progress, setProgress] = useState<QuizProgress>(loadQuiz)
-  const [screen, setScreen] = useState<Screen>({ name: 'home' })
+  const [screen, setScreen] = useState<Screen>(() => (props.initialPractice ? { name: 'play', pick: freshPractice(props.initialPractice.subject, 2, props.initialPractice.topic, hasSeen), daily: false } : { name: 'home' }))
   const [tests, setTests] = useState<TestRecord[]>(loadTests)
   const [current, setCurrent] = useState<TestInProgress | null>(loadTestCurrent)
   const [profile, setProfile] = useState<Profile>(loadProfile)

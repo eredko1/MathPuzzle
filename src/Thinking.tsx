@@ -1,0 +1,232 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Icon } from './Icons'
+import Rich from './Rich'
+import { buildSnapshot, DOMAINS, DOMAIN_INFO, type Domain, type ThinkItem } from './thinking/items'
+import { loadThinking, saveThinking, todayString, type ThinkingResult } from './storage'
+import type { Subject } from './quiz'
+
+type Stage = 'intro' | 'run' | 'result'
+const LABEL = (n: number) => (n >= 3 ? 'Strong' : n === 2 ? 'Solid' : 'Room to grow')
+const RANK = (n: number) => (n >= 3 ? 2 : n === 2 ? 1 : 0)
+const longDate = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+
+/** A quick, gentle check of four thinking skills: strengths first, no IQ number, no comparison with other people. */
+export default function Thinking(props: { onBack: () => void; onPractice: (s: Subject, topic?: string) => void }) {
+  const [history, setHistory] = useState<ThinkingResult[]>(loadThinking)
+  const [stage, setStage] = useState<Stage>('intro')
+  const [seed, setSeed] = useState('')
+  const [index, setIndex] = useState(0)
+  const [picks, setPicks] = useState<(number | null)[]>([])
+  const items = useMemo(() => (seed ? buildSnapshot(seed) : []), [seed])
+  const item: ThinkItem | undefined = items[index]
+  const picked = picks[index]
+  const revealed = picked !== undefined
+
+  const start = () => {
+    setSeed(`${todayString()}#${history.length}`)
+    setIndex(0)
+    setPicks([])
+    setStage('run')
+  }
+  const answer = (i: number) => revealed || setPicks(p => [...p.slice(0, index), i])
+  const next = () => {
+    if (index + 1 < items.length) return setIndex(index + 1)
+    const scores: Record<string, number> = {}
+    DOMAINS.forEach(d => (scores[d] = items.filter((it, k) => it.domain === d && picks[k] === it.answer).length))
+    const nh = [...history, { date: todayString(), scores }]
+    setHistory(nh)
+    saveThinking(nh)
+    setStage('result')
+  }
+
+  useEffect(() => {
+    if (stage !== 'run') return
+    const onKey = (e: KeyboardEvent) => {
+      const i = '1234'.indexOf(e.key) >= 0 ? Number(e.key) - 1 : 'abcd'.indexOf(e.key.toLowerCase())
+      if (e.key.length === 1 && i >= 0 && i < 4) answer(i)
+      if (e.key === 'Enter' && revealed) next()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
+  if (stage === 'intro') {
+    const last = history[history.length - 1]
+    return (
+      <div className="page think">
+        <header className="topbar">
+          <button className="icon-btn" onClick={props.onBack} aria-label="Back">
+            <Icon name="back" />
+          </button>
+          <div className="title">
+            <div className="title-main">Thinking snapshot</div>
+            <div className="timer">12 puzzles · about 5 minutes</div>
+          </div>
+        </header>
+        <section className="card think-intro">
+          <h2>A quick, friendly check</h2>
+          <ul className="think-points">
+            <li><strong>Four skills, three puzzles each:</strong> patterns, logic, words and numbers.</li>
+            <li><strong>No timer and no calculator.</strong> Take your time. Every puzzle ends with a short explanation.</li>
+            <li><strong>Strengths come first.</strong> You get a profile and one practical tip per skill, not an IQ number, and no comparison with anyone else.</li>
+          </ul>
+          <button className="btn primary big" onClick={start}>
+            {last ? 'Start a new snapshot' : 'Start'}
+          </button>
+          {last && <p className="think-fine">Last snapshot: {longDate(last.date)}. A few weeks apart works best.</p>}
+        </section>
+        {history.length > 0 && <Trend history={history} />}
+      </div>
+    )
+  }
+
+  if (stage === 'result') {
+    const cur = history[history.length - 1]
+    const prev = history[history.length - 2]
+    const ordered = [...DOMAINS].sort((a, b) => cur.scores[b] - cur.scores[a] || DOMAINS.indexOf(a) - DOMAINS.indexOf(b))
+    const best = ordered[0]
+    const tipIx = history.length
+    return (
+      <div className="page think">
+        <header className="topbar">
+          <button className="icon-btn" onClick={props.onBack} aria-label="Done">
+            <Icon name="back" />
+          </button>
+          <div className="title">
+            <div className="title-main">Your thinking profile</div>
+            <div className="timer">{longDate(cur.date)}</div>
+          </div>
+        </header>
+        <p className="think-lead">
+          {cur.scores[best] >= 2 ? `Strongest today: ${DOMAIN_INFO[best].name}. ` : ''}A snapshot of one sitting, best used to choose what to practice.
+        </p>
+        <div className="think-list">
+          {ordered.map(d => {
+            const n = cur.scores[d]
+            const info = DOMAIN_INFO[d]
+            const was = prev ? prev.scores[d] : undefined
+            return (
+              <section key={d} className={`think-row lvl${RANK(n)}`}>
+                <div className="think-row-top">
+                  <strong>{info.name}</strong>
+                  <span className="think-pips" role="img" aria-label={`${n} of 3`}>
+                    {[0, 1, 2].map(i => <i key={i} className={i < n ? 'on' : ''} />)}
+                  </span>
+                  <span className="think-label">{LABEL(n)}</span>
+                </div>
+                <p>{n >= 2 ? info.strong : `${info.blurb}: one of the most trainable skills.`}</p>
+                {n < 3 && <p className="think-tip"><strong>Try this:</strong> {info.tips[(tipIx + DOMAINS.indexOf(d)) % info.tips.length]}</p>}
+                {was !== undefined && (
+                  <p className="think-delta">
+                    {n > was ? `Up from ${LABEL(was)} last time.` : n === was ? 'Same as last time.' : 'A little lower than last time. With three puzzles, small swings are normal.'}
+                  </p>
+                )}
+                <button className="btn soft" onClick={() => props.onPractice(info.subject, info.topic)}>
+                  Practice {info.name.toLowerCase()}
+                </button>
+              </section>
+            )
+          })}
+        </div>
+        <details className="teach think-review">
+          <summary>See all 12 explained</summary>
+          <div className="teach-body">
+            {items.map((it, k) => (
+              <div key={k} className="think-q">
+                <h4>{k + 1}. {DOMAIN_INFO[it.domain].name} · {picks[k] === it.answer ? 'you got it' : 'worth a look'}</h4>
+                <p><Rich text={it.prompt} /></p>
+                <p><strong>Answer:</strong> <Rich text={it.choices[it.answer]} /></p>
+                <p><Rich text={it.explain} /></p>
+              </div>
+            ))}
+          </div>
+        </details>
+        {history.length > 1 && <Trend history={history} />}
+        <p className="think-fine">
+          This is a quick screener of four thinking skills, not an IQ test. Three puzzles per skill is too few to measure anything precisely, and sleep, stress and distraction all move the result. Use it to pick what to practice.
+        </p>
+        <button className="btn primary big" onClick={props.onBack}>Done</button>
+      </div>
+    )
+  }
+
+  if (!item) return null
+  return (
+    <div className="page qpage think-run" style={{ ['--sc' as string]: 'var(--accent)' }}>
+      <header className="topbar">
+        <button className="icon-btn" onClick={props.onBack} aria-label="Leave snapshot">
+          <Icon name="back" />
+        </button>
+        <div className="title">
+          <div className="title-main">{DOMAIN_INFO[item.domain].name}</div>
+          <div className="timer">Puzzle {index + 1} of {items.length}</div>
+        </div>
+      </header>
+      <div className="qprogress" role="img" aria-label={`Puzzle ${index + 1} of ${items.length}`}>
+        {items.map((_, k) => <span key={k} className={`seg ${k < index ? 'done' : ''} ${k === index ? 'current' : ''}`} />)}
+      </div>
+      <div className="qbody">
+        <div className="qleft">
+          <div className="qcard"><Rich text={item.prompt} className="qprompt" /></div>
+        </div>
+        <div className="qright">
+          <div className="choices" role="group" aria-label="Answer choices">
+            {item.choices.map((c, i) => {
+              const right = revealed && i === item.answer
+              const wrong = revealed && picked === i && i !== item.answer
+              return (
+                <div key={i} className="choice-wrap">
+                  <button className={`choice ${right ? 'right' : ''} ${wrong ? 'wrong' : ''}`} disabled={revealed} onClick={() => answer(i)}>
+                    <span className="choice-key">{'ABCD'[i]}</span>
+                    <Rich text={c} className="choice-text" />
+                    {right && <Icon name="check" className="choice-mark" />}
+                    {wrong && <Icon name="close" className="choice-mark" />}
+                  </button>
+                </div>
+              )
+            })}
+          </div>
+          {!revealed && (
+            <div className="hint-area">
+              <button className="btn soft" onClick={() => answer(-1)}>Not sure: show me</button>
+            </div>
+          )}
+          {revealed && (
+            <div className="reveal">
+              <div className="explain think-explain">
+                <Icon name="bulb" />
+                <div><strong>{picked === item.answer ? 'Nice.' : 'Here’s the thinking.'}</strong> <Rich text={item.explain} /></div>
+              </div>
+              <button className="btn primary big" onClick={next}>{index + 1 < items.length ? 'Next' : 'See my profile'}</button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function Trend({ history }: { history: ThinkingResult[] }) {
+  const rows = history.slice(-5)
+  return (
+    <section className="think-trend">
+      <h3>Over time</h3>
+      <div className="think-trend-grid" role="table" aria-label="Past snapshots">
+        <div className="think-trend-row think-trend-head" role="row">
+          <span role="columnheader" />
+          {DOMAINS.map(d => <span key={d} role="columnheader">{DOMAIN_INFO[d].name}</span>)}
+        </div>
+        {rows.map(r => (
+          <div key={r.date + JSON.stringify(r.scores)} className="think-trend-row" role="row">
+            <span role="cell">{longDate(r.date)}</span>
+            {DOMAINS.map((d: Domain) => (
+              <span key={d} role="cell" className="think-pips" title={`${DOMAIN_INFO[d].name}: ${r.scores[d]} of 3`}>
+                {[0, 1, 2].map(i => <i key={i} className={i < (r.scores[d] ?? 0) ? 'on' : ''} />)}
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
