@@ -7,6 +7,7 @@ import {
   type Level, type Pick, type Question, type Subject,
 } from './quiz'
 import { LESSONS, lessonOfTheDay, relatedLesson } from './learn/lessons'
+import { dayLabel, eventFor, formatYear } from './history/events'
 import { hasSeen, markSeen } from './quiz/seen'
 import { hashString } from './quiz/util'
 import { TestResult, TestRun, TestSetup } from './Test'
@@ -52,9 +53,9 @@ export function ModeSwitch({ mode, onChange }: { mode: Mode; onChange: (m: Mode)
   )
 }
 
-export default function QuizApp(props: { mode: Mode; onMode: (m: Mode) => void; onSettings: () => void; onOpenLesson: (id: string) => void }) {
+export default function QuizApp(props: { mode: Mode; onMode: (m: Mode) => void; onSettings: () => void; onOpenLesson: (id: string) => void; initialPractice?: { subject: Subject; topic?: string } | null }) {
   const [progress, setProgress] = useState<QuizProgress>(loadQuiz)
-  const [screen, setScreen] = useState<Screen>({ name: 'home' })
+  const [screen, setScreen] = useState<Screen>(() => (props.initialPractice ? { name: 'play', pick: freshPractice(props.initialPractice.subject, 2, props.initialPractice.topic, hasSeen), daily: false } : { name: 'home' }))
   const [tests, setTests] = useState<TestRecord[]>(loadTests)
   const [current, setCurrent] = useState<TestInProgress | null>(loadTestCurrent)
   const [profile, setProfile] = useState<Profile>(loadProfile)
@@ -178,6 +179,10 @@ export default function QuizApp(props: { mode: Mode; onMode: (m: Mode) => void; 
         daily={screen.daily}
         review={screen.review}
         onOpenLesson={props.onOpenLesson}
+        onSimilar={() => {
+          const cur = makeQuestion(screen.pick)
+          go({ name: 'play', pick: freshPractice(cur.subject, cur.level, cur.topic, hasSeen), daily: false })
+        }}
         today={today}
         set={set}
         progress={progress}
@@ -295,6 +300,7 @@ function QuizHome(props: {
   const { count: streak, lapsed, forgiving } = streakInfo(progress, today)
   const nextUp = props.set.find(s => !todays[s])
   const week = weekStrip(progress, today)
+  const hist = useMemo(() => eventFor(today), [today])
   const preview = (s: Subject) => cleanTopic(makeQuestion(dailyPick(today, s, props.minLevel, props.mix)).topic)
 
   return (
@@ -405,6 +411,19 @@ function QuizHome(props: {
         <Icon name="next" />
       </button>
 
+      <details className="card history-card">
+        <summary>
+          <div>
+            <div className="card-kicker">{hist.exact ? 'On this day' : `Coming up · ${dayLabel(hist.event)}`} · {formatYear(hist.event.year)}</div>
+            <div className="card-title">{hist.event.title}</div>
+          </div>
+        </summary>
+        <p className="history-story">{hist.event.story}</p>
+        <p className="history-echo">
+          <strong>Why it still echoes.</strong> {hist.event.echo}
+        </p>
+      </details>
+
       <section>
         <h2>Practice</h2>
         <div className="chip-scroll" role="group" aria-label="Choose a subject to practice">
@@ -462,6 +481,7 @@ function QuestionScreen(props: {
   daily: boolean
   review?: boolean
   onOpenLesson: (id: string) => void
+  onSimilar: () => void
   today: string
   set: Subject[]
   progress: QuizProgress
@@ -549,17 +569,23 @@ function QuestionScreen(props: {
           const isElim = hints >= 2 && eliminated.includes(i) && !solved
           const isRight = solved && i === q.answer
           return (
-            <button
-              key={i}
-              className={`choice ${isWrong ? 'wrong' : ''} ${isElim ? 'elim' : ''} ${isRight ? 'right' : ''}`}
-              disabled={Boolean(solved) || isWrong || isElim}
-              onClick={() => choose(i)}
-            >
-              <span className="choice-key">{'ABCD'[i]}</span>
-              <Rich text={c} className="choice-text" />
-              {isRight && <Icon name="check" className="choice-mark" />}
-              {isWrong && <Icon name="close" className="choice-mark" />}
-            </button>
+            <div key={i} className="choice-wrap">
+              <button
+                className={`choice ${isWrong ? 'wrong' : ''} ${isElim ? 'elim' : ''} ${isRight ? 'right' : ''}`}
+                disabled={Boolean(solved) || isWrong || isElim}
+                onClick={() => choose(i)}
+              >
+                <span className="choice-key">{'ABCD'[i]}</span>
+                <Rich text={c} className="choice-text" />
+                {isRight && <Icon name="check" className="choice-mark" />}
+                {isWrong && <Icon name="close" className="choice-mark" />}
+              </button>
+              {isWrong && q.notes?.[c] && (
+                <div className="choice-note" role="note">
+                  <Rich text={q.notes[c]} />
+                </div>
+              )}
+            </div>
           )
         })}
       </div>
@@ -606,6 +632,35 @@ function QuestionScreen(props: {
             <div className="explain-label">Why</div>
             <Rich text={q.explanation} />
           </div>
+          <details className="teach" open={solved === 'gaveup' || wrong.length > 0}>
+            <summary>
+              <Icon name="bulb" /> Teach me
+            </summary>
+            <div className="teach-body">
+              <h4>How to spot it</h4>
+              <p>
+                <Rich text={q.hint} />
+              </p>
+              {q.notes && q.choices.some((c, i) => i !== q.answer && q.notes?.[c]) && (
+                <>
+                  <h4>Why the others don’t fit</h4>
+                  <ul>
+                    {q.choices.filter((c, i) => i !== q.answer && q.notes?.[c]).map(c => (
+                      <li key={c}>
+                        <strong>
+                          <Rich text={c} />
+                        </strong>
+                        <Rich text={q.notes![c]} />
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              <button className="btn soft" onClick={props.onSimilar}>
+                Another one like this
+              </button>
+            </div>
+          </details>
           {related && (
             <button className="btn soft lesson-link" onClick={() => props.onOpenLesson(related.lesson.id)}>
               <Icon name="bulb" /> {related.exact ? 'From the lesson' : solved === 'right' ? 'Go deeper' : 'Refresh the idea'}: {related.lesson.title}

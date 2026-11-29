@@ -43,6 +43,8 @@ export interface Question {
   /** The underlying idea, shared by every phrasing of it (used to keep days fresh). */
   concept: string
   kind: Kind
+  /** Why each wrong option fails, keyed by the option text (drives the “Teach me” panel). */
+  notes?: Record<string, string>
   /** Dev-only cross-check: [closed form, independent numeric estimate]. */
   check?: [number, number]
 }
@@ -71,6 +73,7 @@ export interface Spec {
   check?: [number, number]
   concept?: string
   kind?: Kind
+  notes?: Record<string, string>
 }
 
 /** A parameterised question template: produces a fresh Spec from random numbers. */

@@ -355,3 +355,19 @@ export const loadOnboarded = (): boolean => {
   return false
 }
 export const saveOnboarded = () => write('mc.onboarded', '1')
+
+// ---------------------------------------------------------------- thinking-skills snapshot
+export interface ThinkingResult {
+  date: string
+  /** Correct answers (0–3) per skill. */
+  scores: Record<string, number>
+}
+export function loadThinking(): ThinkingResult[] {
+  try {
+    const v = JSON.parse(localStorage.getItem('mc.thinking') ?? '[]')
+    return Array.isArray(v) ? v : []
+  } catch {
+    return []
+  }
+}
+export const saveThinking = (r: ThinkingResult[]) => write('mc.thinking', r.slice(-20))

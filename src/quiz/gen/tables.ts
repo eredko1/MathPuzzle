@@ -23,14 +23,14 @@ export function twoWay(topic: string, rows: Row[], fwd: (a: string, b: string) =
     return [
       g(level, topic, rng => {
         const [a, b] = pick(rng, pool)
-        return { topic, prompt: fwd(a, b), correct: b, wrong: [...new Set(take(rng, rows, r => r[1] === b, rows.length).map(r => r[1]))].slice(0, 5), hint: nudge(hintF, b), explanation: `${cap(a)}: ${b}.` }
+        return { topic, prompt: fwd(a, b), correct: b, wrong: [...new Set(take(rng, rows, r => r[1] === b, rows.length).map(r => r[1]))].slice(0, 5), notes: Object.fromEntries(rows.map(r => [r[1], `That goes with ${r[0]}, not ${a}.`])), hint: nudge(hintF, b), explanation: `${cap(a)}: ${b}.` }
       }),
       // reverse questions only when the answer is unique (e.g. never “which country uses the euro?”)
       ...(rev && uniq.length >= 4
         ? [
             g(level, topic, rng => {
               const [a, b] = pick(rng, uniq)
-              return { topic, prompt: rev!(a, b), correct: a, wrong: [...new Set(take(rng, rows, r => r[0] === a || r[1] === b, rows.length).map(r => r[0]))].slice(0, 5), hint: nudge(hintR, a), explanation: `${cap(a)}: ${b}.` }
+              return { topic, prompt: rev!(a, b), correct: a, wrong: [...new Set(take(rng, rows, r => r[0] === a || r[1] === b, rows.length).map(r => r[0]))].slice(0, 5), notes: Object.fromEntries(rows.map(r => [r[0], `${cap(r[0])} goes with: ${r[1]}.`])), hint: nudge(hintR, a), explanation: `${cap(a)}: ${b}.` }
             }),
           ]
         : []),
