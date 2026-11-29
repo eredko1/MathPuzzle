@@ -3,6 +3,7 @@ import Game, { starsFor, type GameState } from './Game'
 import { Icon } from './Icons'
 import LearnApp from './Learn'
 import QuizApp, { ModeSwitch } from './Quiz'
+import YouApp from './You'
 import { dailyKey, generatePuzzle, levelKey, type Difficulty, type Puzzle } from './engine/puzzle'
 import {
   formatTime, latestGame, loadGames, loadMode, loadProgress, loadSettings, saveGameFor, saveMode, saveProgress, saveSettings,
@@ -51,9 +52,16 @@ export default function App() {
   }
 
   useEffect(() => {
-    document.documentElement.dataset.theme = settings.theme
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', settings.theme === 'dark' ? '#15181e' : '#f8f7f3')
+    const mq = window.matchMedia('(prefers-color-scheme: dark)')
+    const apply = () => {
+      const dark = settings.theme === 'dark' || (settings.theme === 'auto' && mq.matches)
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+      document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#15181e' : '#f8f7f3')
+    }
+    apply()
+    mq.addEventListener('change', apply)
     saveSettings(settings)
+    return () => mq.removeEventListener('change', apply)
   }, [settings])
 
   useEffect(() => {
@@ -151,6 +159,7 @@ export default function App() {
           }}
         />
       )}
+      {mode === 'you' && <YouApp mode={mode} onMode={switchMode} onSettings={() => setShowSettings(true)} settings={settings} onSettingsChange={setSettings} />}
       {mode === 'learn' && <LearnApp key={lessonReq ?? 'learn'} mode={mode} onMode={switchMode} onSettings={() => setShowSettings(true)} initialLesson={lessonReq} />}
       {mode === 'puzzles' && screen.name === 'home' && (
         <Home

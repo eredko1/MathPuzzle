@@ -22,11 +22,11 @@ function write(key: string, value: unknown) {
 export interface Settings {
   showTimer: boolean
   showMistakes: boolean
-  theme: 'light' | 'dark'
+  theme: 'auto' | 'light' | 'dark'
   largeNumbers: boolean
   vibrate: boolean
 }
-const DEFAULT_SETTINGS: Settings = { showTimer: true, showMistakes: true, theme: 'light', largeNumbers: false, vibrate: true }
+const DEFAULT_SETTINGS: Settings = { showTimer: true, showMistakes: true, theme: 'auto', largeNumbers: false, vibrate: true }
 export const loadSettings = () => read('mc.settings', DEFAULT_SETTINGS)
 export const saveSettings = (s: Settings) => write('mc.settings', s)
 
@@ -125,7 +125,7 @@ const DEFAULT_QUIZ: QuizProgress = { daily: {}, streak: { count: 0, lastDate: ''
 export const loadQuiz = () => read('mc.quiz', DEFAULT_QUIZ)
 export const saveQuiz = (q: QuizProgress) => write('mc.quiz', q)
 
-export type Mode = 'puzzles' | 'quiz' | 'learn'
+export type Mode = 'puzzles' | 'quiz' | 'learn' | 'you'
 export const loadMode = (): Mode => {
   try {
     const m = localStorage.getItem('mc.mode')
@@ -262,3 +262,20 @@ export const srsDue = (srs: Srs, today: string) =>
     .sort((a, b) => (a[1].due < b[1].due ? -1 : 1))
     .slice(0, 12)
     .map(([id]) => id)
+
+// ---------- week strip (a gentle view of the last seven days)
+export interface WeekDay {
+  date: string
+  label: string
+  done: boolean
+  today: boolean
+}
+export function weekStrip(progress: QuizProgress, today: string): WeekDay[] {
+  const out: WeekDay[] = []
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(new Date(today + 'T12:00').getTime() - i * 86400000)
+    const date = todayString(d)
+    out.push({ date, label: d.toLocaleDateString(undefined, { weekday: 'narrow' }), done: Object.keys(progress.daily[date] ?? {}).length > 0, today: i === 0 })
+  }
+  return out
+}
