@@ -3,15 +3,27 @@ import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+  build: {
+    rollupOptions: {
+      output: {
+        // separate, cacheable chunks: the math renderer, the framework and the (large) question/lesson content
+        manualChunks(id: string) {
+          if (id.includes('node_modules/katex')) return 'katex'
+          if (id.includes('node_modules/react')) return 'react'
+          if (id.includes('/src/learn/content/') || id.includes('/src/quiz/gen/') || id.includes('/src/quiz/bank/')) return 'content'
+        },
+      },
+    },
+  },
   plugins: [
     react(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Math Quiz',
-        short_name: 'Math Quiz',
-        description: 'Relaxing math crosswords plus a daily STEM and English quiz. No ads, works offline.',
+        name: 'Whetstone',
+        short_name: 'Whetstone',
+        description: 'A daily dose of knowledge to keep your mind sharp: quizzes, short lessons and number crosswords. No ads, works offline.',
         theme_color: '#f8f7f3',
         background_color: '#f8f7f3',
         display: 'standalone',
