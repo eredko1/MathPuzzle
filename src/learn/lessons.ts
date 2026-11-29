@@ -15,7 +15,17 @@ import { archLessons, strategyLessons } from './content/pro_arch_strategy'
 import { engGlobalLessons } from './content/eng_global'
 
 const ORDER = (s: Subject) => SUBJECTS.indexOf(s)
-const withExamples = (l: Lesson): Lesson => (EXAMPLES[l.id] ? { ...l, body: `${l.body}\n\n## Worked example\n${EXAMPLES[l.id].map(x => '> ' + x).join('\n')}` } : l)
+const FIGURE_FOR: Record<string, string> = { 'math-derivative': 'derivative', 'cs-bubble-sort': 'bubble', 'mat-lattices': 'lattices', 'econ-supply-demand': 'supplydemand', 'strat-five-forces': 'fiveforces', 'org-teams': 'tuckman', 'pm-adoption': 'lifecycle', 'phys-circuits': 'divider', 'math-vector-fields': 'vectorfield', 'cs-internet': 'handshake' }
+const withExamples = (l: Lesson): Lesson => {
+  let body = l.body
+  const fig = FIGURE_FOR[l.id]
+  if (fig) {
+    const i = body.indexOf('\n\n')
+    body = i > 0 ? `${body.slice(0, i)}\n\n@figure ${fig}${body.slice(i)}` : `${body}\n\n@figure ${fig}`
+  }
+  if (EXAMPLES[l.id]) body = `${body}\n\n## Worked example\n${EXAMPLES[l.id].map(x => '> ' + x).join('\n')}`
+  return body === l.body ? l : { ...l, body }
+}
 export const LESSONS: Lesson[] = [...mathLessons, ...scienceLessons, ...csLessons, ...worldLessons, ...moreStemLessons, ...moreWorldLessons, ...pmLessons, ...orgLessons, ...archLessons, ...strategyLessons, ...engGlobalLessons].map(withExamples).sort((a, b) => ORDER(a.subject) - ORDER(b.subject) || a.level - b.level)
 
 /** Lesson quizzes also feed the practice pools, so lessons keep coming back as questions. */

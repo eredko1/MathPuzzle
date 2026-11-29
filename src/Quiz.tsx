@@ -57,8 +57,8 @@ export default function QuizApp(props: { mode: Mode; onMode: (m: Mode) => void; 
   const [profile, setProfile] = useState<Profile>(loadProfile)
   const [srs, setSrs] = useState(loadSrs)
   const today = todayString()
-  const set = useMemo(() => dailySubjects(today, profile.subjects, profile.size), [today, profile])
-  const mix = useMemo<MixContext>(() => ({ subjects: profile.subjects, size: profile.size }), [profile.subjects, profile.size])
+  const set = useMemo(() => dailySubjects(today, profile.subjects, profile.size, profile.weights), [today, profile])
+  const mix = useMemo<MixContext>(() => ({ subjects: profile.subjects, size: profile.size, weights: profile.weights }), [profile.subjects, profile.size, profile.weights])
 
   const updateCurrent = useCallback((fn: (s: TestInProgress) => TestInProgress) => {
     setCurrent(prev => {
@@ -202,7 +202,7 @@ export default function QuizApp(props: { mode: Mode; onMode: (m: Mode) => void; 
         set={set}
         tomorrow={(() => {
           const tm = todayString(new Date(Date.now() + 86400000))
-          return dailySubjects(tm, profile.subjects, profile.size).map(sub => ({ subject: sub, topic: makeQuestion(dailyPick(tm, sub, profile.minLevel, mix)).topic }))
+          return dailySubjects(tm, profile.subjects, profile.size, profile.weights).map(sub => ({ subject: sub, topic: makeQuestion(dailyPick(tm, sub, profile.minLevel, mix)).topic }))
         })()}
         lessonTitle={lessonOfTheDay(today, profile.subjects, loadLearn().done).title}
         onLesson={() => props.onOpenLesson(lessonOfTheDay(today, profile.subjects, loadLearn().done).id)}
@@ -702,6 +702,11 @@ export function ProfileScreen(props: { profile: Profile; onChange: (p: Profile) 
     const next = has ? profile.subjects.filter(x => x !== s) : [...profile.subjects, s]
     if (next.length) props.onChange({ ...profile, subjects: next })
   }
+  const cycle = (s: Subject) => {
+    const cur = profile.weights?.[s] ?? 1
+    const next = cur === 1 ? 2 : cur === 2 ? 0.5 : 1
+    props.onChange({ ...profile, weights: { ...(profile.weights ?? {}), [s]: next } })
+  }
   const size = Math.min(profile.size, profile.subjects.length)
   return (
     <div className="page levels profilepage">
@@ -738,17 +743,39 @@ export function ProfileScreen(props: { profile: Profile; onChange: (p: Profile) 
             Select all
           </button>
         </h2>
+        <p className="subject-blurb">Tap the ✓ on a chosen subject to see it More or Less often.</p>
         <div className="profile-grid">
           {SUBJECTS.map(s => {
             const info = SUBJECT_INFO[s]
             const on = profile.subjects.includes(s)
+            const w = profile.weights?.[s] ?? 1
             return (
               <button key={s} className={`profile-chip ${on ? 'on' : ''}`} aria-pressed={on} style={{ ['--sc' as string]: info.color }} onClick={() => toggle(s)}>
                 <span className="subject-badge">
                   <SubjectIcon subject={s} />
                 </span>
                 <span className="profile-name">{info.name}</span>
-                {on && <Icon name="check" className="profile-check" />}
+                {on && (
+                  <span
+                    role="button"
+                    tabIndex={0}
+                    className={`weight w${w === 2 ? 'more' : w === 0.5 ? 'less' : 'norm'}`}
+                    aria-label={`${info.name} frequency: ${w === 2 ? 'more' : w === 0.5 ? 'less' : 'normal'}. Tap to change.`}
+                    onClick={e => {
+                      e.stopPropagation()
+                      cycle(s)
+                    }}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        cycle(s)
+                      }
+                    }}
+                  >
+                    {w === 2 ? 'More' : w === 0.5 ? 'Less' : '✓'}
+                  </span>
+                )}
               </button>
             )
           })}

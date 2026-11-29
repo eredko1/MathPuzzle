@@ -125,6 +125,7 @@ const history = new Map<string, DayState>()
 export interface MixContext {
   subjects: Subject[]
   size: number
+  weights?: Partial<Record<Subject, number>>
 }
 
 /**
@@ -137,13 +138,13 @@ export interface MixContext {
 export function dailyPick(date: string, subject: Subject, minLevel: Level = 1, mix?: MixContext): Pick {
   const d = dayNumber(date) - EPOCH
   if (d < 0 || d > 4000) return basePick(date, subject, 0, minLevel)
-  const hk = `${subject}:${minLevel}:${mix ? mix.subjects.join(',') + ':' + mix.size : '*'}`
+  const hk = `${subject}:${minLevel}:${mix ? mix.subjects.join(',') + ':' + mix.size + ':' + JSON.stringify(mix.weights ?? {}) : '*'}`
   let h = history.get(hk)
   if (!h) history.set(hk, (h = { keys: new Map(), concepts: new Map(), topics: [], picks: new Map(), next: 0 }))
   for (; h.next <= d; h.next++) {
     const di = h.next
     const day = dateOf(EPOCH + di)
-    if (mix && !dailySubjects(day, mix.subjects, mix.size).includes(subject)) continue
+    if (mix && !dailySubjects(day, mix.subjects, mix.size, mix.weights).includes(subject)) continue
     const want = targetKind(day, subject)
     let best: { pick: Pick; q: Question; score: number } | undefined
     let chosen: { pick: Pick; q: Question } | undefined
@@ -178,9 +179,17 @@ export function practicePick(subject: Subject, level: Level, topic?: string): Pi
 }
 
 /** Which subjects make up a day's set: a rotating, deterministic selection from the user's chosen interests. */
-export function dailySubjects(date: string, chosen: Subject[], size: number): Subject[] {
+export function dailySubjects(date: string, chosen: Subject[], size: number, weights?: Partial<Record<Subject, number>>): Subject[] {
   const pool = chosen.length ? SUBJECTS.filter(s => chosen.includes(s)) : SUBJECTS
-  return shuffle(rngFor(`mix:${date}`), pool).slice(0, Math.max(1, Math.min(size, pool.length)))
+  const n = Math.max(1, Math.min(size, pool.length))
+  if (!weights || !pool.some(s => (weights[s] ?? 1) !== 1)) return shuffle(rngFor(`mix:${date}`), pool).slice(0, n)
+  // weighted draw without replacement (exponential race): a weight of 2 is twice as likely to be picked
+  const rng = rngFor(`mixw:${date}`)
+  return pool
+    .map(s => ({ s, key: -Math.log(Math.max(1e-9, rng())) / (weights[s] ?? 1) }))
+    .sort((a, b) => a.key - b.key)
+    .slice(0, n)
+    .map(x => x.s)
 }
 
 /** A practice pick whose question this device hasn't seen yet (falls back to any once a pool is exhausted). */

@@ -1635,3 +1635,18 @@ p, .card-sub, .lesson-sub { text-wrap: pretty; }
 .onboard-actions { display: flex; flex-direction: column; gap: 10px; align-items: center; }
 .onboard-actions .btn { width: 100%; }
 @media (prefers-reduced-motion: reduce) { .confetti i, .big-check, .onboard-card { animation: none !important; } .big-check { stroke-dashoffset: 0; } }
+.lesson-figure { margin: 16px 0; padding: 12px; border-radius: 16px; background: var(--panel); border: 1px solid var(--panel-border); color: var(--text); }
+.lesson-figure svg { display: block; width: 100%; height: auto; max-height: 260px; }
+.lesson-figure figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--muted); text-align: center; }
+details.track { margin-top: 14px; }
+details.track > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--panel-border); font-size: 1.0625rem; font-weight: 700; }
+details.track > summary::-webkit-details-marker { display: none; }
+details.track > summary::after { content: ''; width: 9px; height: 9px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.2s; margin-left: 4px; flex: none; }
+details.track[open] > summary::after { transform: rotate(-135deg); }
+details.track > summary > span:first-child { display: flex; flex-direction: column; min-width: 0; }
+details.track > summary .track-blurb { margin: 2px 0 0; font-weight: 500; font-size: 0.8125rem; }
+details.track > summary .track-count { margin-left: auto; }
+.mypath { margin-top: 14px; }
+.weight { margin-left: auto; flex: none; min-width: 34px; text-align: center; font-size: 0.6875rem; font-weight: 800; padding: 4px 8px; border-radius: 999px; color: var(--sc); background: color-mix(in srgb, var(--sc) 14%, transparent); cursor: pointer; }
+.weight.wmore { background: var(--sc); color: #fff; }
+.weight.wless { background: transparent; border: 1.5px dashed var(--sc); }

@@ -215,6 +215,8 @@ export interface Profile {
   size: number
   /** Skip the Easy tier in the daily set (smart-adult mode). */
   minLevel: 1 | 2
+  /** Optional per-subject frequency: 0.5 = less, 2 = more. */
+  weights?: Partial<Record<Subject, number>>
 }
 export interface Preset {
   id: string
@@ -234,7 +236,7 @@ export const DEFAULT_PROFILE: Profile = { subjects: PRESETS[0].subjects, size: 6
 export const loadProfile = (): Profile => {
   const p = read<Profile>('mc.profile', DEFAULT_PROFILE)
   const subjects = (Array.isArray(p.subjects) ? p.subjects : SUBJECTS).filter(s => SUBJECTS.includes(s))
-  return { subjects: subjects.length ? subjects : SUBJECTS, size: Math.min(12, Math.max(1, Number(p.size) || 6)), minLevel: p.minLevel === 2 ? 2 : p.minLevel === 1 ? 1 : DEFAULT_PROFILE.minLevel }
+  return { subjects: subjects.length ? subjects : SUBJECTS, size: Math.min(12, Math.max(1, Number(p.size) || 6)), minLevel: p.minLevel === 2 ? 2 : p.minLevel === 1 ? 1 : DEFAULT_PROFILE.minLevel, weights: p.weights && typeof p.weights === 'object' ? p.weights : undefined }
 }
 export const saveProfile = (p: Profile) => write('mc.profile', p)
 
