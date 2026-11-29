@@ -14,7 +14,8 @@ export function validate(q: Question) {
   if (new Set(q.choices).size !== 4) fail(q, `duplicate choices: ${q.choices.join(' | ')}`)
   if (q.answer < 0 || q.answer > 3) fail(q, 'answer index out of range')
   const text = [q.prompt, q.hint, q.explanation, ...q.choices].join('\n')
-  if (/NaN|undefined|Infinity|\[object|-0\b(?!\.)|\+ -|- -/.test(text)) fail(q, `suspicious text: ${text.match(/NaN|undefined|Infinity|\[object|-0\b|\+ -|- -/)![0]}`)
+  // verified code questions legitimately print things like undefined, NaN or 0.30000000000000004 (scripts/verify-code.ts runs them)
+  if (!q.concept.startsWith('code|') && /NaN|undefined|Infinity|\[object|-0\b(?!\.)|\+ -|- -/.test(text)) fail(q, `suspicious text: ${text.match(/NaN|undefined|Infinity|\[object|-0\b|\+ -|- -/)![0]}`)
   if (!q.hint || !q.explanation) fail(q, 'missing hint/explanation')
   // grammar lint for templated text: article collisions, stray mid-sentence capitals, doubled words
   const prose = [q.prompt, ...q.choices].join('\n').replace(/`[^`]*`|\$[^$]*\$/g, '')

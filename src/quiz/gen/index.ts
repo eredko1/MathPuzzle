@@ -6,6 +6,7 @@ import { english } from './english'
 import { english2 } from './english2'
 import { bio } from './bio'
 import { cs } from './cs'
+import { codeGens } from './code'
 import { english3 } from './english3'
 import { factGens } from './facts'
 import { tableGens } from './tables'
@@ -50,7 +51,7 @@ const ALL: Record<Subject, Gen[]> = {
   physics: [...physics, ...factGens.physics],
   chem: [...chem, ...factGens.chem],
   bio: [...bio, ...factGens.bio],
-  cs: [...cs, ...factGens.cs],
+  cs: [...cs, ...codeGens, ...factGens.cs],
   materials: [...tableGens.materials, ...moreTableGens.materials],
   econ: [...tableGens.econ, ...moreTableGens.econ],
   gov: [...tableGens.gov, ...moreTableGens.gov],
