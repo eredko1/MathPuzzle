@@ -3,7 +3,7 @@ import { Icon } from './Icons'
 import Rich from './Rich'
 import { LEVEL_NAMES } from './quiz'
 import { SAT_SECTION_NAME, SAT_SIZES, SECONDS_PER_ITEM, timeLimitFor, type SatResult, type SatSection, type TestItem } from './quiz/test'
-import { formatTime, type TestInProgress, type TestRecord } from './storage'
+import { formatTime, loadAbout, type TestInProgress, type TestRecord } from './storage'
 
 const SECTION_COLOR: Record<SatSection, string> = { rw: '#a855f7', math: '#2f6fe4' }
 const ord = (n: number) => {
@@ -308,6 +308,10 @@ export function TestResult(props: {
           <div className="pct-bar" aria-hidden="true">
             <div className="pct-fill" style={{ width: `${r.percentile}%` }} />
           </div>
+          {(() => {
+            const age = loadAbout().age
+            return age !== undefined && (age < 14 || age > 19) ? <p className="fineprint">SAT percentiles describe US high-school test-takers, so at {age} treat this as a yardstick, not a ranking against your age group.</p> : null
+          })()}
         </div>
       </div>
 
@@ -374,7 +378,7 @@ export function TestResult(props: {
         <details>
           <summary>How is this estimated?</summary>
           <p>
-            Each question has a difficulty (easy, medium or hard). Your answers are combined into an ability estimate for each section, accounting for how hard the questions were and a 1-in-4 chance of guessing right, then converted to the 200–800 scale with the SAT’s typical average (~515) and spread. Percentiles use a bell-curve approximation of the national distribution (total average ≈ 1030). This is a practice estimate, not an official score.
+            Each question has a difficulty (easy, medium or hard). Your answers are combined into an ability estimate for each section, accounting for how hard the questions were and a 1-in-4 chance of guessing right, then converted to the 200–800 scale with the SAT’s typical average (~515) and spread. Percentiles are interpolated from rounded anchor points in line with College Board’s published SAT-taker percentiles (about 75th at 1200, 97th at 1500); they are approximate and the official table changes yearly. Questions are mostly multiple choice, built from the published section blueprint (Math: Algebra and Advanced Math about 35% each, Problem-Solving and Data Analysis and Geometry and Trigonometry about 15% each; Reading and Writing: Craft and Structure 28%, Information and Ideas 26%, Standard English Conventions 26%, Expression of Ideas 20%). This is a practice estimate, not an official score.
           </p>
         </details>
       </div>

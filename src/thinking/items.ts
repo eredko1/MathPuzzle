@@ -3,7 +3,9 @@
 import { pick, randInt, rngFor, shuffle } from '../quiz/util'
 import type { Rng } from '../quiz/types'
 
-export type Domain = 'patterns' | 'logic' | 'verbal' | 'numbers'
+export type Domain = 'patterns' | 'logic' | 'verbal' | 'numbers' | 'spatial' | 'memory'
+/** What to draw above the prompt. Matrix cells and choices use glyph specs like "c2f" (circle, 2, filled); polys are cell lists. */
+export type Visual = { kind: 'matrix'; cells: (string | null)[] } | { kind: 'poly'; cells: [number, number][] } | { kind: 'memory'; show: string; secs: number }
 export interface ThinkItem {
   domain: Domain
   prompt: string
@@ -11,10 +13,14 @@ export interface ThinkItem {
   answer: number
   explain: string
   check: () => boolean
+  visual?: Visual
+  /** How to draw the answer choices (default: text). */
+  choiceKind?: 'glyph' | 'poly'
 }
 
-export const DOMAINS: Domain[] = ['patterns', 'logic', 'verbal', 'numbers']
-export const DOMAIN_INFO: Record<Domain, { name: string; blurb: string; strong: string; tips: string[]; subject: 'math' | 'cs' | 'english'; topic?: string }> = {
+export const DOMAINS: Domain[] = ['patterns', 'logic', 'verbal', 'numbers', 'spatial', 'memory']
+export const QUICK_DOMAINS: Domain[] = ['patterns', 'logic', 'verbal', 'numbers']
+export const DOMAIN_INFO: Record<Domain, { name: string; blurb: string; strong: string; tips: string[]; subject?: 'math' | 'cs' | 'english'; topic?: string }> = {
   patterns: {
     name: 'Patterns',
     blurb: 'Spotting the rule hiding in a sequence',
@@ -47,6 +53,28 @@ export const DOMAIN_INFO: Record<Domain, { name: string; blurb: string; strong: 
       'Name the relationship in a short sentence first (“a seed becomes a tree”) before looking at the options.',
       'When picking an odd one out, find the property three of them share, then check the fourth lacks it.',
       'Reading widely and looking up one new word a day compounds faster than it feels.',
+    ],
+  },
+  spatial: {
+    name: 'Spatial',
+    blurb: 'Rotating and completing shapes in your mind',
+    strong: 'You manipulate shapes and spot visual rules with ease.',
+    subject: 'math',
+    topic: 'Geometry',
+    tips: [
+      'For a matrix, check one feature at a time (shape, count, fill) across each row and down each column.',
+      'To test a rotation, pick one distinctive corner or end of the shape and follow just that.',
+      'Sketching and physically turning a piece of paper trains the same skill as doing it in your head.',
+    ],
+  },
+  memory: {
+    name: 'Memory',
+    blurb: 'Holding and reworking information in mind',
+    strong: 'You hold information in mind and rework it without losing the thread.',
+    tips: [
+      'Chunk what you hear: say 5-8-2-9-4 as “58, 29, 4”, because groups are easier to hold than single items.',
+      'Rehearse out loud or silently while the information is still showing, then rework it.',
+      'Sleep and focus matter more for working memory than for almost any other skill. A tired result isn’t your ceiling.',
     ],
   },
   numbers: {
@@ -271,13 +299,179 @@ function numbersHard(rng: Rng): ThinkItem {
   return assemble(rng, 'numbers', `One pipe fills a tank in ${a} hours; another fills it in ${b} hours. Working together, how long do they take?`, `${h} hours`, wrong, `Add rates, not times. Per hour they fill 1/${a} + 1/${b} of the tank = 1/${h}, so ${h} hours. (It must be quicker than the faster pipe alone.)`, () => Math.abs(1 / a + 1 / b - 1 / h) < 1e-9)
 }
 
-/** A fresh 12-item snapshot for the seed: four skills, each easy → harder. */
-export function buildSnapshot(seed: string): ThinkItem[] {
+// ------------------------------------------------------------------ spatial
+type Cell = { shape: number; count: number; fill: number } // shape 0-2, count 1-3, fill 0-1
+const SHAPES = ['c', 's', 't']
+const spec = (c: Cell) => `${SHAPES[c.shape]}${c.count}${c.fill ? 'o' : 'f'}`
+
+type Rule = 'const' | 'row' | 'col' | 'latin'
+/** Value of one feature at (r, c) under a rule, with `base` as the per-feature offset. */
+const val = (rule: Rule, base: number, r: number, c: number, mod: number) => (rule === 'const' ? base : rule === 'row' ? base + r : rule === 'col' ? base + c : base + r + c) % mod
+
+function matrixItem(rng: Rng, level: 1 | 2 | 3): ThinkItem {
+  // keep drawing until every rule that fits the visible cells agrees on the missing one
+  for (;;) {
+    const it = matrixOnce(rng, level)
+    if (it.check()) return it
+  }
+}
+function matrixOnce(rng: Rng, level: 1 | 2 | 3): ThinkItem {
+  // easy: one feature varies; medium: two; hard: all three
+  const kinds: Rule[][] = [['row', 'col', 'latin'], ['row', 'col', 'latin']]
+  const varying = shuffle(rng, [0, 1, 2]).slice(0, level)
+  const rules: Rule[] = [0, 1, 2].map(f => (varying.includes(f) ? (level === 3 ? pick(rng, ['latin', 'row', 'col'] as Rule[]) : pick(rng, kinds[0])) : 'const'))
+  if (level === 3 && !rules.includes('latin')) rules[varying[0]] = 'latin'
+  const base = [randInt(rng, 0, 2), randInt(rng, 0, 2), randInt(rng, 0, 1)]
+  const mods = [3, 3, 2]
+  const cellAt = (r: number, c: number): Cell => ({
+    shape: val(rules[0], base[0], r, c, 3),
+    count: 1 + val(rules[1], base[1], r, c, 3),
+    fill: val(rules[2], base[2], r, c, 2),
+  })
+  const grid = [0, 1, 2].flatMap(r => [0, 1, 2].map(c => cellAt(r, c)))
+  const answer = grid[8]
+  const cells: (string | null)[] = grid.map((c, i) => (i === 8 ? null : spec(c)))
+  // distractors: each differs from the answer in one feature (the most tempting mistakes)
+  const alt = (f: 'shape' | 'count' | 'fill', mod: number, off: number): Cell => ({ ...answer, [f]: f === 'count' ? 1 + ((answer.count - 1 + off) % mod) : (answer[f] + off) % mod })
+  const wrong = [alt('shape', 3, 1), alt('count', 3, 1), alt('fill', 2, 1), alt('shape', 3, 2), alt('count', 3, 2)].map(spec).filter(x => x !== spec(answer))
+  const explain = `Check one feature at a time. ${rules.map((r, f) => `${['Shape', 'Number of shapes', 'Fill'][f]}: ${r === 'const' ? 'stays the same everywhere' : r === 'row' ? 'changes from row to row' : r === 'col' ? 'changes from column to column' : f === 2 ? 'alternates like a checkerboard' : 'cycles so each value appears once in every row and column'}.`).join(' ')}`
+  const item = assemble(rng, 'spatial', 'Which piece completes the pattern?', spec(answer), [...new Set(wrong)].slice(0, 3), explain, () => {
+    // uniqueness proof: every rule that fits the 8 visible cells must give the same missing cell
+    const vis = grid.slice(0, 8)
+    const feats: ('shape' | 'count' | 'fill')[] = ['shape', 'count', 'fill']
+    return feats.every((ft, f) => {
+      const got = new Set<number>()
+      for (const rule of ['const', 'row', 'col', 'latin'] as Rule[])
+        for (let b = 0; b < mods[f]; b++) {
+          const v = (r: number, c: number) => (ft === 'count' ? 1 : 0) + val(rule, b, r, c, mods[f])
+          if (vis.every((cell, i) => cell[ft] === v(Math.floor(i / 3), i % 3))) got.add(v(2, 2))
+        }
+      return got.size === 1 && got.has(answer[ft])
+    })
+  })
+  return { ...item, visual: { kind: 'matrix', cells }, choiceKind: 'glyph' }
+}
+
+type P = [number, number]
+const norm = (c: P[]): P[] => {
+  const mr = Math.min(...c.map(x => x[0])), mc = Math.min(...c.map(x => x[1]))
+  return c.map<P>(([r, k]) => [r - mr, k - mc]).sort((a, b) => a[0] - b[0] || a[1] - b[1])
+}
+const key = (c: P[]) => norm(c).map(x => x.join(',')).join(' ')
+const rot = (c: P[]): P[] => norm(c.map<P>(([r, k]) => [k, -r]))
+const mirror = (c: P[]): P[] => norm(c.map<P>(([r, k]) => [r, -k]))
+const rotations = (c: P[]) => [c, rot(c), rot(rot(c)), rot(rot(rot(c)))].map(key)
+const connected = (c: P[]) => {
+  const seen = new Set([key([c[0]])]), todo = [c[0]]
+  const has = (r: number, k: number) => c.some(x => x[0] === r && x[1] === k)
+  const mark = new Set<string>([c[0].join(',')])
+  while (todo.length) {
+    const [r, k] = todo.pop()!
+    for (const [dr, dk] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (has(r + dr, k + dk) && !mark.has(`${r + dr},${k + dk}`)) (mark.add(`${r + dr},${k + dk}`), todo.push([r + dr, k + dk]))
+  }
+  void seen
+  return mark.size === c.length
+}
+
+function rotationItem(rng: Rng): ThinkItem {
+  for (;;) {
+    // grow a random 5-cell shape inside a 3×3 box
+    let cells: P[] = [[randInt(rng, 0, 2), randInt(rng, 0, 2)]]
+    while (cells.length < 5) {
+      const [r, k] = pick(rng, cells), [dr, dk] = pick(rng, [[1, 0], [-1, 0], [0, 1], [0, -1]])
+      const n: P = [r + dr, k + dk]
+      if (n[0] < 0 || n[0] > 2 || n[1] < 0 || n[1] > 2 || cells.some(x => x[0] === n[0] && x[1] === n[1])) continue
+      cells = [...cells, n]
+    }
+    const base = norm(cells)
+    const mir = mirror(base)
+    if (rotations(base).includes(key(mir))) continue // need a shape whose mirror image is genuinely different
+    const turns = randInt(rng, 1, 3)
+    let right = base
+    for (let i = 0; i < turns; i++) right = rot(right)
+    // altered shapes: move one cell, keep it connected, and make sure it is not a rotation or mirror of the original
+    const forbidden = new Set([...rotations(base), ...rotations(mir)])
+    const alters: P[][] = []
+    for (let tries = 0; tries < 60 && alters.length < 2; tries++) {
+      const i = randInt(rng, 0, 4), [dr, dk] = pick(rng, [[1, 0], [-1, 0], [0, 1], [0, -1]])
+      const moved: P = [base[i][0] + dr, base[i][1] + dk]
+      if (moved[0] < 0 || moved[0] > 2 || moved[1] < 0 || moved[1] > 2 || base.some(x => x[0] === moved[0] && x[1] === moved[1])) continue
+      const cand = base.map((x, j) => (j === i ? moved : x))
+      if (!connected(cand) || forbidden.has(key(cand)) || alters.some(a => rotations(a).includes(key(cand)))) continue
+      alters.push(norm(cand))
+    }
+    if (alters.length < 2) continue
+    const txt = (c: P[]) => key(c)
+    const wrong = [mirror(rot(base)), alters[0], alters[1]].map(c => (rng() < 2 ? txt(c) : txt(c)))
+    const item = assemble(rng, 'spatial', 'Which choice is the shape on top turned (rotated), not flipped over?', txt(right), wrong, 'Pick one end of the shape and follow it as you turn. A flipped copy (a mirror image) can never be matched by turning alone, and the other options have a block in the wrong place.', () => rotations(base).includes(txt(right)) && ![...wrong].some(w => rotations(base).includes(w)))
+    return { ...item, visual: { kind: 'poly', cells: base }, choiceKind: 'poly' }
+  }
+}
+
+// ------------------------------------------------------------------ memory
+const digits = (rng: Rng, n: number) => {
+  const out: number[] = []
+  while (out.length < n) {
+    const d = randInt(rng, 1, 9)
+    if (out[out.length - 1] !== d) out.push(d)
+  }
+  return out
+}
+function swapped(rng: Rng, a: number[], k = 1): number[] {
+  const b = a.slice()
+  for (let t = 0; t < k; t++) {
+    const i = randInt(rng, 0, b.length - 2)
+    ;[b[i], b[i + 1]] = [b[i + 1], b[i]]
+  }
+  return b
+}
+const memOptions = (rng: Rng, correct: number[], extra: number[][]) => {
+  const seen = new Set([correct.join(' ')])
+  const wrong: string[] = []
+  const tryAdd = (w: number[]) => {
+    const t = w.join(' ')
+    if (wrong.length < 3 && !seen.has(t)) (seen.add(t), wrong.push(t))
+  }
+  extra.forEach(tryAdd)
+  for (let i = 0; i < 80 && wrong.length < 3; i++) {
+    const w = swapped(rng, correct, randInt(rng, 1, 2))
+    if (i % 3 === 2) w[randInt(rng, 0, w.length - 1)] = randInt(rng, 1, 9)
+    tryAdd(w)
+  }
+  return wrong
+}
+
+function memoryForward(rng: Rng): ThinkItem {
+  const d = digits(rng, 5), t = d.join(' ')
+  const item = assemble(rng, 'memory', 'Which sequence did you just see?', t, memOptions(rng, d, []), `You saw ${t}. Chunking helps: group the digits into twos and threes while they are on screen.`, () => d.length === 5)
+  return { ...item, visual: { kind: 'memory', show: t, secs: 5 } }
+}
+function memoryBackward(rng: Rng): ThinkItem {
+  const d = digits(rng, 5), rev = d.slice().reverse()
+  const item = assemble(rng, 'memory', 'Which choice is the sequence you just saw, in reverse order (last digit first)?', rev.join(' '), memOptions(rng, rev, [d]), `You saw ${d.join(' ')}. Backwards that is ${rev.join(' ')}. Working memory means holding the digits and reworking them at once.`, () => rev.slice().reverse().join(' ') === d.join(' '))
+  return { ...item, visual: { kind: 'memory', show: d.join(' '), secs: 6 } }
+}
+function memorySort(rng: Rng): ThinkItem {
+  const letters = shuffle(rng, 'ABCDEFGHKLMNPRSTW'.split('')).slice(0, 3)
+  const nums = shuffle(rng, [1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 3)
+  const mixed = shuffle(rng, [...letters, ...nums.map(String)])
+  const nSorted = nums.slice().sort((a, b) => a - b).join(' '), lSorted = letters.slice().sort().join(' ')
+  const correct = `${nSorted} ${lSorted}`
+  const wrong = [`${lSorted} ${nSorted}`, `${nums.slice().sort((a, b) => b - a).join(' ')} ${lSorted}`, `${mixed.filter(x => /\d/.test(x)).join(' ')} ${letters.slice().sort().reverse().join(' ')}`, `${nSorted} ${mixed.filter(x => /\D/.test(x)).join(' ')}`].filter((w, i, a) => w !== correct && a.indexOf(w) === i)
+  const item = assemble(rng, 'memory', 'Put the numbers in order from smallest to largest, then the letters in alphabetical order. Which choice is right?', correct, wrong.slice(0, 3), `From ${mixed.join(' ')}: numbers ascending are ${nSorted}; letters alphabetical are ${lSorted}.`, () => wrong.length >= 3 && correct.split(' ').length === 6)
+  return { ...item, visual: { kind: 'memory', show: mixed.join(' '), secs: 7 } }
+}
+
+/** A fresh snapshot for the seed. Quick: 4 skills × 3 (12). Full: adds spatial and memory (18). Each skill runs easy → harder. */
+export function buildSnapshot(seed: string, full = false): ThinkItem[] {
   const rng = rngFor(`think:${seed}`)
   const analogyHard = shuffle(rng, ANALOGY_HARD)
-  return [
+  const base = [
     patternEasy(rng), logicOrder(rng), verbal(rng, pick(rng, ANALOGY_EASY)), numbersEasy(rng),
     patternMid(rng), logicIf(rng), verbal(rng, pick(rng, ODD_ONE)), numbersMid(rng),
     patternHard(rng), logicSyllogism(rng), verbal(rng, analogyHard[0]), numbersHard(rng),
   ]
+  if (!full) return base
+  const extra = [rotationItem(rng), memoryForward(rng), matrixItem(rng, 2), memoryBackward(rng), matrixItem(rng, 3), memorySort(rng)]
+  return [...base.slice(0, 4), extra[0], extra[1], ...base.slice(4, 8), extra[2], extra[3], ...base.slice(8), extra[4], extra[5]]
 }

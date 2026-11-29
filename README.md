@@ -45,3 +45,11 @@ Crosswords and quiz questions are generated deterministically from a key, so eve
   English and conceptual questions live here. Add rows freely; the engine shuffles the choices.
 - `src/quiz/index.ts`: picks the day's question per subject and difficulty (`dailyPick`) and builds practice questions.
 - Text supports `$math$` (KaTeX), `` `code` `` and fenced code blocks.
+
+## Added in the latest round
+- **Learn:** a diagram for every one of the 113 lessons (`src/learn/diagrams.ts`, `src/Figures.tsx`, `src/FigureKit.tsx`); `scripts/figure-gallery.tsx` renders them all for review.
+- **SAT practice:** tests follow the published section blueprint; percentiles are interpolated from rounded anchor points (approximate); `scripts/verify-sat-coverage.ts` checks the domain mix.
+- **Thinking snapshot (You tab):** quick (12) or full (18, adds spatial and working memory); machine-checked unique answers (`scripts/verify-thinking.ts`). A screener, not an IQ test.
+- **Personality style quiz (You tab):** independent 24-statement quiz in the 16-code tradition, shown as four spectrums. Not the official MBTI®.
+- **Coding questions** (C, Python, JavaScript) verified by running them (`scripts/verify-code.ts`), a **On this day** history card, and an optional **age** setting that only changes how results are worded.
+

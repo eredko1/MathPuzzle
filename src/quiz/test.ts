@@ -36,20 +36,55 @@ export function tierPlan(k: number): Level[] {
   return [...Array(easy).fill(1), ...Array(med).fill(2), ...Array(hard).fill(3)] as Level[]
 }
 
-type Cand = { gen?: Gen; item?: BankItem; topic: string }
+type Cand = { gen?: Gen; item?: BankItem; topic: string; domain: string }
+
+/** Published Digital SAT blueprint: the share of each section's questions by content domain. */
+export const SAT_BLUEPRINT: Record<SatSection, [string, number][]> = {
+  rw: [['Craft & Structure', 0.28], ['Information & Ideas', 0.26], ['Standard English Conventions', 0.26], ['Expression of Ideas', 0.2]],
+  math: [['Algebra', 0.35], ['Advanced Math', 0.35], ['Problem-Solving & Data Analysis', 0.15], ['Geometry & Trigonometry', 0.15]],
+}
+const domainMap = (section: SatSection) => (section === 'math' ? SAT_MATH_DOMAIN : SAT_RW_DOMAIN)
 
 function candidates(section: SatSection, tier: Level): Cand[] {
-  const gens = (section === 'math' ? MATH_GENS : RW_GENS).filter(g => g.level === tier).map<Cand>(gen => ({ gen, topic: gen.topic }))
-  const bank = section === 'math' ? [] : RW_BANK.filter(b => b.l === tier).map<Cand>(item => ({ item, topic: item.t }))
+  const dm = domainMap(section)
+  const gens = (section === 'math' ? MATH_GENS : RW_GENS).filter(g => g.level === tier).map<Cand>(gen => ({ gen, topic: gen.topic, domain: dm[gen.topic] ?? 'Other' }))
+  const bank = section === 'math' ? [] : RW_BANK.filter(b => b.l === tier).map<Cand>(item => ({ item, topic: item.t, domain: dm[item.t] ?? 'Other' }))
   return [...gens, ...bank]
+}
+
+/**
+ * The domain of each question slot in a section of k questions. Whole shares are guaranteed; the leftover seats are drawn at random
+ * in proportion to the fractional remainders, so over many tests every domain appears at exactly its blueprint rate.
+ */
+export function domainPlan(section: SatSection, k: number, rng: Rng): string[] {
+  const bp = SAT_BLUEPRINT[section]
+  const raw = bp.map(([d, w]) => ({ d, n: Math.floor(w * k), r: w * k - Math.floor(w * k) }))
+  let left = k - raw.reduce((a, x) => a + x.n, 0)
+  while (left-- > 0) {
+    const total = raw.reduce((a, x) => a + x.r, 0)
+    let t = rng() * total
+    const win = raw.find(x => (t -= x.r) < 0) ?? raw[raw.length - 1]
+    win.n++
+    win.r = 0
+  }
+  return raw.flatMap(x => Array(x.n).fill(x.d))
 }
 
 function pickSection(section: SatSection, k: number, rng: Rng, used: Set<string>, avoid?: (prompt: string) => boolean): TestItem[] {
   const out: TestItem[] = []
-  for (const tier of tierPlan(k)) {
-    const pool = shuffle(rng, candidates(section, tier))
+  const tiers = tierPlan(k)
+  const doms = shuffle(rng, domainPlan(section, k, rng))
+  tiers.forEach((tier, slot) => {
+    const domain = doms[slot]
     const fresh = (c: Cand) => !(c.item && (used.has(`p:${c.item.q}`) || avoid?.(c.item.q)))
     const unused = (c: Cand) => !(c.item && used.has(`p:${c.item.q}`))
+    // the right domain at this difficulty; if that is empty, the nearest difficulty in the same domain; last resort: anything
+    let pool: Cand[] = []
+    for (const t of [tier, ...([1, 2, 3] as Level[]).filter(x => x !== tier).sort((x, y) => Math.abs(x - tier) - Math.abs(y - tier))]) {
+      pool = shuffle(rng, candidates(section, t).filter(c => c.domain === domain))
+      if (pool.length) break
+    }
+    if (!pool.length) pool = shuffle(rng, candidates(section, tier))
     let chosen = pool.find(c => !used.has(`t:${c.topic}`) && fresh(c))
     chosen ??= pool.find(fresh) ?? pool.find(unused) ?? pool[0]
     used.add(`t:${chosen.topic}`)
@@ -66,10 +101,10 @@ function pickSection(section: SatSection, k: number, rng: Rng, used: Set<string>
       used.add(`p:${spec.prompt}`)
       q = build(rng, section === 'math' ? 'math' : 'english', tier, spec)
     }
-    const domains = section === 'math' ? SAT_MATH_DOMAIN : SAT_RW_DOMAIN
-    out.push({ q, section, tier, domain: domains[q.topic] ?? 'Other' })
-  }
-  return out
+    out.push({ q, section, tier, domain: chosen.domain })
+  })
+  // easy → hard within the section (stable, so the domain order stays shuffled inside a tier)
+  return out.sort((a, b) => a.tier - b.tier)
 }
 
 /** Build an n-question SAT-style test: Reading & Writing first, then Math, easy → hard within each. */
@@ -120,7 +155,20 @@ export function normCdf(z: number) {
   const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))))
   return z > 0 ? 1 - p : p
 }
-export const percentileOf = (score: number, mean: number, sd: number) => Math.min(99, Math.max(1, Math.round(normCdf((score - mean) / sd) * 100)))
+/**
+ * Approximate percentile among SAT test-takers for a total score. Anchors are rounded values in line with College Board's
+ * published "SAT user" percentiles (e.g. about 75th at 1200 and 97th at 1500); between anchors we interpolate. The official table
+ * is updated each year, so treat this as approximate.
+ */
+const TOTAL_ANCHORS: [number, number][] = [[400, 1], [600, 2], [700, 6], [800, 14], [900, 27], [1000, 41], [1100, 60], [1200, 75], [1300, 89], [1400, 95], [1500, 97], [1550, 99], [1600, 99]]
+/** Section (200–800) anchors, the same idea. */
+const SECTION_ANCHORS: [number, number][] = [[200, 1], [300, 2], [350, 6], [400, 14], [450, 27], [500, 41], [550, 55], [600, 70], [650, 82], [700, 92], [750, 97], [800, 99]]
+function fromAnchors(x: number, a: [number, number][]) {
+  if (x <= a[0][0]) return a[0][1]
+  for (let i = 1; i < a.length; i++) if (x <= a[i][0]) return Math.round(a[i - 1][1] + ((a[i][1] - a[i - 1][1]) * (x - a[i - 1][0])) / (a[i][0] - a[i - 1][0]))
+  return a[a.length - 1][1]
+}
+export const percentileOf = (score: number, mean: number, sd: number) => (mean === TOTAL_MEAN ? fromAnchors(score, TOTAL_ANCHORS) : mean === SECTION_MEAN ? fromAnchors(score, SECTION_ANCHORS) : Math.min(99, Math.max(1, Math.round(normCdf((score - mean) / sd) * 100))))
 const round10 = (x: number) => Math.round(x / 10) * 10
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x))
 
@@ -193,7 +241,7 @@ export function scoreSat(items: TestItem[], answers: (number | null)[]): SatResu
 
 function notesFor(n: number, correct: number, spread: number): string[] {
   const notes = [
-    `With only ${n} questions this is a rough estimate (likely within about ±${Math.round(spread / 10) * 10} points). The official SAT uses about 98 questions and an adaptive format, and College Board percentiles are published separately.`,
+    `With only ${n} questions this is a rough estimate (likely within about ±${Math.round(spread / 10) * 10} points). The official SAT uses 98 questions in an adaptive format, and our question difficulties are assumed, not calibrated on real test-takers. Percentiles are approximate and for SAT test-takers; College Board publishes the official, yearly table.`,
   ]
   if (correct / n <= 0.3) notes.push('Results this low can’t be told apart from guessing with so few questions, so treat the low end of the range as most likely.')
   if (correct === n) notes.push('A perfect score on a short test can’t prove a perfect SAT score; there simply aren’t enough questions to separate the very top.')

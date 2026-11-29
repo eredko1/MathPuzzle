@@ -4,19 +4,22 @@ import { Icon } from './Icons'
 import { ModeSwitch, ProfileScreen } from './Quiz'
 import { LESSONS } from './learn/lessons'
 import Thinking from './Thinking'
+import Personality from './Personality'
 import { SUBJECT_INFO, type Subject } from './quiz'
-import { loadLearn, loadProfile, loadQuiz, loadRemind, loadSrs, reminderIcs, saveProfile, saveRemind, srsDue, streakInfo, todayString, weekStrip, type Mode, type Profile, type Settings } from './storage'
+import { loadAbout, saveAbout, loadLearn, loadProfile, loadQuiz, loadRemind, loadSrs, reminderIcs, saveProfile, saveRemind, srsDue, streakInfo, todayString, weekStrip, type Mode, type Profile, type Settings } from './storage'
 
 /** "You": progress, rhythm and preferences in one calm place. */
 export default function YouApp(props: { mode: Mode; onMode: (m: Mode) => void; onSettings: () => void; settings: Settings; onSettingsChange: (s: Settings) => void; onPractice: (s: Subject, topic?: string) => void }) {
   const [profile, setProfile] = useState<Profile>(loadProfile)
   const [editing, setEditing] = useState(false)
   const [thinking, setThinking] = useState(false)
+  const [personality, setPersonality] = useState(false)
   const progress = useMemo(loadQuiz, [])
   const learn = useMemo(loadLearn, [])
   const today = todayString()
   const { count: streak, forgiving } = streakInfo(progress, today)
   const [remind, setRemind] = useState(loadRemind)
+  const [age, setAge] = useState(() => String(loadAbout().age ?? ''))
   const download = () => {
     const blob = new Blob([reminderIcs(remind, location.origin)], { type: 'text/calendar' })
     const a = document.createElement('a')
@@ -36,6 +39,7 @@ export default function YouApp(props: { mode: Mode; onMode: (m: Mode) => void; o
   const lessonsDone = LESSONS.filter(l => learn.done[l.id]).length
   const due = srsDue(loadSrs(), today).length
 
+  if (personality) return <Personality onBack={() => setPersonality(false)} />
   if (thinking) return <Thinking onBack={() => setThinking(false)} onPractice={props.onPractice} />
   if (editing)
     return (
@@ -120,6 +124,28 @@ export default function YouApp(props: { mode: Mode; onMode: (m: Mode) => void; o
             <span><strong>Thinking snapshot</strong><small>12 gentle puzzles, about 5 minutes. Strengths first, with a tip for each skill</small></span>
             <Icon name="next" />
           </button>
+          <button className="settings-row" onClick={() => setPersonality(true)}>
+            <span><strong>Personality style quiz</strong><small>24 statements, about 4 minutes. A 16-type style result shown as spectrums</small></span>
+            <Icon name="next" />
+          </button>
+          <div className="settings-row static">
+            <span><strong>Your age</strong><small>Optional. Stays on this device and only changes how results are worded</small></span>
+            <input
+              className="age-input"
+              type="number"
+              inputMode="numeric"
+              min={5}
+              max={110}
+              placeholder="—"
+              value={age}
+              aria-label="Your age"
+              onChange={e => {
+                const v = e.target.value.slice(0, 3)
+                setAge(v)
+                saveAbout(v === '' ? {} : { age: Number(v) })
+              }}
+            />
+          </div>
           <div className="settings-row static">
             <span><strong>Daily reminder</strong><small>A repeating calendar event on your phone or computer</small></span>
             <span className="remind">

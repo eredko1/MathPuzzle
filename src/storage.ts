@@ -371,3 +371,34 @@ export function loadThinking(): ThinkingResult[] {
   }
 }
 export const saveThinking = (r: ThinkingResult[]) => write('mc.thinking', r.slice(-20))
+
+// ---------------------------------------------------------------- about you (optional, stays on this device)
+export interface About {
+  age?: number
+}
+export const loadAbout = (): About => {
+  try {
+    const v = JSON.parse(localStorage.getItem('mc.about') ?? '{}')
+    const age = Number(v?.age)
+    return Number.isFinite(age) && age >= 5 && age <= 110 ? { age: Math.round(age) } : {}
+  } catch {
+    return {}
+  }
+}
+export const saveAbout = (a: About) => write('mc.about', a)
+
+// ---------------------------------------------------------------- personality style quiz
+export interface PersonalityResult {
+  date: string
+  sums: Record<string, number>
+  type: string
+}
+export function loadPersonality(): PersonalityResult[] {
+  try {
+    const v = JSON.parse(localStorage.getItem('mc.personality') ?? '[]')
+    return Array.isArray(v) ? v : []
+  } catch {
+    return []
+  }
+}
+export const savePersonality = (r: PersonalityResult[]) => write('mc.personality', r.slice(-20))
