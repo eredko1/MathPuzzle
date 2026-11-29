@@ -13,10 +13,21 @@ import { moreWorldLessons } from './content/more_world'
 import { pmLessons, orgLessons } from './content/pro_pm_org'
 import { archLessons, strategyLessons } from './content/pro_arch_strategy'
 import { engGlobalLessons } from './content/eng_global'
+import { moreProLessons } from './content/more_pro'
 
 const ORDER = (s: Subject) => SUBJECTS.indexOf(s)
-const withExamples = (l: Lesson): Lesson => (EXAMPLES[l.id] ? { ...l, body: `${l.body}\n\n## Worked example\n${EXAMPLES[l.id].map(x => '> ' + x).join('\n')}` } : l)
-export const LESSONS: Lesson[] = [...mathLessons, ...scienceLessons, ...csLessons, ...worldLessons, ...moreStemLessons, ...moreWorldLessons, ...pmLessons, ...orgLessons, ...archLessons, ...strategyLessons, ...engGlobalLessons].map(withExamples).sort((a, b) => ORDER(a.subject) - ORDER(b.subject) || a.level - b.level)
+const FIGURE_FOR: Record<string, string> = { 'math-derivative': 'derivative', 'cs-bubble-sort': 'bubble', 'mat-lattices': 'lattices', 'econ-supply-demand': 'supplydemand', 'strat-five-forces': 'fiveforces', 'org-teams': 'tuckman', 'pm-adoption': 'lifecycle', 'phys-circuits': 'divider', 'math-vector-fields': 'vectorfield', 'cs-internet': 'handshake' }
+const withExamples = (l: Lesson): Lesson => {
+  let body = l.body
+  const fig = FIGURE_FOR[l.id]
+  if (fig) {
+    const i = body.indexOf('\n\n')
+    body = i > 0 ? `${body.slice(0, i)}\n\n@figure ${fig}${body.slice(i)}` : `${body}\n\n@figure ${fig}`
+  }
+  if (EXAMPLES[l.id]) body = `${body}\n\n## Worked example\n${EXAMPLES[l.id].map(x => '> ' + x).join('\n')}`
+  return body === l.body ? l : { ...l, body }
+}
+export const LESSONS: Lesson[] = [...mathLessons, ...scienceLessons, ...csLessons, ...worldLessons, ...moreStemLessons, ...moreWorldLessons, ...pmLessons, ...orgLessons, ...archLessons, ...strategyLessons, ...engGlobalLessons, ...moreProLessons].map(withExamples).sort((a, b) => ORDER(a.subject) - ORDER(b.subject) || a.level - b.level)
 
 /** Lesson quizzes also feed the practice pools, so lessons keep coming back as questions. */
 export function lessonBank(subject: Subject): BankItem[] {
@@ -26,11 +37,14 @@ export function lessonBank(subject: Subject): BankItem[] {
 // ------------------------------------------------------------ connecting quizzes and lessons
 const STOP = new Set('which these their there about would could where what when that this with from have been into than then them they your does most some such also each other because between through'.split(' '))
 const tokens = (s: string) => new Set(s.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(w => w.length > 4 && !STOP.has(w)))
+/** Pure fact lookups (capitals, languages, greetings...) shouldn't point at a lesson that merely shares some words. */
+const NO_LINK = /^(Capitals|Currencies|Languages|Regions|Greetings|Festivals|Food and cuisine|Landmarks|Geographic features|Rivers and cities|Cultural concepts|Periodic table|Timelines|Key figures)$/
 let index: { lesson: Lesson; tok: Set<string> }[] | null = null
 let idf: Map<string, number> | null = null
 
 /** The lesson that best teaches the idea behind a question (exact when it came from that lesson's own quiz). */
 export function relatedLesson(q: { subject: Subject; topic: string; prompt: string; explanation: string }): { lesson: Lesson; exact: boolean } | undefined {
+  if (NO_LINK.test(q.topic)) return undefined
   const exact = LESSONS.find(l => l.subject === q.subject && l.quiz.some(r => r[0] === q.topic))
   if (exact) return { lesson: exact, exact: true }
   if (!index) {

@@ -56,7 +56,6 @@ const GROUPS: Group[] = [
   { topic: 'Product frameworks', label: 'the stages of the product life cycle', level: 1, members: ['introduction', 'growth', 'maturity', 'decline'], decoys: ['pivot', 'saturation', 'relaunch', 'innovation'] },
   { topic: 'Product frameworks', label: 'the four quadrants of the BCG growth–share matrix', level: 2, members: ['stars', 'cash cows', 'question marks', 'dogs'], decoys: ['unicorns', 'pets', 'moonshots', 'workhorses'] },
   { topic: 'Product frameworks', label: 'the adopter groups on the technology adoption curve', level: 2, members: ['innovators', 'early adopters', 'early majority', 'late majority', 'laggards'], decoys: ['influencers', 'skeptics', 'evangelists', 'power users'] },
-  { topic: 'Product frameworks', label: 'the pillars of a strong value proposition', level: 3, members: ['a clearly defined customer', 'a real pain or gain', 'a distinct differentiator'], decoys: ['the longest feature list', 'the lowest price always', 'a famous logo', 'a large ad budget'] },
 ]
 
 const SEQUENCES: Sequence[] = [

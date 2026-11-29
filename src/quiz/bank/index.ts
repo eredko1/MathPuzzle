@@ -7,6 +7,7 @@ import { conceptChem, conceptMath, conceptPhysics } from './concepts'
 import { socialBanks } from './social'
 import { worldBank } from './world'
 import { depthBanks } from './depth'
+import { decisionBanks } from './decisions'
 import { lessonBank } from '../../learn/lessons'
 
 /** Hand-written question banks per subject (correct answer first; the engine shuffles). */
@@ -23,8 +24,8 @@ export const BANKS: Record<Subject, BankItem[]> = {
   history: [...socialBanks.history, ...lessonBank('history')],
   humanities: [...socialBanks.humanities, ...depthBanks.humanities, ...lessonBank('humanities')],
   world: [...worldBank, ...lessonBank('world')],
-  pm: lessonBank('pm'),
-  org: lessonBank('org'),
-  arch: lessonBank('arch'),
-  strategy: lessonBank('strategy'),
+  pm: [...decisionBanks.pm, ...lessonBank('pm')],
+  org: [...decisionBanks.org, ...lessonBank('org')],
+  arch: [...decisionBanks.arch, ...lessonBank('arch')],
+  strategy: [...decisionBanks.strategy, ...lessonBank('strategy')],
 }

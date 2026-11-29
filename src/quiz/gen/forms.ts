@@ -5,6 +5,7 @@
 // Content is data (see the *_data files); the forms turn it into thousands of distinct prompts.
 import type { Gen, Kind, Level, Rng, Spec } from '../types'
 import { pick, shuffle } from '../util'
+import { EXTRA_TEMPLATES } from './templates_more'
 
 const g = (level: Level, topic: string, make: (rng: Rng) => Spec): Gen => ({ level, topic, make })
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
@@ -41,7 +42,9 @@ function fill(rng: Rng, template: string, slots: Record<string, string[]>, align
 
 const tag = (gens: Gen[], kind: Kind): Gen[] => gens.map(x => ({ ...x, kind }))
 export const scenarioGens = (set: ScenarioSet) => tag(scenarioGens0(set), 'scenario')
-function scenarioGens0(set: ScenarioSet): Gen[] {
+function scenarioGens0(set0: ScenarioSet): Gen[] {
+  // merge in extra situations so one idea comes with several stories
+  const set: ScenarioSet = { ...set0, concepts: set0.concepts.map(c => ({ ...c, templates: [...c.templates, ...(EXTRA_TEMPLATES[`${set0.topic}|${c.name}`] ?? [])] })) }
   return ([1, 2, 3] as Level[]).flatMap(level => {
     const here = set.concepts.filter(c => c.level === level)
     if (!here.length) return []

@@ -417,7 +417,7 @@ Devices carry **bill-of-materials**, warranty, logistics and support costs; recu
   }),
   lesson({
     id: 'fin-valuation', subject: 'strategy', title: 'Time value, NPV and how things get valued', level: 2, minutes: 4,
-    summary: 'Why a dollar today beats a dollar tomorrow, discounting, risk and the logic of valuation, with no arithmetic needed.',
+    summary: 'Why a dollar today beats a dollar tomorrow, discounting, risk and the logic of valuation.',
     body: `Almost all of finance rests on one idea: **a dollar today is worth more than a dollar later**, because you can invest it, inflation erodes the future dollar, and the future is uncertain.
 
 ## Discounting

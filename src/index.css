@@ -1600,3 +1600,58 @@ p, .card-sub, .lesson-sub { text-wrap: pretty; }
 .tomorrow-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; font-weight: 700; font-size: 0.875rem; color: var(--sc); background: color-mix(in srgb, var(--sc) 12%, transparent); }
 .tomorrow-chip .sicon { width: 18px; height: 18px; }
 .complete-actions { display: grid; gap: 10px; margin-top: 24px; }
+
+/* ================= habit layer: celebration, milestones, reminders, first run ================= */
+.subject-sub { max-width: 100%; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ring-center { position: absolute; inset: 0; display: grid; place-items: center; color: var(--accent); }
+.big-check { width: 52px; height: 52px; stroke-width: 3; stroke-dasharray: 30; stroke-dashoffset: 30; animation: draw 0.6s 0.25s ease forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.complete-hero { position: relative; }
+.confetti { position: absolute; inset: 0 0 auto 0; height: 220px; overflow: hidden; pointer-events: none; }
+.confetti i { position: absolute; top: -12px; left: var(--x); width: 8px; height: 14px; border-radius: 2px; background: var(--c); opacity: 0; animation: fall 1.6s var(--d) ease-out forwards; }
+@keyframes fall { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 0; transform: translateY(210px) rotate(320deg); } }
+.milestone { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 8px 14px; border-radius: 999px; font-weight: 700; background: color-mix(in srgb, #f59e0b 16%, transparent); color: color-mix(in srgb, #b45309 85%, var(--text)); }
+.milestone .icon { width: 18px; height: 18px; color: #f59e0b; fill: color-mix(in srgb, #f59e0b 35%, transparent); }
+.milestone.big { font-size: 1.0625rem; padding: 10px 18px; box-shadow: 0 0 0 4px color-mix(in srgb, #f59e0b 16%, transparent); }
+.remind { display: inline-flex !important; flex-direction: row !important; align-items: center; gap: 8px; }
+.remind input { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--panel-border); background: var(--panel); color: inherit; min-height: 40px; }
+.remind .btn { padding: 8px 14px; min-height: 40px; font-size: 0.875rem; }
+
+.onboard { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: var(--bg); overflow-y: auto; }
+.onboard-card { width: min(480px, 100%); display: flex; flex-direction: column; gap: 18px; padding: 8px 4px; animation: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.onboard-dots { display: flex; gap: 6px; justify-content: center; }
+.onboard-dots span { width: 8px; height: 8px; border-radius: 99px; background: var(--panel-border); transition: width 0.25s, background 0.25s; }
+.onboard-dots span.on { width: 24px; background: var(--accent); }
+.onboard-step { display: flex; flex-direction: column; gap: 14px; align-items: center; text-align: center; }
+.onboard-step h1 { margin: 0; font-size: 1.75rem; letter-spacing: -0.02em; text-wrap: balance; }
+.onboard-lede { margin: 0; font-size: 1.125rem; color: var(--muted); text-wrap: balance; }
+.onboard-fine { margin: 0; color: var(--muted); font-size: 0.875rem; }
+.onboard-step .preset-list { width: 100%; text-align: left; }
+.onboard-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; text-align: left; width: 100%; }
+.onboard-list li { display: flex; gap: 14px; align-items: flex-start; }
+.onboard-list li > span:last-child { display: flex; flex-direction: column; color: var(--muted); }
+.onboard-list strong { color: var(--text); }
+.onboard-list .subject-badge { --sc: var(--accent); flex: none; }
+.onboard-actions { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.onboard-actions .btn { width: 100%; }
+@media (prefers-reduced-motion: reduce) { .confetti i, .big-check, .onboard-card { animation: none !important; } .big-check { stroke-dashoffset: 0; } }
+.lesson-figure { margin: 16px 0; padding: 12px; border-radius: 16px; background: var(--panel); border: 1px solid var(--panel-border); color: var(--text); }
+.lesson-figure svg { display: block; width: 100%; height: auto; max-height: 260px; }
+.lesson-figure figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--muted); text-align: center; }
+details.track { margin-top: 14px; }
+details.track > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--panel-border); font-size: 1.0625rem; font-weight: 700; }
+details.track > summary::-webkit-details-marker { display: none; }
+details.track > summary::after { content: ''; width: 9px; height: 9px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.2s; margin-left: 4px; flex: none; }
+details.track[open] > summary::after { transform: rotate(-135deg); }
+details.track > summary > span:first-child { display: flex; flex-direction: column; min-width: 0; }
+details.track > summary .track-blurb { margin: 2px 0 0; font-weight: 500; font-size: 0.8125rem; }
+details.track > summary .track-count { margin-left: auto; }
+.mypath { margin-top: 14px; }
+.weight { margin-left: auto; flex: none; min-width: 34px; text-align: center; font-size: 0.6875rem; font-weight: 800; padding: 4px 8px; border-radius: 999px; color: var(--sc); background: color-mix(in srgb, var(--sc) 14%, transparent); cursor: pointer; }
+.weight.wmore { background: var(--sc); color: #fff; }
+.weight.wless { background: transparent; border: 1.5px dashed var(--sc); }
+.play-hero { display: flex; gap: 16px; align-items: center; margin: 14px 0 4px; padding: 16px; border-radius: 20px; background: var(--panel); border: 1px solid var(--panel-border); box-shadow: var(--shadow); }
+.play-hero .today-title { font-size: 1.25rem; }
+.play-grid { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 84px; }
+.play-grid span { display: grid; place-items: center; aspect-ratio: 1; border-radius: 8px; font-weight: 800; font-size: 0.9375rem; background: var(--tile-bg); border: 1px solid var(--tile-border); color: var(--tile-text); }
+.play-grid span.op { background: var(--fixed-bg); border-color: var(--fixed-border); color: var(--fixed-text); }

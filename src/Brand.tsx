@@ -115,7 +115,7 @@ export function SubjectIcon({ subject, className }: { subject: Subject; classNam
 }
 
 /** Circular progress (e.g. 3 of 6 questions today). */
-export function Ring({ value, total, size = 64, label }: { value: number; total: number; size?: number; label?: string }) {
+export function Ring({ value, total, size = 64, label, center }: { value: number; total: number; size?: number; label?: string; center?: ReactNode }) {
   const r = (size - 8) / 2
   const c = 2 * Math.PI * r
   const frac = total ? Math.min(1, value / total) : 0
@@ -125,10 +125,14 @@ export function Ring({ value, total, size = 64, label }: { value: number; total:
         <circle cx={size / 2} cy={size / 2} r={r} className="ring-track" fill="none" strokeWidth="6" />
         <circle cx={size / 2} cy={size / 2} r={r} className="ring-bar" fill="none" strokeWidth="6" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - frac)} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
       </svg>
-      <span className="ring-num">
-        {value}
-        <small>/{total}</small>
-      </span>
+      {center ? (
+        <span className="ring-center">{center}</span>
+      ) : (
+        <span className="ring-num">
+          {value}
+          <small>/{total}</small>
+        </span>
+      )}
     </div>
   )
 }

@@ -4,7 +4,7 @@ import { Icon } from './Icons'
 import { ModeSwitch, ProfileScreen } from './Quiz'
 import { LESSONS } from './learn/lessons'
 import { SUBJECT_INFO, type Subject } from './quiz'
-import { loadLearn, loadProfile, loadQuiz, loadSrs, saveProfile, srsDue, todayString, weekStrip, type Mode, type Profile, type Settings } from './storage'
+import { loadLearn, loadProfile, loadQuiz, loadRemind, loadSrs, reminderIcs, saveProfile, saveRemind, srsDue, streakInfo, todayString, weekStrip, type Mode, type Profile, type Settings } from './storage'
 
 /** "You": progress, rhythm and preferences in one calm place. */
 export default function YouApp(props: { mode: Mode; onMode: (m: Mode) => void; onSettings: () => void; settings: Settings; onSettingsChange: (s: Settings) => void }) {
@@ -13,8 +13,16 @@ export default function YouApp(props: { mode: Mode; onMode: (m: Mode) => void; o
   const progress = useMemo(loadQuiz, [])
   const learn = useMemo(loadLearn, [])
   const today = todayString()
-  const yesterday = todayString(new Date(Date.now() - 86400000))
-  const streak = progress.streak.lastDate === today || progress.streak.lastDate === yesterday ? progress.streak.count : 0
+  const { count: streak, forgiving } = streakInfo(progress, today)
+  const [remind, setRemind] = useState(loadRemind)
+  const download = () => {
+    const blob = new Blob([reminderIcs(remind, location.origin)], { type: 'text/calendar' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = 'whetstone-daily.ics'
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+  }
   const week = weekStrip(progress, today)
   const topics = Object.entries(progress.topics).map(([k, v]) => ({ key: k, subject: k.split('|')[0] as Subject, topic: k.split('|')[1], seen: v.seen, strength: v.points / (3 * Math.max(1, v.seen)) }))
   const rated = topics.filter(t => t.seen >= 3).sort((a, b) => a.strength - b.strength)
@@ -55,7 +63,7 @@ export default function YouApp(props: { mode: Mode; onMode: (m: Mode) => void; o
               <Icon name="flame" /> {streak} <small>{streak === 1 ? 'day' : 'days'}</small>
             </div>
           </div>
-          <div className="you-best">Best {Math.max(progress.streak.count, streak)}</div>
+          <div className="you-best">Best {Math.max(progress.streak.best ?? 0, progress.streak.count, streak)}</div>
         </div>
         <div className="weekstrip">
           {week.map(d => (
@@ -65,7 +73,7 @@ export default function YouApp(props: { mode: Mode; onMode: (m: Mode) => void; o
             </span>
           ))}
         </div>
-        <p className="you-note">{streak > 0 ? 'A few questions a day is the whole trick.' : 'Start any day: one set begins a new streak.'}</p>
+        <p className="you-note">{forgiving ? 'You missed a day, and it was forgiven. Play today to keep going.' : streak > 0 ? 'A few questions a day is the whole trick. One missed day a week is forgiven.' : 'Start any day: one set begins a new streak.'}</p>
       </section>
 
       <section>
@@ -105,6 +113,13 @@ export default function YouApp(props: { mode: Mode; onMode: (m: Mode) => void; o
             <span><strong>Daily mix</strong><small>{profile.subjects.length} subjects · {profile.size} a day{profile.minLevel === 2 ? ' · skips easy' : ''}</small></span>
             <Icon name="next" />
           </button>
+          <div className="settings-row static">
+            <span><strong>Daily reminder</strong><small>A repeating calendar event on your phone or computer</small></span>
+            <span className="remind">
+              <input type="time" value={remind} aria-label="Reminder time" onChange={e => { setRemind(e.target.value); saveRemind(e.target.value) }} />
+              <button className="btn soft" onClick={download}>Add</button>
+            </span>
+          </div>
           <div className="settings-row static">
             <span><strong>Appearance</strong><small>Follows your device by default</small></span>
             <span className="seg-control" role="radiogroup" aria-label="Appearance">

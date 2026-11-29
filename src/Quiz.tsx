@@ -12,7 +12,7 @@ import { hashString } from './quiz/util'
 import { TestResult, TestRun, TestSetup } from './Test'
 import { buildSatTest, scoreSat, type SatResult, type TestItem } from './quiz/test'
 import {
-  PRESETS, loadLearn, loadProfile, loadQuiz, loadSrs, loadTestCurrent, loadTests, saveProfile, saveQuiz, saveSrs, saveTestCurrent, saveTests, srsAfter, srsDue, todayString, weekStrip,
+  PRESETS, loadLearn, loadProfile, loadQuiz, loadSrs, loadTestCurrent, loadTests, saveProfile, saveQuiz, saveSrs, saveTestCurrent, saveTests, STREAK_MILESTONES, srsAfter, srsDue, streakAfter, streakInfo, todayString, weekStrip,
   type Mode, type Profile, type QuizProgress, type QuizResult, type TestInProgress, type TestRecord,
 } from './storage'
 
@@ -57,8 +57,8 @@ export default function QuizApp(props: { mode: Mode; onMode: (m: Mode) => void; 
   const [profile, setProfile] = useState<Profile>(loadProfile)
   const [srs, setSrs] = useState(loadSrs)
   const today = todayString()
-  const set = useMemo(() => dailySubjects(today, profile.subjects, profile.size), [today, profile])
-  const mix = useMemo<MixContext>(() => ({ subjects: profile.subjects, size: profile.size }), [profile.subjects, profile.size])
+  const set = useMemo(() => dailySubjects(today, profile.subjects, profile.size, profile.weights), [today, profile])
+  const mix = useMemo<MixContext>(() => ({ subjects: profile.subjects, size: profile.size, weights: profile.weights }), [profile.subjects, profile.size, profile.weights])
 
   const updateCurrent = useCallback((fn: (s: TestInProgress) => TestInProgress) => {
     setCurrent(prev => {
@@ -134,10 +134,7 @@ export default function QuizApp(props: { mode: Mode; onMode: (m: Mode) => void; 
         const date = pick.seed.split(':')[1]
         p.daily[date] = { ...p.daily[date], [q.subject]: r }
         const done = Object.keys(p.daily[date]).length
-        if (done >= Math.min(3, set.length) && p.streak.lastDate !== date) {
-          const yesterday = todayString(new Date(new Date(date + 'T12:00').getTime() - 86400000))
-          p.streak = { count: p.streak.lastDate === yesterday ? p.streak.count + 1 : 1, lastDate: date }
-        }
+        if (done >= Math.min(3, set.length)) p.streak = streakAfter(p.streak, date)
       }
     })
   }
@@ -203,7 +200,10 @@ export default function QuizApp(props: { mode: Mode; onMode: (m: Mode) => void; 
         progress={progress}
         today={today}
         set={set}
-        tomorrow={dailySubjects(todayString(new Date(Date.now() + 86400000)), profile.subjects, profile.size)}
+        tomorrow={(() => {
+          const tm = todayString(new Date(Date.now() + 86400000))
+          return dailySubjects(tm, profile.subjects, profile.size, profile.weights).map(sub => ({ subject: sub, topic: makeQuestion(dailyPick(tm, sub, profile.minLevel, mix)).topic }))
+        })()}
         lessonTitle={lessonOfTheDay(today, profile.subjects, loadLearn().done).title}
         onLesson={() => props.onOpenLesson(lessonOfTheDay(today, profile.subjects, loadLearn().done).id)}
         onHome={goHome}
@@ -250,6 +250,7 @@ export default function QuizApp(props: { mode: Mode; onMode: (m: Mode) => void; 
       onPractice={(s, l) => go({ name: 'play', pick: freshPractice(s, l, undefined, hasSeen), daily: false })}
       onStats={() => go({ name: 'stats' })}
       onTest={() => go({ name: 'testSetup' })}
+      showSat={profile.subjects.includes('english') || props.mode !== 'quiz'}
       testInProgress={current !== null}
       bestScore={tests.reduce((m, r) => Math.max(m, r.total), 0)}
     />
@@ -270,6 +271,7 @@ function QuizHome(props: {
   onPractice: (s: Subject, l: Level) => void
   onStats: () => void
   onTest: () => void
+  showSat: boolean
   minLevel: 1 | 2
   mix: MixContext
   dueCount: number
@@ -284,17 +286,16 @@ function QuizHome(props: {
   const todays = progress.daily[today] ?? {}
   const done = props.set.filter(s => todays[s]).length
   const pts = props.set.reduce((n, s) => n + (todays[s]?.points ?? 0), 0)
-  const yesterday = todayString(new Date(Date.now() - 86400000))
-  const streak = progress.streak.lastDate === today || progress.streak.lastDate === yesterday ? progress.streak.count : 0
+  const { count: streak, lapsed, forgiving } = streakInfo(progress, today)
   const nextUp = props.set.find(s => !todays[s])
-  const lapsed = progress.streak.count > 0 && streak === 0
   const week = weekStrip(progress, today)
+  const preview = (s: Subject) => makeQuestion(dailyPick(today, s, props.minLevel, props.mix)).topic.replace(/ (scenarios|concepts)$/i, '')
 
   return (
     <div className="page home quiz">
       <header className="home-head">
         <Logo size={40} />
-        <h1>Math Quiz</h1>
+        <h1>Whetstone</h1>
         <button className="icon-btn" onClick={props.onSettings} aria-label="Settings">
           <Icon name="settings" />
         </button>
@@ -307,7 +308,7 @@ function QuizHome(props: {
             <div className="today-kicker">{new Date(today + 'T12:00').toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</div>
             <div className="today-title">{!nextUp ? 'All done for today' : done === 0 ? (lapsed ? 'Welcome back' : 'Your set is ready') : 'Keep the momentum'}</div>
             <div className="today-sub">
-              {!nextUp ? `${pts} points earned. See you tomorrow.` : `${props.set.length - done} left · about ${Math.max(1, Math.round(((props.set.length - done) * 40) / 60))} min`}
+              {!nextUp ? `${pts} points earned. See you tomorrow.` : forgiving ? 'Yesterday was forgiven. Play today to keep your streak.' : `${props.set.length - done} left · about ${Math.max(1, Math.round(((props.set.length - done) * 40) / 60))} min`}
             </div>
           </div>
           <Ring value={done} total={props.set.length} size={72} label={`${done} of ${props.set.length} questions done today`} />
@@ -359,7 +360,7 @@ function QuizHome(props: {
                 </span>
                 <span className="subject-name">{info.short}</span>
                 <span className={`lvl-pill ${LEVEL_CLASS[lvl]}`}>{LEVEL_NAMES[lvl]}</span>
-                {r ? <Stars n={r.points} /> : <span className="subject-sub">{s === nextUp ? 'Up next' : 'To do'}</span>}
+                {r ? <Stars n={r.points} /> : <span className="subject-sub">{s === nextUp ? 'Up next' : preview(s)}</span>}
               </button>
             )
           })}
@@ -367,6 +368,7 @@ function QuizHome(props: {
         {done < props.set.length && <p className="set-summary">{pts} point{pts === 1 ? '' : 's'} so far today</p>}
       </section>
 
+      {props.showSat && (
       <button className="card sat-card" onClick={props.onTest}>
         <div>
           <div className="card-kicker">{props.testInProgress ? 'Unfinished — tap to resume' : props.bestScore ? `Best so far: ${props.bestScore}` : 'New'}</div>
@@ -375,6 +377,7 @@ function QuizHome(props: {
         </div>
         <Icon name="next" />
       </button>
+      )}
 
       {props.dueCount > 0 && (
         <button className="card review-card" onClick={props.onReview}>
@@ -422,6 +425,15 @@ function QuizHome(props: {
         </div>
         <Icon name="next" />
       </button>
+      {!props.showSat && (
+        <button className="card stats-card" onClick={props.onTest}>
+          <div>
+            <div className="card-title">SAT practice test</div>
+            <div className="card-kicker">5–20 questions · estimated score &amp; percentile</div>
+          </div>
+          <Icon name="next" />
+        </button>
+      )}
       <p className="footnote">No ads. Works offline. Hints are free.</p>
     </div>
   )
@@ -690,6 +702,11 @@ export function ProfileScreen(props: { profile: Profile; onChange: (p: Profile) 
     const next = has ? profile.subjects.filter(x => x !== s) : [...profile.subjects, s]
     if (next.length) props.onChange({ ...profile, subjects: next })
   }
+  const cycle = (s: Subject) => {
+    const cur = profile.weights?.[s] ?? 1
+    const next = cur === 1 ? 2 : cur === 2 ? 0.5 : 1
+    props.onChange({ ...profile, weights: { ...(profile.weights ?? {}), [s]: next } })
+  }
   const size = Math.min(profile.size, profile.subjects.length)
   return (
     <div className="page levels profilepage">
@@ -726,17 +743,39 @@ export function ProfileScreen(props: { profile: Profile; onChange: (p: Profile) 
             Select all
           </button>
         </h2>
+        <p className="subject-blurb">Tap the ✓ on a chosen subject to see it More or Less often.</p>
         <div className="profile-grid">
           {SUBJECTS.map(s => {
             const info = SUBJECT_INFO[s]
             const on = profile.subjects.includes(s)
+            const w = profile.weights?.[s] ?? 1
             return (
               <button key={s} className={`profile-chip ${on ? 'on' : ''}`} aria-pressed={on} style={{ ['--sc' as string]: info.color }} onClick={() => toggle(s)}>
                 <span className="subject-badge">
                   <SubjectIcon subject={s} />
                 </span>
                 <span className="profile-name">{info.name}</span>
-                {on && <Icon name="check" className="profile-check" />}
+                {on && (
+                  <span
+                    role="button"
+                    tabIndex={0}
+                    className={`weight w${w === 2 ? 'more' : w === 0.5 ? 'less' : 'norm'}`}
+                    aria-label={`${info.name} frequency: ${w === 2 ? 'more' : w === 0.5 ? 'less' : 'normal'}. Tap to change.`}
+                    onClick={e => {
+                      e.stopPropagation()
+                      cycle(s)
+                    }}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        cycle(s)
+                      }
+                    }}
+                  >
+                    {w === 2 ? 'More' : w === 0.5 ? 'Less' : '✓'}
+                  </span>
+                )}
               </button>
             )
           })}
@@ -759,20 +798,27 @@ export function ProfileScreen(props: { profile: Profile; onChange: (p: Profile) 
 }
 
 // ---------- the end-of-day moment ----------
-function DayComplete(props: { progress: QuizProgress; today: string; set: Subject[]; tomorrow: Subject[]; lessonTitle: string; onLesson: () => void; onHome: () => void }) {
+function DayComplete(props: { progress: QuizProgress; today: string; set: Subject[]; tomorrow: { subject: Subject; topic: string }[]; lessonTitle: string; onLesson: () => void; onHome: () => void }) {
   const { progress, today } = props
   const results = progress.daily[today] ?? {}
   const pts = props.set.reduce((n, s) => n + (results[s]?.points ?? 0), 0)
-  const yesterday = todayString(new Date(Date.now() - 86400000))
-  const streak = progress.streak.lastDate === today || progress.streak.lastDate === yesterday ? progress.streak.count : 0
+  const { count: streak } = streakInfo(progress, today)
   return (
     <div className="page complete">
       <div className="complete-hero">
-        <Ring value={props.set.length} total={props.set.length} size={112} label="Day complete" />
+        <div className="confetti" aria-hidden="true">
+          {Array.from({ length: 22 }, (_, i) => (
+            <i key={i} style={{ ['--x' as string]: `${(i * 37) % 100}%`, ['--d' as string]: `${(i % 7) * 0.08}s`, ['--c' as string]: ['#f59e0b', '#2f6fe4', '#188038', '#e64980', '#7c3aed'][i % 5] }} />
+          ))}
+        </div>
+        <Ring value={props.set.length} total={props.set.length} size={112} label="Day complete" center={<Icon name="check" className="big-check" />} />
         <h1>Day complete</h1>
-        <p className="complete-sub">
-          {pts} of {props.set.length * 3} points{streak > 1 ? ` · ${streak}-day streak` : ''}
-        </p>
+        <p className="complete-sub">{pts} of {props.set.length * 3} points</p>
+        {streak > 0 && (
+          <div className={`milestone ${STREAK_MILESTONES.includes(streak) ? 'big' : ''}`}>
+            <Icon name="flame" /> {streak}-day streak{STREAK_MILESTONES.includes(streak) ? ' · milestone!' : ''}
+          </div>
+        )}
       </div>
       <section aria-label="Today’s ideas">
         <h2>What you touched</h2>
@@ -797,10 +843,11 @@ function DayComplete(props: { progress: QuizProgress; today: string; set: Subjec
       </section>
       <section aria-label="Tomorrow">
         <h2>Tomorrow</h2>
+        <p className="complete-sub">Tomorrow begins with {props.tomorrow[0] ? `${SUBJECT_INFO[props.tomorrow[0].subject].short}: ${props.tomorrow[0].topic.toLowerCase()}` : 'a fresh set'}.</p>
         <div className="tomorrow">
-          {props.tomorrow.map(s => (
-            <span key={s} className="tomorrow-chip" style={{ ['--sc' as string]: SUBJECT_INFO[s].color }}>
-              <SubjectIcon subject={s} /> {SUBJECT_INFO[s].short}
+          {props.tomorrow.map(t => (
+            <span key={t.subject} className="tomorrow-chip" style={{ ['--sc' as string]: SUBJECT_INFO[t.subject].color }}>
+              <SubjectIcon subject={t.subject} /> {SUBJECT_INFO[t.subject].short}
             </span>
           ))}
         </div>

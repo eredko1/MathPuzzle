@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { FIGURES } from './Figures'
 import { Logo, SubjectIcon } from './Brand'
 import { Icon } from './Icons'
 import Rich from './Rich'
@@ -19,7 +20,7 @@ const TRACKS: { name: string; blurb: string; subjects: Subject[] }[] = [
 type Screen = { name: 'home' } | { name: 'lesson'; id: string } | { name: 'quiz'; id: string } | { name: 'done'; id: string; score: number; total: number }
 
 // ------------------------------------------------------------ lesson body parser
-type Block = { k: 'h' | 'p' | 'note' | 'math' | 'code' | 'example'; s: string } | { k: 'ul'; items: string[] }
+type Block = { k: 'h' | 'p' | 'note' | 'math' | 'code' | 'example' | 'figure'; s: string } | { k: 'ul'; items: string[] }
 export function parseBody(src: string): Block[] {
   const out: Block[] = []
   const lines = src.split('\n')
@@ -40,6 +41,7 @@ export function parseBody(src: string): Block[] {
       while (i < lines.length && !lines[i].startsWith('```')) code.push(lines[i++])
       out.push({ k: 'code', s: code.join('\n') })
     } else if (line.startsWith('## ')) (flush(), out.push({ k: 'h', s: line.slice(3) }))
+    else if (line.startsWith('@figure ')) (flush(), out.push({ k: 'figure', s: line.slice(8).trim() }))
     else if (line.startsWith('! ')) (flush(), out.push({ k: 'note', s: line.slice(2) }))
     else if (line.startsWith('> ')) {
       flush()
@@ -148,6 +150,8 @@ export default function LearnApp(props: { mode: Mode; onMode: (m: Mode) => void;
   const lastDone = Object.entries(learn.done).sort((a, b) => b[1].t - a[1].t)[0]
   const lastLesson = lastDone ? LESSONS.find(l => l.id === lastDone[0]) : undefined
   const upNext = lastLesson ? LESSONS.find(l => l.subject === lastLesson.subject && !learn.done[l.id] && l.level >= lastLesson.level) ?? LESSONS.find(l => l.subject === lastLesson.subject && !learn.done[l.id]) : undefined
+  const firstOpen = Math.max(0, TRACKS.findIndex(t => t.subjects.some(s => profile.subjects.includes(s))))
+  const myPath = LESSONS.filter(l => profile.subjects.includes(l.subject) && !learn.done[l.id]).sort((a, b) => a.level - b.level).slice(0, 4)
   const card = (l: Lesson) => {
     const info = SUBJECT_INFO[l.subject]
     const d = learn.done[l.id]
@@ -176,7 +180,7 @@ export default function LearnApp(props: { mode: Mode; onMode: (m: Mode) => void;
     <div className="page home quiz learnhome">
       <header className="home-head">
         <Logo size={40} />
-        <h1>Math Quiz</h1>
+        <h1>Whetstone</h1>
         <button className="icon-btn" onClick={props.onSettings} aria-label="Settings">
           <Icon name="settings" />
         </button>
@@ -227,20 +231,30 @@ export default function LearnApp(props: { mode: Mode; onMode: (m: Mode) => void;
           ))}
         </div>
         {filter === 'all' && !q ? (
-          TRACKS.map(t => {
-            const ls = LESSONS.filter(l => t.subjects.includes(l.subject))
-            const n = ls.filter(l => learn.done[l.id]).length
-            return (
-              <div key={t.name} className="track">
-                <h3 className="track-head">
-                  {t.name}
-                  <span className="track-count">{n} of {ls.length}</span>
-                </h3>
-                <p className="track-blurb">{t.blurb}</p>
-                <div className="lesson-list">{ls.map(card)}</div>
+          <>
+            {myPath.length > 0 && (
+              <div className="mypath">
+                <h3 className="track-head">My path<span className="track-count">based on your daily mix</span></h3>
+                <div className="lesson-list">{myPath.map(card)}</div>
               </div>
-            )
-          })
+            )}
+            {TRACKS.map((t, ti) => {
+              const ls = LESSONS.filter(l => t.subjects.includes(l.subject))
+              const n = ls.filter(l => learn.done[l.id]).length
+              return (
+                <details key={t.name} className="track" open={ti === firstOpen}>
+                  <summary className="track-head">
+                    <span>
+                      {t.name}
+                      <small className="track-blurb">{t.blurb}</small>
+                    </span>
+                    <span className="track-count">{n} of {ls.length}</span>
+                  </summary>
+                  <div className="lesson-list">{ls.map(card)}</div>
+                </details>
+              )
+            })}
+          </>
         ) : (
           <div className="lesson-list">{list.length ? list.map(card) : <p className="empty">No lessons match “{query}”. Try a broader word.</p>}</div>
         )}
@@ -287,6 +301,10 @@ function LessonReader(props: { lesson: Lesson; done?: { score: number; total: nu
           if (b.k === 'h') return <h3 key={i}>{b.s}</h3>
           if (b.k === 'p') return <p key={i}><Rich text={b.s} md /></p>
           if (b.k === 'ul') return <ul key={i}>{b.items.map((t, j) => <li key={j}><Rich text={t} md /></li>)}</ul>
+          if (b.k === 'figure') {
+            const f = FIGURES[b.s]
+            return f ? <figure key={i} className="lesson-figure">{f.el}<figcaption>{f.caption}</figcaption></figure> : null
+          }
           if (b.k === 'example') return <div key={i} className="lesson-example">{b.s.split('\n').map((t, j) => <p key={j}><Rich text={t} md /></p>)}</div>
           if (b.k === 'note') return <div key={i} className="lesson-note"><Icon name="bulb" /><Rich text={b.s} md /></div>
           if (b.k === 'math') return <div key={i} className="lesson-math"><Rich text={`$${b.s}$`} display /></div>
