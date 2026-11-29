@@ -14,6 +14,7 @@ const TRACKS: { name: string; blurb: string; subjects: Subject[] }[] = [
   { name: 'Engineering & science', blurb: 'The math, physics, chemistry, biology and materials behind it all', subjects: ['math', 'physics', 'chem', 'bio', 'materials'] },
   { name: 'Computing & systems', blurb: 'Code, algorithms, architecture, security and the edge', subjects: ['cs', 'arch'] },
   { name: 'Product, teams & strategy', blurb: 'Marketing, org behavior, finance and the economy', subjects: ['pm', 'org', 'strategy', 'econ'] },
+  { name: 'Language & test prep', blurb: 'Grammar, vocabulary and reading: the SAT toolkit', subjects: ['english'] },
   { name: 'World, history & ideas', blurb: 'Government, history, classics and cultures', subjects: ['gov', 'history', 'humanities', 'world'] },
 ]
 

@@ -14,6 +14,7 @@ import { pmLessons, orgLessons } from './content/pro_pm_org'
 import { archLessons, strategyLessons } from './content/pro_arch_strategy'
 import { engGlobalLessons } from './content/eng_global'
 import { moreProLessons } from './content/more_pro'
+import { moreDepthLessons } from './content/more_depth'
 
 const ORDER = (s: Subject) => SUBJECTS.indexOf(s)
 import { DIAGRAMS } from './diagrams'
@@ -29,7 +30,7 @@ const withExamples = (l: Lesson): Lesson => {
   if (EXAMPLES[l.id]) body = `${body}\n\n## Worked example\n${EXAMPLES[l.id].map(x => '> ' + x).join('\n')}`
   return body === l.body ? l : { ...l, body }
 }
-export const LESSONS: Lesson[] = [...mathLessons, ...scienceLessons, ...csLessons, ...worldLessons, ...moreStemLessons, ...moreWorldLessons, ...pmLessons, ...orgLessons, ...archLessons, ...strategyLessons, ...engGlobalLessons, ...moreProLessons].map(withExamples).sort((a, b) => ORDER(a.subject) - ORDER(b.subject) || a.level - b.level)
+export const LESSONS: Lesson[] = [...mathLessons, ...scienceLessons, ...csLessons, ...worldLessons, ...moreStemLessons, ...moreWorldLessons, ...pmLessons, ...orgLessons, ...archLessons, ...strategyLessons, ...engGlobalLessons, ...moreProLessons, ...moreDepthLessons].map(withExamples).sort((a, b) => ORDER(a.subject) - ORDER(b.subject) || a.level - b.level)
 
 /** Lesson quizzes also feed the practice pools, so lessons keep coming back as questions. */
 export function lessonBank(subject: Subject): BankItem[] {
