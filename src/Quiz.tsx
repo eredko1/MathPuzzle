@@ -307,7 +307,7 @@ function QuizHome(props: {
     <div className="page home quiz">
       <header className="home-head">
         <Logo size={40} />
-        <h1>Whetstone</h1>
+        <h1>Daily Spark</h1>
         <button className="icon-btn" onClick={props.onSettings} aria-label="Settings">
           <Icon name="settings" />
         </button>

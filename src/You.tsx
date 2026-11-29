@@ -21,7 +21,7 @@ export default function YouApp(props: { mode: Mode; onMode: (m: Mode) => void; o
     const blob = new Blob([reminderIcs(remind, location.origin)], { type: 'text/calendar' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
-    a.download = 'whetstone-daily.ics'
+    a.download = 'daily-spark.ics'
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 2000)
   }

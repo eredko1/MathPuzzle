@@ -14,7 +14,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
     onDone()
   }
   return (
-    <div className="onboard" role="dialog" aria-modal="true" aria-label="Welcome to Whetstone">
+    <div className="onboard" role="dialog" aria-modal="true" aria-label="Welcome to Daily Spark">
       <div className="onboard-card">
         <div className="onboard-dots" aria-hidden="true">
           {[0, 1, 2].map(i => (
@@ -24,7 +24,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
         {step === 0 && (
           <div className="onboard-step">
             <Logo size={72} />
-            <h1>Whetstone</h1>
+            <h1>Daily Spark</h1>
             <p className="onboard-lede">A few minutes a day to keep your mind sharp. Questions that make you think, lessons that remind you why.</p>
           </div>
         )}

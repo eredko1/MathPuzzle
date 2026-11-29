@@ -87,7 +87,7 @@ first-run / celebration / forgiven day, lessons have no figures, and several acc
 
 ## Round 6: critic proposals implemented
 Per-device rotation start (freshness no longer depends on the calendar; simulate.ts checks three start dates, gate 30%); extra situations for 74
-scenario concepts; rename to Whetstone, one logo across tabs, SAT card only when English is in the mix; habit layer (forgiven day, celebration,
+scenario concepts; rename to Whetstone (since renamed Daily Spark), one logo across tabs, SAT card only when English is in the mix; habit layer (forgiven day, celebration,
 milestones, tomorrow teaser, calendar reminder, first-run); decision-style questions and Zebra-style device scenarios; regional and global
 scenarios; accuracy fixes; lesson figures (10) and 15 more worked examples; two new lessons (experiments, game theory); collapsible Learn tracks,
 "My path", split bundle; More/Less weights. Not done yet: lesson quizzes as 1 recall / 2 apply / 1 why, history and humanities lessons rewritten as
