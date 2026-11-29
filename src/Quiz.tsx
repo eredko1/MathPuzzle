@@ -26,6 +26,9 @@ type Screen =
   | { name: 'test' }
   | { name: 'testResult'; items: TestItem[]; answers: (number | null)[]; result: SatResult; seconds: number; timed: boolean }
 
+/** Internal topic labels read better without their suffixes. */
+const cleanTopic = (t: string) => t.replace(/ (scenarios|concepts|lesson)$/i, '').replace(/^(Architecture & systems|Product & marketing|Team & leadership|Strategy & finance)$/i, m => m)
+
 const LEVEL_CLASS: Record<Level, string> = { 1: 'easy', 2: 'medium', 3: 'hard' }
 
 const TABS: { mode: Mode; label: string; icon: string }[] = [
@@ -202,7 +205,10 @@ export default function QuizApp(props: { mode: Mode; onMode: (m: Mode) => void; 
         set={set}
         tomorrow={(() => {
           const tm = todayString(new Date(Date.now() + 86400000))
-          return dailySubjects(tm, profile.subjects, profile.size, profile.weights).map(sub => ({ subject: sub, topic: makeQuestion(dailyPick(tm, sub, profile.minLevel, mix)).topic }))
+          return dailySubjects(tm, profile.subjects, profile.size, profile.weights).map(sub => {
+            const tq = makeQuestion(dailyPick(tm, sub, profile.minLevel, mix))
+            return { subject: sub, topic: tq.topic, kind: tq.kind }
+          })
         })()}
         lessonTitle={lessonOfTheDay(today, profile.subjects, loadLearn().done).title}
         onLesson={() => props.onOpenLesson(lessonOfTheDay(today, profile.subjects, loadLearn().done).id)}
@@ -289,7 +295,7 @@ function QuizHome(props: {
   const { count: streak, lapsed, forgiving } = streakInfo(progress, today)
   const nextUp = props.set.find(s => !todays[s])
   const week = weekStrip(progress, today)
-  const preview = (s: Subject) => makeQuestion(dailyPick(today, s, props.minLevel, props.mix)).topic.replace(/ (scenarios|concepts)$/i, '')
+  const preview = (s: Subject) => cleanTopic(makeQuestion(dailyPick(today, s, props.minLevel, props.mix)).topic)
 
   return (
     <div className="page home quiz">
@@ -798,7 +804,7 @@ export function ProfileScreen(props: { profile: Profile; onChange: (p: Profile) 
 }
 
 // ---------- the end-of-day moment ----------
-function DayComplete(props: { progress: QuizProgress; today: string; set: Subject[]; tomorrow: { subject: Subject; topic: string }[]; lessonTitle: string; onLesson: () => void; onHome: () => void }) {
+function DayComplete(props: { progress: QuizProgress; today: string; set: Subject[]; tomorrow: { subject: Subject; topic: string; kind: string }[]; lessonTitle: string; onLesson: () => void; onHome: () => void }) {
   const { progress, today } = props
   const results = progress.daily[today] ?? {}
   const pts = props.set.reduce((n, s) => n + (results[s]?.points ?? 0), 0)
@@ -833,7 +839,7 @@ function DayComplete(props: { progress: QuizProgress; today: string; set: Subjec
                 </span>
                 <span className="recap-text">
                   <strong>{info.short}</strong>
-                  <small>{r?.topic ?? ''}</small>
+                  <small>{r ? cleanTopic(r.topic) : ''}</small>
                 </span>
                 {r && <Stars n={r.points} />}
               </li>
@@ -843,7 +849,7 @@ function DayComplete(props: { progress: QuizProgress; today: string; set: Subjec
       </section>
       <section aria-label="Tomorrow">
         <h2>Tomorrow</h2>
-        <p className="complete-sub">Tomorrow begins with {props.tomorrow[0] ? `${SUBJECT_INFO[props.tomorrow[0].subject].short}: ${props.tomorrow[0].topic.toLowerCase()}` : 'a fresh set'}.</p>
+        <p className="complete-sub">Tomorrow starts with {props.tomorrow[0] ? `${SUBJECT_INFO[props.tomorrow[0].subject].short}: ${props.tomorrow[0].kind === 'scenario' ? 'a situation to read' : props.tomorrow[0].kind === 'group' ? 'a which-belongs puzzle' : props.tomorrow[0].kind === 'sequence' ? 'an order-of-steps puzzle' : 'a question'} on ${cleanTopic(props.tomorrow[0].topic).toLowerCase()}` : 'a fresh set'}.</p>
         <div className="tomorrow">
           {props.tomorrow.map(t => (
             <span key={t.subject} className="tomorrow-chip" style={{ ['--sc' as string]: SUBJECT_INFO[t.subject].color }}>
