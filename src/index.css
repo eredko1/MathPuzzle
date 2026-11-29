@@ -1688,3 +1688,14 @@ details.track > summary .track-count { margin-left: auto; }
 .teach-body ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
 .teach-body li strong { display: block; }
 .teach-body .btn { margin-top: 10px; }
+
+/* ================= on this day ================= */
+.history-card { display: block; margin-top: 12px; padding: 0; text-align: left; overflow: hidden; border-left: 5px solid var(--gold, #c98a1a); }
+.history-card > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 14px 16px; min-height: 56px; }
+.history-card > summary::-webkit-details-marker { display: none; }
+.history-card > summary > div { flex: 1; min-width: 0; }
+.history-card > summary::after { content: ''; flex: none; width: 9px; height: 9px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.2s; }
+.history-card[open] > summary::after { transform: rotate(-135deg); }
+.history-story, .history-echo { margin: 0; padding: 0 16px 12px; line-height: 1.45; }
+.history-echo { padding-bottom: 16px; color: var(--muted); }
+.history-echo strong { color: var(--text); }

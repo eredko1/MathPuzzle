@@ -7,6 +7,7 @@ import {
   type Level, type Pick, type Question, type Subject,
 } from './quiz'
 import { LESSONS, lessonOfTheDay, relatedLesson } from './learn/lessons'
+import { dayLabel, eventFor, formatYear } from './history/events'
 import { hasSeen, markSeen } from './quiz/seen'
 import { hashString } from './quiz/util'
 import { TestResult, TestRun, TestSetup } from './Test'
@@ -299,6 +300,7 @@ function QuizHome(props: {
   const { count: streak, lapsed, forgiving } = streakInfo(progress, today)
   const nextUp = props.set.find(s => !todays[s])
   const week = weekStrip(progress, today)
+  const hist = useMemo(() => eventFor(today), [today])
   const preview = (s: Subject) => cleanTopic(makeQuestion(dailyPick(today, s, props.minLevel, props.mix)).topic)
 
   return (
@@ -408,6 +410,19 @@ function QuizHome(props: {
         </div>
         <Icon name="next" />
       </button>
+
+      <details className="card history-card">
+        <summary>
+          <div>
+            <div className="card-kicker">{hist.exact ? 'On this day' : `Coming up · ${dayLabel(hist.event)}`} · {formatYear(hist.event.year)}</div>
+            <div className="card-title">{hist.event.title}</div>
+          </div>
+        </summary>
+        <p className="history-story">{hist.event.story}</p>
+        <p className="history-echo">
+          <strong>Why it still echoes.</strong> {hist.event.echo}
+        </p>
+      </details>
 
       <section>
         <h2>Practice</h2>
