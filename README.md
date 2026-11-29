@@ -1,4 +1,9 @@
-# Math Quiz
+# Whetstone
+
+A daily dose of knowledge that keeps your mind sharp: quizzes, short lessons and number crosswords. (Formerly “Math Quiz”.)
+
+Highlights: four tabs (Today, Learn, Play, You); a first-run that picks your daily mix; a streak that forgives one missed day a week; a day-complete recap with tomorrow's topics; a calendar reminder; More/Less weights per subject; lessons with figures and worked examples; each device starts its own fresh question rotation on the day it is first opened.
+
 
 An ad-free puzzle and daily-learning app. It's an installable PWA that works offline.
 

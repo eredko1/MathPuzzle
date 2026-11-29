@@ -84,3 +84,11 @@ Average of the original ten: 7.8 (R3 7.3). New metrics: VISUAL_DESIGN 8.3, HABIT
 (the walk starts at 2026-01-01; a mid-2027 year has ~24% exact repeats), most scenario concepts have a single template, no reminders /
 first-run / celebration / forgiven day, lessons have no figures, and several accuracy residues ("a aluminum", the AARRR order,
 "IPO last" in venture funding). The simulate.ts gate (35%) is deliberately loose today; tighten it as content grows.
+
+## Round 6: critic proposals implemented
+Per-device rotation start (freshness no longer depends on the calendar; simulate.ts checks three start dates, gate 30%); extra situations for 74
+scenario concepts; rename to Whetstone, one logo across tabs, SAT card only when English is in the mix; habit layer (forgiven day, celebration,
+milestones, tomorrow teaser, calendar reminder, first-run); decision-style questions and Zebra-style device scenarios; regional and global
+scenarios; accuracy fixes; lesson figures (10) and 15 more worked examples; two new lessons (experiments, game theory); collapsible Learn tracks,
+"My path", split bundle; More/Less weights. Not done yet: lesson quizzes as 1 recall / 2 apply / 1 why, history and humanities lessons rewritten as
+cause, consequence and echo, and a much larger scenario pool (still ~100 concepts per subject per year).

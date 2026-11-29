@@ -252,6 +252,18 @@ function Home(props: {
       </header>
       <ModeSwitch mode={props.mode} onChange={props.onMode} />
 
+      <section className="play-hero" aria-label="About number crosswords">
+        <div className="play-grid" aria-hidden="true">
+          {['+', '7', '×', '3', '=', '21', '9', '−', '4'].map((t, i) => (
+            <span key={i} className={['+', '×', '=', '−'].includes(t) ? 'op' : ''}>{t}</span>
+          ))}
+        </div>
+        <div>
+          <div className="today-title">Number crosswords</div>
+          <div className="today-sub">Drop the tiles into the grid so every row and column works out. Quiet, offline, no timer pressure.</div>
+        </div>
+      </section>
+
       {continueTo && (
         <button className="card continue" onClick={() => props.onContinue(continueTo[0])}>
           <div>

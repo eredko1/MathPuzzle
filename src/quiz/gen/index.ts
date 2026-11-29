@@ -14,6 +14,7 @@ import { moreTableGens } from './tables_more'
 import { coreForms } from './forms_core'
 import { moreForms } from './forms_more'
 import { oldForms } from './forms_old'
+import { globalForms } from './forms_global'
 import { proMoreGens } from './pro_more'
 import { pmGens } from './pro_pm'
 import { orgGens } from './pro_org'
@@ -67,4 +68,4 @@ const EXTRA: Partial<Record<Subject, Gen[]>> = {
   physics: [...conceptGens.physics, ...moreTableGens.physics],
   chem: [...conceptGens.chem, ...moreTableGens.chem],
 }
-export const GENS: Record<Subject, Gen[]> = Object.fromEntries((Object.keys(ALL) as Subject[]).map(s => [s, [...concept(s, ALL[s]), ...(EXTRA[s] ?? []), ...(coreForms[s] ?? []), ...(moreForms[s] ?? []), ...(oldForms[s] ?? [])]])) as Record<Subject, Gen[]>
+export const GENS: Record<Subject, Gen[]> = Object.fromEntries((Object.keys(ALL) as Subject[]).map(s => [s, [...concept(s, ALL[s]), ...(EXTRA[s] ?? []), ...(coreForms[s] ?? []), ...(moreForms[s] ?? []), ...(oldForms[s] ?? []), ...(globalForms[s] ?? [])]])) as Record<Subject, Gen[]>

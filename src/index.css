@@ -1650,3 +1650,8 @@ details.track > summary .track-count { margin-left: auto; }
 .weight { margin-left: auto; flex: none; min-width: 34px; text-align: center; font-size: 0.6875rem; font-weight: 800; padding: 4px 8px; border-radius: 999px; color: var(--sc); background: color-mix(in srgb, var(--sc) 14%, transparent); cursor: pointer; }
 .weight.wmore { background: var(--sc); color: #fff; }
 .weight.wless { background: transparent; border: 1.5px dashed var(--sc); }
+.play-hero { display: flex; gap: 16px; align-items: center; margin: 14px 0 4px; padding: 16px; border-radius: 20px; background: var(--panel); border: 1px solid var(--panel-border); box-shadow: var(--shadow); }
+.play-hero .today-title { font-size: 1.25rem; }
+.play-grid { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 84px; }
+.play-grid span { display: grid; place-items: center; aspect-ratio: 1; border-radius: 8px; font-weight: 800; font-size: 0.9375rem; background: var(--tile-bg); border: 1px solid var(--tile-border); color: var(--tile-text); }
+.play-grid span.op { background: var(--fixed-bg); border-color: var(--fixed-border); color: var(--fixed-text); }
