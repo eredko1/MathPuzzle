@@ -193,7 +193,7 @@ Clayton Christensen: simple, cheaper offerings start at the low end or in a new 
     quiz: [
       ['PM adoption lesson', 2, 'To cross the chasm, Moore recommends first dominating', 'one specific beachhead niche with a complete solution', ['every segment at once', 'the lowest price tier', 'the largest competitor’s customers only'], 'Pragmatists want references.', 'A focused niche creates proof for the mainstream.'],
       ['PM adoption lesson', 2, 'Compared with early adopters, the early majority mainly want', 'proven results, references and a complete whole product', ['the newest technology', 'maximum customization', 'the lowest price'], 'They are pragmatists.', 'Risk reduction beats novelty.'],
-      ['PM adoption lesson', 2, 'A “cash cow” in the BCG matrix is a product with', 'high market share in a slow-growing market', ['low share in a fast market', 'low share in a slow market', 'high share in a fast market'], 'It generates profits to fund others.', 'Stars have high growth.'],
+      ['PM adoption lesson', 2, 'A “cash cow” in the BCG matrix is a product with', 'high market share in a slow-growing market', ['low share in a fast market', 'low share in a slow market', 'high share in a fast market'], 'It generates profits to fund others.', 'A cash cow earns steady cash in a mature market, which funds stars and question marks.'],
       ['PM adoption lesson', 2, 'Christensen’s disruption pattern typically begins', 'at the low end or in a new market that incumbents ignore', ['with the incumbents’ best customers', 'with regulation', 'with a price war by the leader'], 'Why do incumbents miss it?', 'The new offering looks “not good enough” at first.'],
     ],
   }),
