@@ -16,10 +16,12 @@ import { engGlobalLessons } from './content/eng_global'
 import { moreProLessons } from './content/more_pro'
 
 const ORDER = (s: Subject) => SUBJECTS.indexOf(s)
+import { DIAGRAMS } from './diagrams'
+import { CUSTOM_FIGURES } from './figure_ids'
 const FIGURE_FOR: Record<string, string> = { 'math-derivative': 'derivative', 'cs-bubble-sort': 'bubble', 'mat-lattices': 'lattices', 'econ-supply-demand': 'supplydemand', 'strat-five-forces': 'fiveforces', 'org-teams': 'tuckman', 'pm-adoption': 'lifecycle', 'phys-circuits': 'divider', 'math-vector-fields': 'vectorfield', 'cs-internet': 'handshake' }
 const withExamples = (l: Lesson): Lesson => {
   let body = l.body
-  const fig = FIGURE_FOR[l.id]
+  const fig = FIGURE_FOR[l.id] ?? (l.id in DIAGRAMS || CUSTOM_FIGURES.includes(l.id) ? l.id : undefined)
   if (fig) {
     const i = body.indexOf('\n\n')
     body = i > 0 ? `${body.slice(0, i)}\n\n@figure ${fig}${body.slice(i)}` : `${body}\n\n@figure ${fig}`
