@@ -12,7 +12,7 @@ import { hashString } from './quiz/util'
 import { TestResult, TestRun, TestSetup } from './Test'
 import { buildSatTest, scoreSat, type SatResult, type TestItem } from './quiz/test'
 import {
-  PRESETS, loadLearn, loadProfile, loadQuiz, loadSrs, loadTestCurrent, loadTests, saveProfile, saveQuiz, saveSrs, saveTestCurrent, saveTests, srsAfter, srsDue, todayString,
+  PRESETS, loadLearn, loadProfile, loadQuiz, loadSrs, loadTestCurrent, loadTests, saveProfile, saveQuiz, saveSrs, saveTestCurrent, saveTests, srsAfter, srsDue, todayString, weekStrip,
   type Mode, type Profile, type QuizProgress, type QuizResult, type TestInProgress, type TestRecord,
 } from './storage'
 
@@ -21,25 +21,31 @@ type Screen =
   | { name: 'stats' }
   | { name: 'play'; pick: Pick; daily: boolean; review?: boolean }
   | { name: 'profile' }
+  | { name: 'complete' }
   | { name: 'testSetup' }
   | { name: 'test' }
   | { name: 'testResult'; items: TestItem[]; answers: (number | null)[]; result: SatResult; seconds: number; timed: boolean }
 
 const LEVEL_CLASS: Record<Level, string> = { 1: 'easy', 2: 'medium', 3: 'hard' }
 
+const TABS: { mode: Mode; label: string; icon: string }[] = [
+  { mode: 'quiz', label: 'Today', icon: 'tab-today' },
+  { mode: 'learn', label: 'Learn', icon: 'tab-learn' },
+  { mode: 'puzzles', label: 'Play', icon: 'tab-play' },
+  { mode: 'you', label: 'You', icon: 'tab-you' },
+]
+
+/** iOS-style bottom tab bar: four places, always one thumb away. */
 export function ModeSwitch({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => void }) {
   return (
-    <div className="mode-switch" role="tablist">
-      <button role="tab" aria-selected={mode === 'puzzles'} className={mode === 'puzzles' ? 'active' : ''} onClick={() => onChange('puzzles')}>
-        Crosswords
-      </button>
-      <button role="tab" aria-selected={mode === 'quiz'} className={mode === 'quiz' ? 'active' : ''} onClick={() => onChange('quiz')}>
-        Daily Quiz
-      </button>
-      <button role="tab" aria-selected={mode === 'learn'} className={mode === 'learn' ? 'active' : ''} onClick={() => onChange('learn')}>
-        Learn
-      </button>
-    </div>
+    <nav className="tabbar" aria-label="Main">
+      {TABS.map(t => (
+        <button key={t.mode} className={`tab ${mode === t.mode ? 'active' : ''}`} aria-current={mode === t.mode ? 'page' : undefined} onClick={() => onChange(t.mode)}>
+          <Icon name={t.icon} />
+          <span>{t.label}</span>
+        </button>
+      ))}
+    </nav>
   )
 }
 
@@ -185,9 +191,21 @@ export default function QuizApp(props: { mode: Mode; onMode: (m: Mode) => void; 
           } else if (screen.daily) {
             const left = set.find(s => !progress.daily[today]?.[s] && s !== cur.subject)
             if (left) setScreen({ name: 'play', pick: dailyPick(today, left, profile.minLevel, mix), daily: true })
-            else goHome()
+            else go({ name: 'complete' })
           } else setScreen({ name: 'play', pick: freshPractice(cur.subject, cur.level, cur.topic, hasSeen), daily: false })
         }}
+        onHome={goHome}
+      />
+    )
+  if (screen.name === 'complete')
+    return (
+      <DayComplete
+        progress={progress}
+        today={today}
+        set={set}
+        tomorrow={dailySubjects(todayString(new Date(Date.now() + 86400000)), profile.subjects, profile.size)}
+        lessonTitle={lessonOfTheDay(today, profile.subjects, loadLearn().done).title}
+        onLesson={() => props.onOpenLesson(lessonOfTheDay(today, profile.subjects, loadLearn().done).id)}
         onHome={goHome}
       />
     )
@@ -269,6 +287,8 @@ function QuizHome(props: {
   const yesterday = todayString(new Date(Date.now() - 86400000))
   const streak = progress.streak.lastDate === today || progress.streak.lastDate === yesterday ? progress.streak.count : 0
   const nextUp = props.set.find(s => !todays[s])
+  const lapsed = progress.streak.count > 0 && streak === 0
+  const week = weekStrip(progress, today)
 
   return (
     <div className="page home quiz">
@@ -285,12 +305,20 @@ function QuizHome(props: {
         <div className="today-top">
           <div className="today-copy">
             <div className="today-kicker">{new Date(today + 'T12:00').toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</div>
-            <div className="today-title">{!nextUp ? 'All done for today' : done === 0 ? 'Your set is ready' : 'Keep the momentum'}</div>
+            <div className="today-title">{!nextUp ? 'All done for today' : done === 0 ? (lapsed ? 'Welcome back' : 'Your set is ready') : 'Keep the momentum'}</div>
             <div className="today-sub">
               {!nextUp ? `${pts} points earned. See you tomorrow.` : `${props.set.length - done} left · about ${Math.max(1, Math.round(((props.set.length - done) * 40) / 60))} min`}
             </div>
           </div>
           <Ring value={done} total={props.set.length} size={72} label={`${done} of ${props.set.length} questions done today`} />
+        </div>
+        <div className="weekstrip" role="img" aria-label={`Last seven days: ${week.filter(d => d.done).length} active`}>
+          {week.map(d => (
+            <span key={d.date} className={`wd ${d.done ? 'done' : ''} ${d.today ? 'today' : ''}`}>
+              <i />
+              <small>{d.label}</small>
+            </span>
+          ))}
         </div>
         <div className="today-actions">
           {nextUp ? (
@@ -655,7 +683,7 @@ export { decodePick }
 
 const SIZES = [3, 6, 9, 12]
 
-function ProfileScreen(props: { profile: Profile; onChange: (p: Profile) => void; onBack: () => void }) {
+export function ProfileScreen(props: { profile: Profile; onChange: (p: Profile) => void; onBack: () => void }) {
   const { profile } = props
   const toggle = (s: Subject) => {
     const has = profile.subjects.includes(s)
@@ -726,6 +754,65 @@ function ProfileScreen(props: { profile: Profile; onChange: (p: Profile) => void
         </div>
         <p className="subject-blurb">Each day you get a fresh, rotating pick of {size} of your {profile.subjects.length} subjects, so everything comes around over time.</p>
       </section>
+    </div>
+  )
+}
+
+// ---------- the end-of-day moment ----------
+function DayComplete(props: { progress: QuizProgress; today: string; set: Subject[]; tomorrow: Subject[]; lessonTitle: string; onLesson: () => void; onHome: () => void }) {
+  const { progress, today } = props
+  const results = progress.daily[today] ?? {}
+  const pts = props.set.reduce((n, s) => n + (results[s]?.points ?? 0), 0)
+  const yesterday = todayString(new Date(Date.now() - 86400000))
+  const streak = progress.streak.lastDate === today || progress.streak.lastDate === yesterday ? progress.streak.count : 0
+  return (
+    <div className="page complete">
+      <div className="complete-hero">
+        <Ring value={props.set.length} total={props.set.length} size={112} label="Day complete" />
+        <h1>Day complete</h1>
+        <p className="complete-sub">
+          {pts} of {props.set.length * 3} points{streak > 1 ? ` · ${streak}-day streak` : ''}
+        </p>
+      </div>
+      <section aria-label="Today’s ideas">
+        <h2>What you touched</h2>
+        <ul className="recap">
+          {props.set.map(s => {
+            const info = SUBJECT_INFO[s]
+            const r = results[s]
+            return (
+              <li key={s} style={{ ['--sc' as string]: info.color }}>
+                <span className="subject-badge">
+                  <SubjectIcon subject={s} />
+                </span>
+                <span className="recap-text">
+                  <strong>{info.short}</strong>
+                  <small>{r?.topic ?? ''}</small>
+                </span>
+                {r && <Stars n={r.points} />}
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+      <section aria-label="Tomorrow">
+        <h2>Tomorrow</h2>
+        <div className="tomorrow">
+          {props.tomorrow.map(s => (
+            <span key={s} className="tomorrow-chip" style={{ ['--sc' as string]: SUBJECT_INFO[s].color }}>
+              <SubjectIcon subject={s} /> {SUBJECT_INFO[s].short}
+            </span>
+          ))}
+        </div>
+      </section>
+      <div className="complete-actions">
+        <button className="btn primary big" onClick={props.onHome}>
+          Done
+        </button>
+        <button className="btn soft big" onClick={props.onLesson}>
+          Read: {props.lessonTitle}
+        </button>
+      </div>
     </div>
   )
 }
