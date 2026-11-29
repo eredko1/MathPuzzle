@@ -386,3 +386,19 @@ export const loadAbout = (): About => {
   }
 }
 export const saveAbout = (a: About) => write('mc.about', a)
+
+// ---------------------------------------------------------------- personality style quiz
+export interface PersonalityResult {
+  date: string
+  sums: Record<string, number>
+  type: string
+}
+export function loadPersonality(): PersonalityResult[] {
+  try {
+    const v = JSON.parse(localStorage.getItem('mc.personality') ?? '[]')
+    return Array.isArray(v) ? v : []
+  } catch {
+    return []
+  }
+}
+export const savePersonality = (r: PersonalityResult[]) => write('mc.personality', r.slice(-20))

@@ -4,6 +4,7 @@ import { Icon } from './Icons'
 import { ModeSwitch, ProfileScreen } from './Quiz'
 import { LESSONS } from './learn/lessons'
 import Thinking from './Thinking'
+import Personality from './Personality'
 import { SUBJECT_INFO, type Subject } from './quiz'
 import { loadAbout, saveAbout, loadLearn, loadProfile, loadQuiz, loadRemind, loadSrs, reminderIcs, saveProfile, saveRemind, srsDue, streakInfo, todayString, weekStrip, type Mode, type Profile, type Settings } from './storage'
 
@@ -12,6 +13,7 @@ export default function YouApp(props: { mode: Mode; onMode: (m: Mode) => void; o
   const [profile, setProfile] = useState<Profile>(loadProfile)
   const [editing, setEditing] = useState(false)
   const [thinking, setThinking] = useState(false)
+  const [personality, setPersonality] = useState(false)
   const progress = useMemo(loadQuiz, [])
   const learn = useMemo(loadLearn, [])
   const today = todayString()
@@ -37,6 +39,7 @@ export default function YouApp(props: { mode: Mode; onMode: (m: Mode) => void; o
   const lessonsDone = LESSONS.filter(l => learn.done[l.id]).length
   const due = srsDue(loadSrs(), today).length
 
+  if (personality) return <Personality onBack={() => setPersonality(false)} />
   if (thinking) return <Thinking onBack={() => setThinking(false)} onPractice={props.onPractice} />
   if (editing)
     return (
@@ -119,6 +122,10 @@ export default function YouApp(props: { mode: Mode; onMode: (m: Mode) => void; o
           </button>
           <button className="settings-row" onClick={() => setThinking(true)}>
             <span><strong>Thinking snapshot</strong><small>12 gentle puzzles, about 5 minutes. Strengths first, with a tip for each skill</small></span>
+            <Icon name="next" />
+          </button>
+          <button className="settings-row" onClick={() => setPersonality(true)}>
+            <span><strong>Personality style quiz</strong><small>24 statements, about 4 minutes. A 16-type style result shown as spectrums</small></span>
             <Icon name="next" />
           </button>
           <div className="settings-row static">
