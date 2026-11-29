@@ -71,7 +71,8 @@ const NEW: Row[] = [
   ['Argument analysis', 3, 'A school claims that its new tutoring program raised math scores because scores increased after the program began. Which finding would most weaken the claim?', 'Math scores also rose at schools that did not offer the program.', ['Students enjoyed the program.', 'The program cost less than expected.', 'More students signed up each month.'], 'Look for an alternative explanation.', 'If scores rose elsewhere, the program may not be the cause.'],
 ]
 
-export const satRwBank: BankItem[] = rows(NEW)
+import { RW_MORE } from './rw_more'
+export const satRwBank: BankItem[] = rows([...NEW, ...RW_MORE])
 
 /** Existing English bank items that match SAT Reading & Writing skills. */
 const REUSED_TOPICS = new Set(Object.keys(SAT_RW_DOMAIN))

@@ -1,6 +1,7 @@
 import type { Gen, Level } from '../types'
 import { F, M, fTex, nearby, num, nz, pick, polyTex, randInt, shuffle } from '../util'
 import { math1, math2a } from '../gen/math1'
+import { dataMore, geometryMore } from './math_more'
 
 const T = (x: number | string) => M(String(x))
 const FR = (n: number, d = 1) => M(fTex(F(n, d)))
@@ -410,4 +411,4 @@ const geometry: Gen[] = [
   }),
 ]
 
-export const satMath: Gen[] = [...dom('Algebra', algebra), ...dom('Advanced Math', advanced), ...dom('Problem-Solving & Data Analysis', data), ...dom('Geometry & Trigonometry', geometry)]
+export const satMath: Gen[] = [...dom('Algebra', algebra), ...dom('Advanced Math', advanced), ...dom('Problem-Solving & Data Analysis', [...data, ...dataMore]), ...dom('Geometry & Trigonometry', [...geometry, ...geometryMore])]
