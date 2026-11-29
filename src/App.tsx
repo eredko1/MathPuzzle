@@ -4,11 +4,14 @@ import { Icon } from './Icons'
 import LearnApp from './Learn'
 import QuizApp, { ModeSwitch } from './Quiz'
 import YouApp from './You'
+import { setEpoch } from './quiz'
 import { dailyKey, generatePuzzle, levelKey, type Difficulty, type Puzzle } from './engine/puzzle'
 import {
-  formatTime, latestGame, loadGames, loadMode, loadProgress, loadSettings, saveGameFor, saveMode, saveProgress, saveSettings,
+  formatTime, latestGame, loadStart, loadGames, loadMode, loadProgress, loadSettings, saveGameFor, saveMode, saveProgress, saveSettings,
   todayString, type Mode, type Progress, type Settings,
 } from './storage'
+
+setEpoch(loadStart())
 
 const DIFFS: Difficulty[] = ['easy', 'medium', 'hard']
 const NAMES: Record<Difficulty, string> = { easy: 'Easy', medium: 'Medium', hard: 'Hard' }

@@ -1,11 +1,14 @@
 // A year of the DEFAULT profile: how fresh does it really feel? Fails if repeats get out of hand.
-import { dailyPick, dailySubjects, makeQuestion, questionKey } from '../src/quiz'
+import { dailyPick, dailySubjects, makeQuestion, questionKey, setEpoch } from '../src/quiz'
 import { DEFAULT_PROFILE } from '../src/storage'
 
-const start = process.argv[2] ?? '2026-12-01'
+const starts = (process.argv[2] ?? '2026-12-01,2027-06-15,2028-02-01').split(',')
 const days = Number(process.argv[3] ?? 365)
 const { subjects, size, minLevel } = DEFAULT_PROFILE
 const mix = { subjects, size }
+let worst = 0
+for (const start of starts) {
+setEpoch(start)
 const seenKey = new Map<string, number>()
 const seenConcept = new Map<string, number[]>()
 const kinds: Record<string, number> = {}
@@ -39,9 +42,12 @@ console.log(`${days} days, ${total} questions (default profile, ${subjects.lengt
 console.log(`exact repeats ${exact} (${pct(exact)}), concept repeats within 14d ${c14} (${pct(c14)}), within 60d ${c60} (${pct(c60)})`)
 console.log(`kind mix: ${Object.entries(kinds).map(([k, n]) => `${k} ${pct(n)}`).join(', ')}; days with no scenario item: ${zeroScenario}`)
 console.log('distinct concepts per subject:', Object.entries(perSubject).map(([s, v]) => `${s} ${v.size}`).join(', '))
-const limit = Number(process.env.MAX_CONCEPT_REPEAT_60 ?? 0.35)
-if (c60 / total > limit) {
-  console.log(`FAIL: concept repeats within 60 days above ${limit * 100}%`)
+worst = Math.max(worst, c60 / total)
+console.log('')
+}
+const limit = Number(process.env.MAX_CONCEPT_REPEAT_60 ?? 0.3)
+if (worst > limit) {
+  console.log(`FAIL: concept repeats within 60 days reached ${Math.round(worst * 100)}% (limit ${limit * 100}%)`)
   process.exit(1)
 }
-console.log('simulation within limits')
+console.log('simulation within limits (worst ' + Math.round(worst * 100) + '%)')

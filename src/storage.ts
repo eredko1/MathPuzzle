@@ -28,6 +28,18 @@ export interface Settings {
 }
 const DEFAULT_SETTINGS: Settings = { showTimer: true, showMistakes: true, theme: 'auto', largeNumbers: false, vibrate: true }
 export const loadSettings = () => read('mc.settings', DEFAULT_SETTINGS)
+/** The day this device first opened the app: the start of its question rotation. */
+export function loadStart(): string {
+  try {
+    const s = localStorage.getItem('mc.start')
+    if (s && /^\d{4}-\d{2}-\d{2}$/.test(s)) return s
+    const t = todayString()
+    localStorage.setItem('mc.start', t)
+    return t
+  } catch {
+    return todayString()
+  }
+}
 export const saveSettings = (s: Settings) => write('mc.settings', s)
 
 export interface Result {

@@ -84,7 +84,12 @@ function basePick(date: string, subject: Subject, attempt: number, minLevel: Lev
   }
 }
 
-const EPOCH = dayNumber('2026-01-01')
+let EPOCH = dayNumber('2026-01-01')
+/** Each device starts its own fresh rotation on the day it first opens the app, so freshness never depends on the calendar. */
+export function setEpoch(date: string) {
+  EPOCH = dayNumber(date)
+  history.clear()
+}
 const dateOf = (day: number) => new Date(day * 86400000).toISOString().slice(0, 10)
 
 // How a day's question is shaped: mostly reasoning, with recall as the minority (when the subject has the content).
