@@ -1656,3 +1656,35 @@ details.track > summary .track-count { margin-left: auto; }
 .play-grid span.op { background: var(--fixed-bg); border-color: var(--fixed-border); color: var(--fixed-text); }
 
 .weight::after { content: ''; position: absolute; inset: -12px -8px; }
+
+/* ================= teaching mode ================= */
+.choice-wrap { display: flex; flex-direction: column; }
+.choice-note { margin: -4px 4px 4px; padding: 10px 14px; border-radius: 0 0 14px 14px; background: color-mix(in srgb, var(--bad-text) 8%, var(--panel)); border: 1px solid color-mix(in srgb, var(--bad-text) 28%, var(--panel-border)); border-top: 0; font-size: 0.9375rem; color: var(--text); animation: rise 0.25s ease both; }
+.teach { border: 1px solid var(--panel-border); border-radius: 16px; background: var(--panel); overflow: hidden; }
+.teach > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 14px 16px; font-weight: 700; }
+.teach > summary::-webkit-details-marker { display: none; }
+.teach > summary::after { content: ''; margin-left: auto; width: 9px; height: 9px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.2s; }
+.teach[open] > summary::after { transform: rotate(-135deg); }
+.teach > summary .icon { width: 20px; height: 20px; color: var(--accent); }
+.teach-body { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 6px; }
+.teach-body h4 { margin: 10px 0 0; font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.teach-body p { margin: 0; }
+.teach-body ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
+.teach-body li strong { display: block; }
+.teach-body .btn { margin-top: 10px; }
+
+/* ================= teaching mode ================= */
+.choice-wrap { display: flex; flex-direction: column; }
+.choice-note { margin: -4px 4px 4px; padding: 10px 14px; border-radius: 0 0 14px 14px; background: color-mix(in srgb, var(--bad-text) 8%, var(--panel)); border: 1px solid color-mix(in srgb, var(--bad-text) 28%, var(--panel-border)); border-top: 0; font-size: 0.9375rem; color: var(--text); animation: rise 0.25s ease both; }
+.teach { border: 1px solid var(--panel-border); border-radius: 16px; background: var(--panel); overflow: hidden; }
+.teach > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 14px 16px; font-weight: 700; }
+.teach > summary::-webkit-details-marker { display: none; }
+.teach > summary::after { content: ''; margin-left: auto; width: 9px; height: 9px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.2s; }
+.teach[open] > summary::after { transform: rotate(-135deg); }
+.teach > summary .icon { width: 20px; height: 20px; color: var(--accent); }
+.teach-body { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 6px; }
+.teach-body h4 { margin: 10px 0 0; font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.teach-body p { margin: 0; }
+.teach-body ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
+.teach-body li strong { display: block; }
+.teach-body .btn { margin-top: 10px; }

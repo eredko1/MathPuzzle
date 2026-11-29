@@ -144,6 +144,7 @@ export function build(rng: Rng, subject: Subject, level: Level, s: Spec): Questi
     explanation: s.explanation,
     concept: s.concept ?? s.explanation,
     kind: s.kind ?? 'recall',
+    notes: s.notes,
     check: s.check,
   }
 }
