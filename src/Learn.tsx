@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Logo, SubjectIcon } from './Brand'
 import { Icon } from './Icons'
 import Rich from './Rich'
 import { ModeSwitch } from './Quiz'
@@ -64,6 +65,7 @@ export default function LearnApp(props: { mode: Mode; onMode: (m: Mode) => void;
   const [screen, setScreen] = useState<Screen>(props.initialLesson && LESSONS.some(l => l.id === props.initialLesson) ? { name: 'lesson', id: props.initialLesson } : { name: 'home' })
   const [learn, setLearn] = useState<LearnProgress>(loadLearn)
   const [filter, setFilter] = useState<Subject | 'all'>('all')
+  const [query, setQuery] = useState('')
 
   useEffect(() => {
     const onPop = () => setScreen({ name: 'home' })
@@ -139,7 +141,8 @@ export default function LearnApp(props: { mode: Mode; onMode: (m: Mode) => void;
   const profile = loadProfile()
   const today = todayString()
   const lessonOfDay = lessonOfTheDay(today, profile.subjects, learn.done)
-  const list = LESSONS.filter(l => filter === 'all' || l.subject === filter)
+  const q = query.trim().toLowerCase()
+  const list = LESSONS.filter(l => (filter === 'all' || l.subject === filter) && (!q || `${l.title} ${l.summary} ${SUBJECT_INFO[l.subject].name}`.toLowerCase().includes(q)))
   const completed = LESSONS.filter(l => learn.done[l.id]).length
   const subjectsWithLessons = SUBJECTS.filter(s => LESSONS.some(l => l.subject === s))
   const lastDone = Object.entries(learn.done).sort((a, b) => b[1].t - a[1].t)[0]
@@ -150,7 +153,7 @@ export default function LearnApp(props: { mode: Mode; onMode: (m: Mode) => void;
     const d = learn.done[l.id]
     return (
       <button key={l.id} className={`lesson-card ${d ? 'done' : ''}`} style={{ ['--sc' as string]: info.color }} onClick={() => go({ name: 'lesson', id: l.id })}>
-        <span className="subject-badge">{info.emoji}</span>
+        <span className="subject-badge"><SubjectIcon subject={l.subject} /></span>
         <span className="lesson-text">
           <span className="lesson-title">{l.title}</span>
           <span className="lesson-sub"><Rich text={l.summary} md /></span>
@@ -172,10 +175,7 @@ export default function LearnApp(props: { mode: Mode; onMode: (m: Mode) => void;
   return (
     <div className="page home quiz learnhome">
       <header className="home-head">
-        <svg className="logo" viewBox="0 0 48 48" aria-hidden="true">
-          <rect x="2" y="2" width="44" height="44" rx="10" fill="#E4F2E7" stroke="#188038" strokeWidth="1.5" />
-          <path d="M12 16h10c2 0 2 2 2 2v16s0-2-2-2H12zM36 16H26c-2 0-2 2-2 2v16s0-2 2-2h10z" fill="none" stroke="#188038" strokeWidth="2" strokeLinejoin="round" />
-        </svg>
+        <Logo size={40} />
         <h1>Math Quiz</h1>
         <button className="icon-btn" onClick={props.onSettings} aria-label="Settings">
           <Icon name="settings" />
@@ -212,7 +212,11 @@ export default function LearnApp(props: { mode: Mode; onMode: (m: Mode) => void;
             {completed} of {LESSONS.length} done
           </span>
         </h2>
-        <div className="chip-row">
+        <label className="search">
+          <Icon name="search" />
+          <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search lessons" aria-label="Search lessons" />
+        </label>
+        <div className="chip-scroll" role="group" aria-label="Filter by subject">
           <button className={`chip ${filter === 'all' ? 'active' : ''}`} style={{ ['--sc' as string]: '#2f6fe4' }} onClick={() => setFilter('all')}>
             All
           </button>
@@ -222,7 +226,7 @@ export default function LearnApp(props: { mode: Mode; onMode: (m: Mode) => void;
             </button>
           ))}
         </div>
-        {filter === 'all' ? (
+        {filter === 'all' && !q ? (
           TRACKS.map(t => {
             const ls = LESSONS.filter(l => t.subjects.includes(l.subject))
             const n = ls.filter(l => learn.done[l.id]).length
@@ -238,7 +242,7 @@ export default function LearnApp(props: { mode: Mode; onMode: (m: Mode) => void;
             )
           })
         ) : (
-          <div className="lesson-list">{list.map(card)}</div>
+          <div className="lesson-list">{list.length ? list.map(card) : <p className="empty">No lessons match “{query}”. Try a broader word.</p>}</div>
         )}
       </section>
       <p className="footnote">Lessons are short and self-contained. Each ends with a quick check, and those questions come back in your daily practice.</p>
@@ -250,8 +254,22 @@ function LessonReader(props: { lesson: Lesson; done?: { score: number; total: nu
   const { lesson: l } = props
   const blocks = useMemo(() => parseBody(l.body), [l])
   const info = SUBJECT_INFO[l.subject]
+  const [read, setRead] = useState(0)
+  useEffect(() => {
+    const onScroll = () => {
+      const el = document.scrollingElement ?? document.documentElement
+      const max = el.scrollHeight - el.clientHeight
+      setRead(max > 0 ? Math.min(1, Math.max(0, el.scrollTop / max)) : 1)
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [l])
   return (
     <div className="page levels learnpage lessonpage" style={{ ['--sc' as string]: info.color }}>
+      <div className="read-progress" aria-hidden="true">
+        <span style={{ transform: `scaleX(${read})` }} />
+      </div>
       <header className="topbar">
         <button className="icon-btn" onClick={props.onBack} aria-label="Back to lessons">
           <Icon name="back" />
@@ -275,10 +293,12 @@ function LessonReader(props: { lesson: Lesson; done?: { score: number; total: nu
           return <pre key={i} className="codeblock"><code>{b.s}</code></pre>
         })}
       </article>
-      <button className="btn primary big start-test" onClick={props.onQuiz}>
-        Check yourself ({l.quiz.length} questions)
-      </button>
-      {props.done && <p className="fineprint">Best so far: {props.done.score} of {props.done.total}</p>}
+      <div className="lesson-cta">
+        <button className="btn primary big start-test" onClick={props.onQuiz}>
+          Check yourself · {l.quiz.length} questions
+        </button>
+        {props.done && <p className="fineprint">Best so far: {props.done.score} of {props.done.total}</p>}
+      </div>
     </div>
   )
 }

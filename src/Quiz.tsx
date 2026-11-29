@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Logo, Ring, SubjectIcon } from './Brand'
 import { Icon } from './Icons'
 import Rich from './Rich'
 import {
@@ -272,7 +273,7 @@ function QuizHome(props: {
   return (
     <div className="page home quiz">
       <header className="home-head">
-        <QuizLogo />
+        <Logo size={40} />
         <h1>Math Quiz</h1>
         <button className="icon-btn" onClick={props.onSettings} aria-label="Settings">
           <Icon name="settings" />
@@ -280,17 +281,36 @@ function QuizHome(props: {
       </header>
       <ModeSwitch mode={props.mode} onChange={props.onMode} />
 
-      {nextUp && (
-        <button className="card continue" onClick={() => props.onDaily(nextUp)}>
-          <div>
-            <div className="card-kicker">{done === 0 ? 'Start today’s set' : `${done} of ${props.set.length} done`}</div>
-            <div className="card-title">
-              {SUBJECT_INFO[nextUp].name} · {LEVEL_NAMES[dailyPick(today, nextUp, props.minLevel, props.mix).level]}
+      <section className="today-hero" aria-label="Today">
+        <div className="today-top">
+          <div className="today-copy">
+            <div className="today-kicker">{new Date(today + 'T12:00').toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</div>
+            <div className="today-title">{!nextUp ? 'All done for today' : done === 0 ? 'Your set is ready' : 'Keep the momentum'}</div>
+            <div className="today-sub">
+              {!nextUp ? `${pts} points earned. See you tomorrow.` : `${props.set.length - done} left · about ${Math.max(1, Math.round(((props.set.length - done) * 40) / 60))} min`}
             </div>
           </div>
-          <Icon name="next" />
-        </button>
-      )}
+          <Ring value={done} total={props.set.length} size={72} label={`${done} of ${props.set.length} questions done today`} />
+        </div>
+        <div className="today-actions">
+          {nextUp ? (
+            <button className="btn primary big today-go" onClick={() => props.onDaily(nextUp)}>
+              {done === 0 ? 'Start' : 'Continue'} · {SUBJECT_INFO[nextUp].short}
+              <Icon name="next" />
+            </button>
+          ) : (
+            <button className="btn soft big today-go" onClick={() => props.onOpenLesson(props.lessonToday.id)}>
+              Read today’s lesson
+              <Icon name="next" />
+            </button>
+          )}
+          {streak > 0 && (
+            <span className="streak-pill" title="Days in a row with at least a few questions">
+              <Icon name="flame" /> {streak}-day streak
+            </span>
+          )}
+        </div>
+      </section>
 
       <section>
         <h2>
@@ -298,11 +318,6 @@ function QuizHome(props: {
           <button className="link-chip" onClick={props.onProfile}>
             Customize
           </button>
-          {streak > 0 && (
-            <span className="streak">
-              <Icon name="flame" /> {streak} day{streak > 1 ? 's' : ''}
-            </span>
-          )}
         </h2>
         <div className="subject-grid">
           {props.set.map(s => {
@@ -310,18 +325,18 @@ function QuizHome(props: {
             const r = todays[s]
             const lvl = dailyPick(today, s, props.minLevel, props.mix).level
             return (
-              <button key={s} className={`subject-card ${r ? 'done' : ''}`} style={{ ['--sc' as string]: info.color }} onClick={() => props.onDaily(s)}>
-                <span className="subject-badge">{info.emoji}</span>
+              <button key={s} className={`subject-card ${r ? 'done' : ''} ${s === nextUp ? 'next' : ''}`} style={{ ['--sc' as string]: info.color }} onClick={() => props.onDaily(s)}>
+                <span className="subject-badge">
+                  <SubjectIcon subject={s} />
+                </span>
                 <span className="subject-name">{info.short}</span>
                 <span className={`lvl-pill ${LEVEL_CLASS[lvl]}`}>{LEVEL_NAMES[lvl]}</span>
-                {r ? <Stars n={r.points} /> : <span className="subject-sub">New</span>}
+                {r ? <Stars n={r.points} /> : <span className="subject-sub">{s === nextUp ? 'Up next' : 'To do'}</span>}
               </button>
             )
           })}
         </div>
-        <p className="set-summary">
-          {done === props.set.length ? 'All done for today — nice work. Come back tomorrow, or practice below.' : `${pts} point${pts === 1 ? '' : 's'} so far today`}
-        </p>
+        {done < props.set.length && <p className="set-summary">{pts} point{pts === 1 ? '' : 's'} so far today</p>}
       </section>
 
       <button className="card sat-card" onClick={props.onTest}>
@@ -355,7 +370,7 @@ function QuizHome(props: {
 
       <section>
         <h2>Practice</h2>
-        <div className="chip-row">
+        <div className="chip-scroll" role="group" aria-label="Choose a subject to practice">
           {SUBJECTS.map(s => (
             <button key={s} className={`chip ${s === subject ? 'active' : ''}`} style={{ ['--sc' as string]: SUBJECT_INFO[s].color }} onClick={() => setSubject(s)}>
               {SUBJECT_INFO[s].short}
@@ -381,15 +396,6 @@ function QuizHome(props: {
       </button>
       <p className="footnote">No ads. Works offline. Hints are free.</p>
     </div>
-  )
-}
-
-function QuizLogo() {
-  return (
-    <svg className="logo" viewBox="0 0 48 48" aria-hidden="true">
-      <rect x="2" y="2" width="44" height="44" rx="10" fill="#E3ECFD" stroke="#2F6FE4" strokeWidth="1.5" />
-      <text x="24" y="33" textAnchor="middle" fontSize="26" fontWeight="800" fill="#2F6FE4">?</text>
-    </svg>
   )
 }
 
@@ -475,6 +481,13 @@ function QuestionScreen(props: {
         </div>
         <span className={`lvl-pill ${LEVEL_CLASS[q.level]}`}>{LEVEL_NAMES[q.level]}</span>
       </header>
+      {props.daily && props.set.length > 1 && (
+        <div className="qprogress" role="img" aria-label={`Question ${Math.max(1, props.set.indexOf(q.subject) + 1)} of ${props.set.length}`}>
+          {props.set.map(sub => (
+            <span key={sub} className={`seg ${props.progress.daily[props.today]?.[sub] ? 'done' : ''} ${sub === q.subject ? 'current' : ''}`} />
+          ))}
+        </div>
+      )}
 
       <div className="qbody">
       <div className="qleft">
@@ -504,6 +517,8 @@ function QuestionScreen(props: {
           )
         })}
       </div>
+
+      <p className="kbd-hint" aria-hidden="true">Keys: <kbd>1</kbd>–<kbd>4</kbd> or <kbd>A</kbd>–<kbd>D</kbd> to answer · <kbd>Enter</kbd> for next</p>
 
       {!solved && (
         <div className="hint-area">
@@ -689,7 +704,9 @@ function ProfileScreen(props: { profile: Profile; onChange: (p: Profile) => void
             const on = profile.subjects.includes(s)
             return (
               <button key={s} className={`profile-chip ${on ? 'on' : ''}`} aria-pressed={on} style={{ ['--sc' as string]: info.color }} onClick={() => toggle(s)}>
-                <span className="subject-badge">{info.emoji}</span>
+                <span className="subject-badge">
+                  <SubjectIcon subject={s} />
+                </span>
                 <span className="profile-name">{info.name}</span>
                 {on && <Icon name="check" className="profile-check" />}
               </button>
