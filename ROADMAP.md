@@ -78,3 +78,9 @@ concept depth in the older subjects (scenario/why questions, 25+ concepts each),
 for two years of a 6-of-16 daily mix), lesson quizzes written as 1 recall / 2 apply / 1 why, diagrams in lessons, a true "Today" flow
 (2 review, 3 new, 1 micro-lesson), and cross-cultural "you are in Seoul" scenarios. The selection engine now keys on concept (60 days),
 topic share (3 per fortnight) and question kind (scenario 42% / group 10% / sequence 4% / recall 44%): `src/quiz/index.ts`.
+
+## Critic round 5 (live build; 12 metrics)
+Average of the original ten: 7.8 (R3 7.3). New metrics: VISUAL_DESIGN 8.3, HABIT_LOOP 6.6. Top gaps: freshness depends on the calendar
+(the walk starts at 2026-01-01; a mid-2027 year has ~24% exact repeats), most scenario concepts have a single template, no reminders /
+first-run / celebration / forgiven day, lessons have no figures, and several accuracy residues ("a aluminum", the AARRR order,
+"IPO last" in venture funding). The simulate.ts gate (35%) is deliberately loose today; tighten it as content grows.

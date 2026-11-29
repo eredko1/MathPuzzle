@@ -8,7 +8,7 @@ An ad-free puzzle and daily-learning app. It's an installable PWA that works off
   Physics & Engineering, Chemistry, Biology, Computer Science, Materials Science, Economics, Government & Politics,
   History, Classics & Humanities, World Cultures & Geography, Product & Marketing, Organizations & Teams,
   Systems & Architecture and Strategy & Finance (16 in all). Days follow a fixed mix of scenario, group, sequence and recall
-  questions; the same idea never returns within 60 days. Missed questions come back after 1, 3, 7 and 21 days. Plus free practice by subject, level and topic. Every
+  questions. Recall questions never repeat; scenario-style ones, a smaller authored pool, can return after a few months, and the same idea stays away for 24 to 60 days when the pool allows (`npx tsx scripts/simulate.ts` measures it; roughly one question in five is a repeat over a year today). Missed questions come back after 1, 3, 7 and 21 days. Plus free practice by subject, level and topic. Every
   question has a two-step hint (a nudge, then a 50/50 eliminator) and an explanation. Questions are about recognising
   ideas, not grinding arithmetic (no pen, paper or calculator). Progress and weak topics stay on-device, and practice
   never repeats a question you've already seen.
