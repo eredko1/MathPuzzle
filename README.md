@@ -1,4 +1,4 @@
-# Whetstone
+# Daily Spark
 
 A daily dose of knowledge that keeps your mind sharp: quizzes, short lessons and number crosswords. (Formerly “Math Quiz”.)
 

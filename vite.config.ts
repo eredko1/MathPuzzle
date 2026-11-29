@@ -21,8 +21,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Whetstone',
-        short_name: 'Whetstone',
+        name: 'Daily Spark',
+        short_name: 'Daily Spark',
         description: 'A daily dose of knowledge to keep your mind sharp: quizzes, short lessons and number crosswords. No ads, works offline.',
         theme_color: '#f8f7f3',
         background_color: '#f8f7f3',

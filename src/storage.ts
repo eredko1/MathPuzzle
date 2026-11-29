@@ -336,10 +336,10 @@ export function reminderIcs(time: string, origin: string): string {
   const d = new Date()
   const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`
   return [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Whetstone//Daily//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Daily Spark//Daily//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
     `UID:whetstone-daily@${origin.replace(/^https?:\/\//, '')}`, `DTSTAMP:${stamp}T000000Z`, `DTSTART:${stamp}T${h}${m}00`, `DTEND:${stamp}T${h}${String((Number(m) + 10) % 60).padStart(2, '0')}00`,
-    'RRULE:FREQ=DAILY', 'SUMMARY:Whetstone: today’s set', `DESCRIPTION:A few minutes to keep your mind sharp. ${origin}`, `URL:${origin}`,
-    'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:Whetstone', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR',
+    'RRULE:FREQ=DAILY', 'SUMMARY:Daily Spark: today’s set', `DESCRIPTION:A few minutes to keep your mind sharp. ${origin}`, `URL:${origin}`,
+    'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:Daily Spark', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR',
   ].join('\r\n')
 }
 export const loadOnboarded = (): boolean => {
