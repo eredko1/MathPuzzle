@@ -371,3 +371,18 @@ export function loadThinking(): ThinkingResult[] {
   }
 }
 export const saveThinking = (r: ThinkingResult[]) => write('mc.thinking', r.slice(-20))
+
+// ---------------------------------------------------------------- about you (optional, stays on this device)
+export interface About {
+  age?: number
+}
+export const loadAbout = (): About => {
+  try {
+    const v = JSON.parse(localStorage.getItem('mc.about') ?? '{}')
+    const age = Number(v?.age)
+    return Number.isFinite(age) && age >= 5 && age <= 110 ? { age: Math.round(age) } : {}
+  } catch {
+    return {}
+  }
+}
+export const saveAbout = (a: About) => write('mc.about', a)

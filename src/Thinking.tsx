@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { Icon } from './Icons'
 import Rich from './Rich'
 import { buildSnapshot, DOMAINS, DOMAIN_INFO, type Domain, type ThinkItem } from './thinking/items'
-import { loadThinking, saveThinking, todayString, type ThinkingResult } from './storage'
+import { Glyph, parsePoly, Poly, VisualBlock } from './thinking/Visuals'
+import { loadAbout, loadThinking, saveThinking, todayString, type ThinkingResult } from './storage'
 import type { Subject } from './quiz'
 
 type Stage = 'intro' | 'run' | 'result'
@@ -15,14 +16,19 @@ export default function Thinking(props: { onBack: () => void; onPractice: (s: Su
   const [history, setHistory] = useState<ThinkingResult[]>(loadThinking)
   const [stage, setStage] = useState<Stage>('intro')
   const [seed, setSeed] = useState('')
+  const [full, setFull] = useState(false)
+  const [memLeft, setMemLeft] = useState(0)
   const [index, setIndex] = useState(0)
   const [picks, setPicks] = useState<(number | null)[]>([])
-  const items = useMemo(() => (seed ? buildSnapshot(seed) : []), [seed])
+  const items = useMemo(() => (seed ? buildSnapshot(seed, full) : []), [seed, full])
+  const tested = useMemo(() => DOMAINS.filter(d => items.some(it => it.domain === d)), [items])
   const item: ThinkItem | undefined = items[index]
   const picked = picks[index]
   const revealed = picked !== undefined
+  const memoryShowing = item?.visual?.kind === 'memory' && !revealed && memLeft > 0
 
-  const start = () => {
+  const start = (f: boolean) => {
+    setFull(f)
     setSeed(`${todayString()}#${history.length}`)
     setIndex(0)
     setPicks([])
@@ -32,18 +38,27 @@ export default function Thinking(props: { onBack: () => void; onPractice: (s: Su
   const next = () => {
     if (index + 1 < items.length) return setIndex(index + 1)
     const scores: Record<string, number> = {}
-    DOMAINS.forEach(d => (scores[d] = items.filter((it, k) => it.domain === d && picks[k] === it.answer).length))
+    tested.forEach(d => (scores[d] = items.filter((it, k) => it.domain === d && picks[k] === it.answer).length))
     const nh = [...history, { date: todayString(), scores }]
     setHistory(nh)
     saveThinking(nh)
     setStage('result')
   }
 
+  // memory items show their sequence briefly, then hide it
+  useEffect(() => {
+    if (stage !== 'run' || item?.visual?.kind !== 'memory' || picks[index] !== undefined) return
+    setMemLeft(item.visual.secs)
+    const t = setInterval(() => setMemLeft(m => (m > 0 ? m - 1 : 0)), 1000)
+    return () => clearInterval(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage, index, seed])
+
   useEffect(() => {
     if (stage !== 'run') return
     const onKey = (e: KeyboardEvent) => {
       const i = '1234'.indexOf(e.key) >= 0 ? Number(e.key) - 1 : 'abcd'.indexOf(e.key.toLowerCase())
-      if (e.key.length === 1 && i >= 0 && i < 4) answer(i)
+      if (e.key.length === 1 && i >= 0 && i < 4 && !memoryShowing) answer(i)
       if (e.key === 'Enter' && revealed) next()
     }
     window.addEventListener('keydown', onKey)
@@ -60,18 +75,21 @@ export default function Thinking(props: { onBack: () => void; onPractice: (s: Su
           </button>
           <div className="title">
             <div className="title-main">Thinking snapshot</div>
-            <div className="timer">12 puzzles · about 5 minutes</div>
+            <div className="timer">5 minutes quick · 8 minutes full</div>
           </div>
         </header>
         <section className="card think-intro">
           <h2>A quick, friendly check</h2>
           <ul className="think-points">
-            <li><strong>Four skills, three puzzles each:</strong> patterns, logic, words and numbers.</li>
+            <li><strong>Three puzzles per skill.</strong> Quick covers patterns, logic, words and numbers; Full adds spatial reasoning and working memory, the other things professional IQ batteries measure. (We skip processing speed because it needs a stopwatch, which would defeat the no-pressure idea.)</li>
             <li><strong>No timer and no calculator.</strong> Take your time. Every puzzle ends with a short explanation.</li>
             <li><strong>Strengths come first.</strong> You get a profile and one practical tip per skill, not an IQ number, and no comparison with anyone else.</li>
           </ul>
-          <button className="btn primary big" onClick={start}>
-            {last ? 'Start a new snapshot' : 'Start'}
+          <button className="btn primary big" onClick={() => start(false)}>
+            {last ? 'Start a quick snapshot' : 'Start the quick snapshot'} <small>12 puzzles · 5 min</small>
+          </button>
+          <button className="btn soft big" onClick={() => start(true)}>
+            Full snapshot <small>18 puzzles · 8 min · adds spatial and memory</small>
           </button>
           {last && <p className="think-fine">Last snapshot: {longDate(last.date)}. A few weeks apart works best.</p>}
         </section>
@@ -83,7 +101,7 @@ export default function Thinking(props: { onBack: () => void; onPractice: (s: Su
   if (stage === 'result') {
     const cur = history[history.length - 1]
     const prev = history[history.length - 2]
-    const ordered = [...DOMAINS].sort((a, b) => cur.scores[b] - cur.scores[a] || DOMAINS.indexOf(a) - DOMAINS.indexOf(b))
+    const ordered = DOMAINS.filter(d => cur.scores[d] !== undefined).sort((a, b) => cur.scores[b] - cur.scores[a] || DOMAINS.indexOf(a) - DOMAINS.indexOf(b))
     const best = ordered[0]
     const tipIx = history.length
     return (
@@ -121,15 +139,17 @@ export default function Thinking(props: { onBack: () => void; onPractice: (s: Su
                     {n > was ? `Up from ${LABEL(was)} last time.` : n === was ? 'Same as last time.' : 'A little lower than last time. With three puzzles, small swings are normal.'}
                   </p>
                 )}
-                <button className="btn soft" onClick={() => props.onPractice(info.subject, info.topic)}>
-                  Practice {info.name.toLowerCase()}
-                </button>
+                {info.subject && (
+                  <button className="btn soft" onClick={() => props.onPractice(info.subject!, info.topic)}>
+                    Practice {info.name.toLowerCase()}
+                  </button>
+                )}
               </section>
             )
           })}
         </div>
         <details className="teach think-review">
-          <summary>See all 12 explained</summary>
+          <summary>See all {items.length} explained</summary>
           <div className="teach-body">
             {items.map((it, k) => (
               <div key={k} className="think-q">
@@ -143,7 +163,8 @@ export default function Thinking(props: { onBack: () => void; onPractice: (s: Su
         </details>
         {history.length > 1 && <Trend history={history} />}
         <p className="think-fine">
-          This is a quick screener of four thinking skills, not an IQ test. Three puzzles per skill is too few to measure anything precisely, and sleep, stress and distraction all move the result. Use it to pick what to practice.
+          {loadAbout().age !== undefined ? 'Real IQ tests compare you with people of your own age. This snapshot compares you with no one. ' : ''}
+          This is a quick screener of a few thinking skills, not an IQ test. Three puzzles per skill is too few to measure anything precisely, and sleep, stress and distraction all move the result. Use it to pick what to practice.
         </p>
         <button className="btn primary big" onClick={props.onBack}>Done</button>
       </div>
@@ -167,10 +188,22 @@ export default function Thinking(props: { onBack: () => void; onPractice: (s: Su
       </div>
       <div className="qbody">
         <div className="qleft">
-          <div className="qcard"><Rich text={item.prompt} className="qprompt" /></div>
+          {memoryShowing && item.visual?.kind === 'memory' ? (
+            <div className="qcard memory-card">
+              <div className="memory-label">Remember this, it will disappear</div>
+              <div className="memory-digits" aria-live="off">{item.visual.show}</div>
+              <div className="memory-bar" aria-hidden="true"><i style={{ width: `${(memLeft / item.visual.secs) * 100}%` }} /></div>
+              <button className="btn soft" onClick={() => setMemLeft(0)}>I’ve got it</button>
+            </div>
+          ) : (
+            <div className="qcard">
+              {item.visual?.kind !== 'memory' && <VisualBlock v={item.visual} />}
+              <Rich text={item.prompt} className="qprompt" />
+            </div>
+          )}
         </div>
         <div className="qright">
-          <div className="choices" role="group" aria-label="Answer choices">
+          <div className={`choices ${item.choiceKind ? 'visual-choices' : ''}`} role="group" aria-label="Answer choices" hidden={memoryShowing}>
             {item.choices.map((c, i) => {
               const right = revealed && i === item.answer
               const wrong = revealed && picked === i && i !== item.answer
@@ -178,7 +211,7 @@ export default function Thinking(props: { onBack: () => void; onPractice: (s: Su
                 <div key={i} className="choice-wrap">
                   <button className={`choice ${right ? 'right' : ''} ${wrong ? 'wrong' : ''}`} disabled={revealed} onClick={() => answer(i)}>
                     <span className="choice-key">{'ABCD'[i]}</span>
-                    <Rich text={c} className="choice-text" />
+                    {item.choiceKind === 'glyph' ? <Glyph spec={c} size={44} /> : item.choiceKind === 'poly' ? <Poly cells={parsePoly(c)} size={52} /> : <Rich text={c} className="choice-text" />}
                     {right && <Icon name="check" className="choice-mark" />}
                     {wrong && <Icon name="close" className="choice-mark" />}
                   </button>
@@ -186,7 +219,7 @@ export default function Thinking(props: { onBack: () => void; onPractice: (s: Su
               )
             })}
           </div>
-          {!revealed && (
+          {!revealed && !memoryShowing && (
             <div className="hint-area">
               <button className="btn soft" onClick={() => answer(-1)}>Not sure: show me</button>
             </div>
@@ -208,20 +241,21 @@ export default function Thinking(props: { onBack: () => void; onPractice: (s: Su
 
 function Trend({ history }: { history: ThinkingResult[] }) {
   const rows = history.slice(-5)
+  const cols = DOMAINS.filter(d => rows.some(r => r.scores[d] !== undefined))
   return (
     <section className="think-trend">
       <h3>Over time</h3>
-      <div className="think-trend-grid" role="table" aria-label="Past snapshots">
+      <div className="think-trend-grid" role="table" aria-label="Past snapshots" style={{ ['--cols' as string]: cols.length }}>
         <div className="think-trend-row think-trend-head" role="row">
           <span role="columnheader" />
-          {DOMAINS.map(d => <span key={d} role="columnheader">{DOMAIN_INFO[d].name}</span>)}
+          {cols.map(d => <span key={d} role="columnheader">{DOMAIN_INFO[d].name}</span>)}
         </div>
         {rows.map(r => (
           <div key={r.date + JSON.stringify(r.scores)} className="think-trend-row" role="row">
             <span role="cell">{longDate(r.date)}</span>
-            {DOMAINS.map((d: Domain) => (
-              <span key={d} role="cell" className="think-pips" title={`${DOMAIN_INFO[d].name}: ${r.scores[d]} of 3`}>
-                {[0, 1, 2].map(i => <i key={i} className={i < (r.scores[d] ?? 0) ? 'on' : ''} />)}
+            {cols.map((d: Domain) => (
+              <span key={d} role="cell" className="think-pips" title={r.scores[d] === undefined ? 'Not tested' : `${DOMAIN_INFO[d].name}: ${r.scores[d]} of 3`}>
+                {r.scores[d] === undefined ? '–' : [0, 1, 2].map(i => <i key={i} className={i < r.scores[d] ? 'on' : ''} />)}
               </span>
             ))}
           </div>

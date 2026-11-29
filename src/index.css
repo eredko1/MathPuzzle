@@ -1733,3 +1733,23 @@ details.track > summary .track-count { margin-left: auto; }
 .think-explain { display: flex; gap: 10px; align-items: flex-start; }
 .think-explain .icon { flex: none; margin-top: 2px; color: var(--gold); }
 .think-run .reveal { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+
+.age-input { width: 72px; min-height: 44px; text-align: center; font: inherit; font-size: 1rem; border: 1px solid var(--panel-border); border-radius: 12px; background: var(--panel); color: inherit; }
+
+.think-trend-row { grid-template-columns: minmax(84px, 1.4fr) repeat(var(--cols, 4), 1fr); }
+.matrix { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 240px; margin: 0 auto 14px; }
+.matrix-cell { aspect-ratio: 1; display: grid; place-items: center; border: 1px solid var(--panel-border); border-radius: 10px; background: var(--panel); }
+.matrix-cell.missing { border-style: dashed; color: var(--muted); font-size: 1.75rem; font-weight: 700; }
+.poly-top { display: grid; place-items: center; margin-bottom: 12px; }
+.visual-choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.visual-choices .choice-wrap, .visual-choices .choice { height: 100%; }
+.visual-choices .choice { justify-content: center; min-height: 84px; }
+.visual-choices .choice-key { position: absolute; top: 8px; left: 8px; }
+.visual-choices .choice { position: relative; }
+.memory-card { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; padding: 22px 16px; }
+.memory-label { color: var(--muted); font-size: 0.875rem; font-weight: 600; }
+.memory-digits { font-size: 2.25rem; font-weight: 800; letter-spacing: 0.12em; font-variant-numeric: tabular-nums; word-spacing: 0.15em; }
+.memory-bar { width: 100%; height: 6px; border-radius: 99px; background: var(--panel-border); overflow: hidden; }
+.memory-bar i { display: block; height: 100%; background: var(--accent); transition: width 1s linear; }
+.btn small { display: block; font-weight: 500; opacity: 0.8; font-size: 0.75rem; }
+.choices[hidden] { display: none !important; }

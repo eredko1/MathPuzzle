@@ -3,7 +3,7 @@ import { Icon } from './Icons'
 import Rich from './Rich'
 import { LEVEL_NAMES } from './quiz'
 import { SAT_SECTION_NAME, SAT_SIZES, SECONDS_PER_ITEM, timeLimitFor, type SatResult, type SatSection, type TestItem } from './quiz/test'
-import { formatTime, type TestInProgress, type TestRecord } from './storage'
+import { formatTime, loadAbout, type TestInProgress, type TestRecord } from './storage'
 
 const SECTION_COLOR: Record<SatSection, string> = { rw: '#a855f7', math: '#2f6fe4' }
 const ord = (n: number) => {
@@ -308,6 +308,10 @@ export function TestResult(props: {
           <div className="pct-bar" aria-hidden="true">
             <div className="pct-fill" style={{ width: `${r.percentile}%` }} />
           </div>
+          {(() => {
+            const age = loadAbout().age
+            return age !== undefined && (age < 14 || age > 19) ? <p className="fineprint">SAT percentiles describe US high-school test-takers, so at {age} treat this as a yardstick, not a ranking against your age group.</p> : null
+          })()}
         </div>
       </div>
 
