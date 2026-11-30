@@ -29,10 +29,11 @@ $$|\\mathbf{a}\\times\\mathbf{b}| = |\\mathbf{a}||\\mathbf{b}|\\sin\\theta$$
 ## Gradient, in one line
 The **gradient** $\\nabla f$ points in the direction of steepest increase of a function and is perpendicular to its level curves. Machine learning is mostly "walk downhill along the negative gradient."`,
     quiz: [
-      ['Vectors lesson', 2, 'The dot product of two perpendicular vectors is', 'zero', ['one', 'the product of their lengths', 'not defined'], 'cos 90° = 0.', 'The dot product measures alignment.'],
-      ['Vectors lesson', 2, 'The cross product of two vectors is', 'a vector perpendicular to both', ['a number', 'parallel to both', 'always zero'], 'Right-hand rule.', 'Its length is the area of the parallelogram they span.'],
-      ['Vectors lesson', 2, 'Torque is computed with', 'the cross product of position and force', ['the dot product of position and force', 'the sum of position and force', 'the gradient'], 'r × F.', 'It points along the axis of rotation.'],
-      ['Vectors lesson', 2, 'The gradient of a function points', 'in the direction of steepest increase', ['along the level curve', 'toward the minimum', 'nowhere in particular'], 'Uphill.', 'It is perpendicular to the level curves.'],
+      ['Vectors lesson', 2, 'The dot product of two perpendicular vectors is', 'zero', ['one', 'the product of their lengths', 'undefined'], 'cos 90° = 0.', 'The dot product measures alignment.'],
+      ['Vectors lesson', 2, 'The cross product of two vectors is', 'a vector perpendicular to both', ['a single number measuring their alignment', 'a vector parallel to the longer one', 'always zero for vectors in a plane'], 'Right-hand rule.', 'Its length is the area of the parallelogram they span.'],
+      ['Vectors lesson', 2, 'Torque is computed as', 'the cross product of position and force', ['the dot product of position and force vectors', 'the sum of position and force', 'the gradient of the force field'], 'r × F.', 'It points along the axis of rotation.'],
+      ['Vectors lesson', 2, 'The gradient of a function points', 'in the direction of steepest increase', ['along the level curve', 'toward the nearest minimum', 'in the direction of zero change'], 'Uphill.', 'It is perpendicular to the level curves.'],
+      ['Vectors lesson', 3, 'A force of (10, 5) N moves a block by (4, 0) m. The work done is', '40 J', ['50 J', '20 J', '0 J'], 'Dot product of force and displacement.', 'W = 10×4 + 5×0 = 40 J. Only the force component along the motion does work.'],
     ],
   }),
   lesson({
@@ -64,10 +65,11 @@ $$e^x = 1 + x + \\frac{x^2}{2!} + \\frac{x^3}{3!} + \\cdots$$
 
 Near a point, the first few terms are a great approximation. That is how calculators compute sines and exponentials.`,
     quiz: [
-      ['Series lesson', 3, 'A geometric series converges when', 'the absolute value of the ratio is less than 1', ['the ratio is greater than 1', 'the first term is small', 'the ratio is negative'], '|r| < 1.', 'The sum is a/(1 − r).'],
-      ['Series lesson', 3, 'The harmonic series 1 + 1/2 + 1/3 + … is', 'divergent', ['convergent to 1', 'convergent to 2', 'convergent to e'], 'A p-series with p = 1.', 'Terms go to zero but too slowly.'],
+      ['Series lesson', 3, 'A geometric series converges when', 'the ratio’s absolute value is less than 1', ['the ratio is greater than 1', 'the first term is small enough, whatever the ratio', 'the ratio is negative'], '|r| < 1.', 'The sum is a/(1 − r).'],
+      ['Series lesson', 3, 'The harmonic series 1 + 1/2 + 1/3 + … is', 'divergent, though its terms shrink to zero', ['convergent to a sum near 2', 'convergent to a sum near e', 'convergent, since its terms vanish'], 'A p-series with p = 1.', 'Terms go to zero but too slowly. The sum grows without bound, like ln n.'],
       ['Series lesson', 3, 'The series of 1/n² converges because it is a p-series with', 'p greater than 1', ['p less than 1', 'p equal to 1', 'alternating signs'], 'p = 2.', 'p-series converge exactly when p > 1.'],
-      ['Series lesson', 3, 'The ratio test is especially handy for series containing', 'factorials or exponentials', ['only square roots', 'only logarithms', 'only constants'], 'Ratios cancel nicely.', 'It compares successive terms.'],
+      ['Series lesson', 3, 'The ratio test is especially handy for series containing', 'factorials or exponentials', ['only square roots of n', 'only logarithms of n', 'only constant terms'], 'Ratios cancel nicely.', 'It compares successive terms.'],
+      ['Series lesson', 3, 'The series $1 + \\tfrac{1}{3} + \\tfrac{1}{9} + \\tfrac{1}{27} + \\cdots$ sums to', '$\\tfrac{3}{2}$', ['$\\tfrac{4}{3}$', '$2$', 'infinity'], 'a/(1 − r) with r = 1/3.', '$1 \\div (1 - \\tfrac13) = 1 \\div \\tfrac23 = \\tfrac32$.'],
     ],
   }),
   lesson({
@@ -100,10 +102,11 @@ Try $x = e^{rt}$. You get the **characteristic equation**; its roots tell you ev
 ## Why it matters
 Control systems, population dynamics, epidemics, heat flow and finance are all differential equations. Most real ones can't be solved by hand, so engineers simulate them numerically.`,
     quiz: [
-      ['Differential equations lesson', 3, 'The equation dy/dt = ky has solutions that are', 'exponential in time', ['linear in time', 'sinusoidal', 'constant'], 'Rate proportional to amount.', 'y = y₀eᵏᵗ.'],
-      ['Differential equations lesson', 3, 'A critically damped system', 'returns to rest fastest without overshooting', ['oscillates forever', 'never returns', 'grows without bound'], 'The sweet spot for a door closer.', 'It sits between underdamped and overdamped.'],
-      ['Differential equations lesson', 3, 'Characteristic roots that are complex with negative real part give', 'decaying oscillations', ['pure exponential growth', 'constant motion', 'a straight line'], 'The imaginary part is the frequency.', 'The real part sets the decay.'],
-      ['Differential equations lesson', 3, 'A radioactive substance’s half-life', 'is the same no matter how much you start with', ['doubles each time', 'depends on the sample size', 'shrinks with age'], 'Exponential decay.', 'Each half-life halves what remains.'],
+      ['Differential equations lesson', 3, 'The equation dy/dt = ky has solutions that are', 'exponential in time', ['linear in time', 'sinusoidal in time, like a swinging pendulum', 'constant in time'], 'Rate proportional to amount.', 'y = y₀eᵏᵗ.'],
+      ['Differential equations lesson', 3, 'A critically damped system', 'returns to rest fastest without overshooting', ['oscillates forever at one frequency', 'never returns to equilibrium', 'grows without bound'], 'The sweet spot for a door closer.', 'It sits between underdamped and overdamped.'],
+      ['Differential equations lesson', 3, 'Characteristic roots that are complex with negative real part give', 'decaying oscillations', ['pure exponential growth', 'steady motion forever', 'a straight line'], 'The imaginary part is the frequency.', 'The real part sets the decay.'],
+      ['Differential equations lesson', 3, 'A radioactive substance’s half-life', 'is the same however much you start with', ['doubles with each half-life that passes', 'grows with the size of the sample', 'shrinks as the sample ages'], 'Exponential decay.', 'Each half-life halves what remains.'],
+      ['Differential equations lesson', 3, 'A system has characteristic roots +0.5 and −2. Over time its solution', 'blows up, because of the positive root', ['decays, because the larger root is negative', 'oscillates, because the roots differ', 'settles, because the roots average negative'], 'Any one growing mode wins in the end.', 'The term e^(0.5t) grows without limit and dominates the decaying one.'],
     ],
   }),
   lesson({
@@ -125,7 +128,7 @@ Control systems, population dynamics, epidemics, heat flow and finance are all d
 ! Sound needs a medium and cannot travel through a vacuum; light needs none.
 
 ## Sound
-Pitch comes from frequency, loudness from amplitude. Sound moves faster in solids than liquids than air. The **Doppler effect**: a source moving toward you sounds higher-pitched; moving away, lower, which is the same effect that **redshifts** the light of receding galaxies.
+Pitch comes from frequency, loudness from amplitude. Sound moves faster in solids than liquids than air. The **Doppler effect**: a source moving toward you sounds higher-pitched; moving away, lower. Light shows a related shift for moving sources, though distant galaxies look redder mostly because space itself expands, which is not a simple Doppler effect.
 
 ## Light
 Light is an electromagnetic wave. In order of increasing frequency: radio, microwaves, infrared, visible (red to violet), ultraviolet, X-rays, gamma rays. **Polarization**, which sunglasses use to cut glare, is evidence that light is transverse.
@@ -133,10 +136,11 @@ Light is an electromagnetic wave. In order of increasing frequency: radio, micro
 ## Lenses and mirrors
 A **converging** lens (convex) focuses parallel light to a point: magnifiers, cameras, your eye's lens. A **diverging** lens (concave) spreads it: used to correct nearsightedness.`,
     quiz: [
-      ['Waves lesson', 1, 'In noise-canceling headphones the effect used is', 'destructive interference', ['constructive interference', 'diffraction only', 'the Doppler effect'], 'Crest meets trough.', 'A mirror-image wave cancels the noise.'],
-      ['Waves lesson', 1, 'Sound waves are', 'longitudinal and need a medium', ['transverse and need no medium', 'electromagnetic', 'able to cross a vacuum'], 'Compressions and rarefactions.', 'No air, no sound.'],
-      ['Waves lesson', 1, 'An ambulance siren sounds higher in pitch while it', 'approaches you', ['moves away from you', 'stands still', 'turns off'], 'Doppler effect.', 'Waves are compressed in front of a moving source.'],
-      ['Waves lesson', 1, 'Which has the highest frequency?', 'gamma rays', ['radio waves', 'visible light', 'microwaves'], 'The most energetic photons.', 'Order: radio, micro, IR, visible, UV, X-ray, gamma.'],
+      ['Waves lesson', 1, 'Noise-canceling headphones rely on', 'destructive interference', ['constructive interference', 'diffraction around the ear', 'the Doppler effect'], 'Crest meets trough.', 'A mirror-image wave cancels the noise.'],
+      ['Waves lesson', 1, 'Sound waves are', 'longitudinal and need a medium', ['transverse and need no medium', 'electromagnetic and need no medium', 'longitudinal and cross a vacuum'], 'Compressions and rarefactions.', 'No air, no sound.'],
+      ['Waves lesson', 1, 'An ambulance siren sounds higher in pitch while it', 'approaches you', ['moves away from you', 'stands still beside you', 'passes through a tunnel'], 'Doppler effect.', 'Waves are compressed in front of a moving source.'],
+      ['Waves lesson', 1, 'Which has the highest frequency?', 'gamma rays', ['radio waves', 'visible light', 'microwaves'], 'The most energetic photons.', 'Order: radio, microwave, IR, visible, UV, X-ray, gamma.'],
+      ['Waves lesson', 3, 'A 440 Hz note travels at 340 m/s. Its wavelength is closest to', '0.77 m', ['1.3 m', '0.39 m', '150 m'], 'λ = v/f.', '340 ÷ 440 ≈ 0.77 m. Multiplying by f instead gives the wrong 150,000.'],
     ],
   }),
   lesson({
@@ -173,9 +177,10 @@ Same formula, different structure, different properties. Butane and isobutane sh
 - **Polymerization:** monomers link into long chains: polyethylene, nylon, DNA and proteins are all polymers.`,
     quiz: [
       ['Organic lesson', 2, 'How many bonds does a carbon atom normally form?', 'four', ['two', 'three', 'six'], 'Group 14.', 'That tetravalence is why carbon builds such large molecules.'],
-      ['Organic lesson', 2, 'The functional group –COOH is a', 'carboxylic acid', ['alcohol', 'amine', 'ketone'], 'Found in vinegar.', 'It donates H⁺ weakly.'],
-      ['Organic lesson', 2, 'Isomers are molecules that', 'share a formula but have different structures', ['have different formulas but the same shape', 'contain no carbon', 'are always identical in properties'], 'Same atoms, different arrangement.', 'They can differ greatly in properties.'],
-      ['Organic lesson', 2, 'Adding hydrogen across a C=C double bond is an example of', 'an addition reaction', ['combustion', 'substitution', 'esterification'], 'Unsaturated becomes saturated.', 'It is how liquid oils are hardened.'],
+      ['Organic lesson', 2, 'The functional group –COOH is a', 'carboxylic acid', ['alcohol', 'amine, the –NH₂ group in amino acids', 'ketone'], 'Found in vinegar.', 'It donates H⁺ weakly.'],
+      ['Organic lesson', 2, 'Isomers are molecules that', 'share a formula but differ in structure', ['differ in formula but share a structure', 'contain no carbon at all', 'always have identical properties'], 'Same atoms, different arrangement.', 'Butane and isobutane are both C₄H₁₀ yet boil at different temperatures.'],
+      ['Organic lesson', 2, 'Adding hydrogen across a C=C double bond is', 'an addition reaction', ['a combustion reaction', 'a substitution reaction', 'an esterification reaction'], 'Unsaturated becomes saturated.', 'It is how liquid oils are hardened.'],
+      ['Organic lesson', 3, 'Burning propane, C₃H₈, with enough oxygen balances as C₃H₈ + ? O₂ → 3 CO₂ + 4 H₂O. The number of O₂ is', '5', ['3', '4', '7'], 'Count oxygen atoms on the right.', '3 × 2 + 4 = 10 oxygen atoms, so 5 O₂.'],
     ],
   }),
   lesson({
@@ -204,10 +209,11 @@ $$\\Delta G = \\Delta H - T\\Delta S$$
 
 A reaction is spontaneous when $\\Delta G < 0$. An endothermic reaction can still be spontaneous if entropy increases enough, especially at high temperature (ice melting above 0 °C). Spontaneous does not mean fast: diamond turning into graphite is spontaneous but takes geological time.`,
     quiz: [
-      ['Reaction energy lesson', 2, 'An exothermic reaction', 'releases heat to the surroundings', ['absorbs heat', 'has no energy change', 'needs no activation energy'], 'Think of a hand warmer.', 'ΔH is negative.'],
-      ['Reaction energy lesson', 2, 'A catalyst works by', 'lowering the activation energy', ['raising the temperature', 'changing ΔH', 'shifting the equilibrium'], 'It provides an easier path.', 'It speeds both directions equally.'],
-      ['Reaction energy lesson', 2, 'A reaction is spontaneous when', 'ΔG is negative', ['ΔG is positive', 'ΔH is zero', 'it is fast'], 'ΔG = ΔH − TΔS.', 'Spontaneous does not mean fast.'],
-      ['Reaction energy lesson', 2, 'Hess’s law says the total enthalpy change of a reaction', 'is the same however many steps it takes', ['depends on the catalyst', 'depends on the route', 'is always zero'], 'Enthalpy is a state function.', 'Chemists add known reactions to get unknown ones.'],
+      ['Reaction energy lesson', 2, 'An exothermic reaction', 'releases heat to the surroundings', ['absorbs heat from the surroundings', 'shows no energy change at all', 'needs no activation energy'], 'Think of a hand warmer.', 'ΔH is negative.'],
+      ['Reaction energy lesson', 2, 'A catalyst works by', 'lowering the activation energy', ['raising the temperature', 'making ΔH more negative', 'shifting the equilibrium'], 'It provides an easier path.', 'It speeds both directions equally.'],
+      ['Reaction energy lesson', 2, 'A reaction is spontaneous when', 'ΔG is negative', ['ΔG is positive', 'ΔH is zero', 'the reaction is fast'], 'ΔG = ΔH − TΔS.', 'Spontaneous does not mean fast.'],
+      ['Reaction energy lesson', 2, 'Hess’s law says the total enthalpy change of a reaction', 'is the same whatever route it takes', ['depends on which catalyst is used', 'depends on how many steps the route has', 'is always zero overall'], 'Enthalpy is a state function.', 'Chemists add known reactions to get unknown ones.'],
+      ['Reaction energy lesson', 3, 'A reaction has ΔH = +10 kJ/mol and ΔS = +50 J/(mol·K). It becomes spontaneous above about', '200 K', ['20 K', '500 K', '0 K'], 'Set ΔG = 0 and solve for T.', 'T = ΔH/ΔS = 10,000 ÷ 50 = 200 K. Mind the kJ versus J.'],
     ],
   }),
   lesson({
@@ -240,10 +246,11 @@ Without oxygen, cells use **fermentation**: a quick, low-yield backup (lactic ac
 ## The bigger picture
 Almost all ecosystems run on photosynthesis. Energy flows one way through food chains (with only about 10% passing to the next level) while matter, such as carbon, cycles.`,
     quiz: [
-      ['Cell energy lesson', 1, 'Most ATP in cellular respiration is made in the', 'electron transport chain', ['Calvin cycle', 'nucleus', 'glycolysis only'], 'Inner mitochondrial membrane.', 'Oxygen is the final electron acceptor.'],
+      ['Cell energy lesson', 1, 'Most ATP in cellular respiration is made in the', 'electron transport chain', ['Calvin cycle in the chloroplast stroma', 'cell nucleus', 'glycolysis, in the cytoplasm'], 'Inner mitochondrial membrane.', 'Oxygen is the final electron acceptor.'],
       ['Cell energy lesson', 1, 'The oxygen released during photosynthesis comes from', 'water', ['carbon dioxide', 'glucose', 'chlorophyll'], 'The light reactions split it.', 'CO₂ ends up in sugar, not O₂.'],
-      ['Cell energy lesson', 1, 'Without oxygen, cells can still get a little ATP through', 'fermentation', ['the Calvin cycle', 'the Krebs cycle', 'photosynthesis'], 'Glycolysis plus fermentation.', 'Lactic acid builds up in tired muscles.'],
-      ['Cell energy lesson', 1, 'Leaves look green because chlorophyll', 'reflects green light and absorbs red and blue', ['absorbs green', 'makes green sugar', 'glows green'], 'Color is what is not absorbed.', 'Green is reflected.'],
+      ['Cell energy lesson', 1, 'Without oxygen, muscle cells keep making a little ATP from glycolysis by following it with', 'fermentation', ['the Calvin cycle', 'the Krebs cycle', 'the light reactions'], 'It recycles the carrier glycolysis needs.', 'Fermentation regenerates NAD⁺ so glycolysis can continue; lactic acid builds up in tired muscles.'],
+      ['Cell energy lesson', 1, 'Leaves look green because chlorophyll', 'reflects green light and absorbs red and blue', ['absorbs green light and reflects red and blue instead', 'makes a green sugar', 'glows green under light'], 'Color is what is not absorbed.', 'Green is reflected.'],
+      ['Cell energy lesson', 3, 'Aerobic respiration yields about 30 ATP per glucose; fermentation yields 2. A sprinter’s muscles use fermentation briefly because it', 'makes ATP quickly without needing oxygen delivery', ['makes more ATP from each glucose', 'wastes less of the glucose energy', 'avoids the need for glycolysis'], 'Speed against yield.', 'Fermentation gives about 15 times less ATP per glucose, but it works the moment demand spikes.'],
     ],
   }),
   lesson({
@@ -271,14 +278,15 @@ A **Punnett square** predicts the odds. Aa × Aa gives about **3 dominant : 1 re
 ! Genes are not destiny: environment and chance shape how traits show up.
 
 ## Molecular genetics today
-- **DNA sequencing** reads genomes; the Human Genome Project finished a draft in 2003.
+- **DNA sequencing** reads genomes; the Human Genome Project announced a working draft in 2000 and 2001 and declared the sequence essentially complete in 2003.
 - **PCR** copies tiny DNA samples; **gel electrophoresis** sorts fragments by size, as in DNA fingerprinting.
 - **CRISPR–Cas9** uses a guide RNA to lead an enzyme to a precise DNA spot and cut it, allowing targeted edits. It is already used in therapies (for example, sickle-cell disease) and raises serious ethical questions about editing embryos.`,
     quiz: [
-      ['Genetics lesson', 2, 'A cross of two heterozygotes (Aa × Aa) gives a phenotype ratio of about', '3 dominant : 1 recessive', ['1 : 1', '1 : 2 : 1 phenotypes', '9 : 3 : 3 : 1'], 'Punnett square.', 'Genotypes split 1 AA : 2 Aa : 1 aa.'],
-      ['Genetics lesson', 2, 'A heterozygous individual has', 'two different alleles for a gene', ['two identical alleles', 'no alleles', 'three alleles'], 'Aa.', 'The dominant allele determines the phenotype.'],
-      ['Genetics lesson', 2, 'Red-green color blindness is more common in males because the gene is', 'on the X chromosome', ['on the Y chromosome', 'mitochondrial', 'dominant'], 'Males have one X.', 'A single recessive allele shows in XY individuals.'],
-      ['Genetics lesson', 2, 'CRISPR–Cas9 allows scientists to', 'cut DNA at a targeted location', ['read proteins', 'make new cells from nothing', 'sort fragments by size'], 'Guide RNA plus enzyme.', 'This enables precise gene edits.'],
+      ['Genetics lesson', 2, 'A cross of two heterozygotes (Aa × Aa) gives a phenotype ratio of about', '3 dominant : 1 recessive', ['1 dominant : 1 recessive', '1 : 2 : 1 across phenotypes', '9 : 3 : 3 : 1'], 'Punnett square.', 'Genotypes split 1 AA : 2 Aa : 1 aa; AA and Aa look dominant.'],
+      ['Genetics lesson', 2, 'A heterozygous individual has', 'two different alleles of a gene', ['two identical alleles of a gene', 'no copy of the gene at all', 'three alleles of a gene'], 'Aa.', 'The dominant allele determines the phenotype.'],
+      ['Genetics lesson', 2, 'Red-green color blindness is commoner in males because the gene is', 'on the X chromosome', ['on the Y chromosome', 'in mitochondrial DNA', 'a dominant allele'], 'Males have one X.', 'A single recessive allele shows in XY individuals.'],
+      ['Genetics lesson', 2, 'CRISPR–Cas9 lets scientists', 'cut DNA at a targeted spot', ['read the proteins in a cell', 'grow new cells from nothing', 'sort DNA fragments by size'], 'Guide RNA plus enzyme.', 'This enables precise gene edits. Sorting fragments is gel electrophoresis.'],
+      ['Genetics lesson', 3, 'Two healthy parents are both carriers (Cc) for a recessive disease. A healthy child of theirs is a carrier with probability', '2/3', ['1/2', '1/4', '3/4'], 'Remove the affected cc outcome first.', 'Of the four equal outcomes CC, Cc, Cc, cc, three are healthy and two of those are Cc: 2/3.'],
     ],
   }),
   lesson({
@@ -312,10 +320,11 @@ Each call gets its own frame holding its variables. Calls pile up until the base
 ## Recursion vs. loops
 Anything recursive can be written as a loop (sometimes with your own stack). Recursion reads better for trees and divide-and-conquer; loops are cheaper for simple repetition because they use no extra stack.`,
     quiz: [
-      ['Recursion lesson', 2, 'Every correct recursive function needs', 'a base case that stops the recursion', ['a global variable', 'a loop', 'two parameters'], 'Where does it end?', 'Otherwise it recurses forever.'],
+      ['Recursion lesson', 2, 'Every correct recursive function needs', 'a base case that stops the recursion', ['a global counter that tracks the depth of the calls', 'a loop wrapped around the call', 'at least two parameters'], 'Where does it end?', 'Otherwise it recurses forever.'],
       ['Recursion lesson', 2, 'Infinite recursion typically ends in', 'a stack overflow', ['a faster program', 'a compile warning only', 'an empty result'], 'Frames keep piling up.', 'The call stack runs out of memory.'],
-      ['Recursion lesson', 2, 'For factorial(n), the recursive case reduces the problem by calling', 'factorial(n - 1)', ['factorial(n)', 'factorial(n + 1)', 'factorial(0) only'], 'It must approach the base case.', 'n! = n × (n − 1)!'],
-      ['Recursion lesson', 2, 'Naive recursive Fibonacci is slow because it', 'recomputes the same subproblems many times', ['uses too many variables', 'has no base case', 'always loops forever'], 'Memoization fixes this.', 'The work grows exponentially.'],
+      ['Recursion lesson', 2, 'For factorial(n), the recursive case works by calling', 'factorial(n - 1)', ['factorial(n)', 'factorial(n + 1)', 'factorial(0) once'], 'It must approach the base case.', 'n! = n × (n − 1)!'],
+      ['Recursion lesson', 2, 'Naive recursive Fibonacci is slow because it', 'recomputes the same subproblems over and over', ['uses too many local variables in every call frame', 'has no base case to stop it', 'loops forever on large n'], 'Memoization fixes this.', 'The work grows exponentially.'],
+      ['Recursion lesson', 3, 'Towers of Hanoi needs $2^n - 1$ moves. Adding one disk to a 10-disk puzzle roughly', 'doubles the moves', ['adds one move', 'adds ten moves', 'squares the moves'], 'Compare $2^{n+1}-1$ with $2^n-1$.', '1,023 moves become 2,047, which is $2 \\times 1023 + 1$.'],
     ],
   }),
   lesson({
@@ -348,10 +357,11 @@ People remember names; computers use numbers. **DNS** (the Domain Name System) i
 - **The cloud** means someone else's data centers.
 - A **firewall** filters traffic; a **VPN** tunnels your traffic through another server.`,
     quiz: [
-      ['Internet lesson', 1, 'DNS is best described as', 'a system that turns domain names into IP addresses', ['an encryption protocol', 'a type of cable', 'a web browser'], 'The internet’s phone book.', 'example.com becomes a number.'],
-      ['Internet lesson', 1, 'Data on the internet travels as', 'small packets that are reassembled at the destination', ['one continuous stream on a single path', 'only radio waves', 'compressed images only'], 'Routers forward each piece.', 'That makes the network robust.'],
-      ['Internet lesson', 1, 'Compared with UDP, TCP', 'guarantees reliable, ordered delivery', ['is faster with no checks', 'cannot resend lost data', 'is only for email'], 'Retransmits lost packets.', 'UDP suits video calls and games.'],
-      ['Internet lesson', 1, 'HTTPS differs from HTTP because it', 'encrypts the connection and verifies the server', ['loads faster always', 'uses no servers', 'works only offline'], 'The S is for secure.', 'It uses TLS.'],
+      ['Internet lesson', 1, 'DNS is best described as', 'a system turning domain names into IP addresses', ['an encryption protocol for web traffic', 'a type of cable under the ocean', 'a way of rendering web pages'], 'The internet’s phone book.', 'example.com becomes a number.'],
+      ['Internet lesson', 1, 'Data on the internet travels as', 'small packets reassembled at the destination', ['one continuous stream along a single fixed path to the server', 'radio signals bounced off satellites', 'compressed images sent whole'], 'Routers forward each piece.', 'That makes the network robust.'],
+      ['Internet lesson', 1, 'Compared with UDP, TCP', 'guarantees reliable, ordered delivery', ['is faster because it skips the delivery checks', 'cannot resend lost data', 'is meant only for email'], 'Retransmits lost packets.', 'UDP suits video calls and games.'],
+      ['Internet lesson', 1, 'HTTPS differs from HTTP because it', 'encrypts the connection and verifies the server', ['always loads pages faster because it compresses them', 'needs no server to respond', 'works only while offline'], 'The S is for secure.', 'It uses TLS.'],
+      ['Internet lesson', 3, 'A video call stutters when a packet is lost. A game or call tolerates the occasional gap, so it typically prefers', 'UDP, accepting an occasional gap over a delay', ['TCP, resending until every lost packet finally arrives', 'DNS, so the names resolve faster', 'HTTPS, so the packets arrive in order'], 'Late data is useless in real time.', 'Retransmitting an old packet would arrive too late to matter; UDP simply moves on.'],
     ],
   }),
   lesson({
@@ -377,10 +387,11 @@ A **composite** combines two materials to get properties neither has alone.
 
 ! Selecting a material is a balancing act: strength, stiffness, weight, cost, temperature, corrosion and manufacturability all matter.`,
     quiz: [
-      ['Polymers lesson', 1, 'Thermosets differ from thermoplastics because they', 'are cross-linked and cannot be remelted', ['melt easily and can be recycled', 'are always softer', 'contain no carbon'], 'Epoxy and vulcanized rubber.', 'Heat chars them instead of softening them.'],
-      ['Polymers lesson', 1, 'Ceramics are typically', 'hard, heat-resistant and brittle', ['soft and ductile', 'good conductors', 'lighter than polymers'], 'Think of a dropped plate.', 'Strong ionic and covalent bonds, but cracks spread.'],
-      ['Polymers lesson', 1, 'Reinforced concrete is a composite because', 'steel carries tension while concrete carries compression', ['it has no steel', 'it has no cement', 'it is a polymer'], 'Complementary strengths.', 'Concrete alone is weak when stretched.'],
-      ['Polymers lesson', 1, 'The glass transition temperature of a polymer is where it', 'changes from hard and glassy to soft and rubbery', ['melts into a gas', 'turns into metal', 'burns'], 'Not the same as melting.', 'Many plastics are used below it.'],
+      ['Polymers lesson', 1, 'Thermosets differ from thermoplastics because they', 'are cross-linked and cannot be remelted', ['melt easily and can be recycled', 'are always softer and weaker', 'contain no carbon at all'], 'Epoxy and vulcanized rubber.', 'Heat chars them instead of softening them.'],
+      ['Polymers lesson', 1, 'Ceramics are typically', 'hard, heat-resistant and brittle', ['soft, ductile and low-melting', 'good conductors of electricity', 'lighter than most polymers and very flexible'], 'Think of a dropped plate.', 'Strong ionic and covalent bonds, but cracks spread.'],
+      ['Polymers lesson', 1, 'Reinforced concrete works as a composite because', 'steel carries tension while concrete carries compression', ['the steel replaces the cement entirely', 'both materials are equally strong in tension', 'a polymer binds them together'], 'Complementary strengths.', 'Concrete alone is weak when stretched.'],
+      ['Polymers lesson', 1, 'The glass transition temperature of a polymer is where it', 'turns from hard and glassy to soft and rubbery', ['melts completely into a runny liquid', 'turns into a ceramic on cooling', 'starts to burn in air'], 'Not the same as melting.', 'Many plastics are used below it.'],
+      ['Polymers lesson', 3, 'Carbon-fiber composite along its fibers has about 60% fiber (230 GPa) and 40% epoxy (3 GPa) by volume. Its stiffness in that direction is about', '139 GPa', ['117 GPa', '230 GPa', '2 GPa'], 'Weight each material’s stiffness by its volume share.', '0.6 × 230 + 0.4 × 3 = 139.2 GPa (rule of mixtures along the fibers). The stiff fiber dominates.'],
     ],
   }),
   lesson({
@@ -408,10 +419,11 @@ A **transistor** is a tiny switch controlled by a voltage. In a MOSFET, a voltag
 ## Beyond silicon
 Gallium arsenide and gallium nitride handle light emission and high power better; silicon carbide is used in electric-vehicle power electronics.`,
     quiz: [
-      ['Semiconductors lesson', 2, 'Doping silicon with phosphorus makes it', 'n-type, with extra mobile electrons', ['p-type, with holes', 'an insulator', 'a metal'], 'Group 15 has one extra valence electron.', 'Boron makes p-type.'],
-      ['Semiconductors lesson', 2, 'The color of an LED is mainly set by the semiconductor’s', 'band gap', ['size', 'resistance only', 'melting point'], 'Photon energy equals the gap.', 'Bigger gap, bluer light.'],
-      ['Semiconductors lesson', 2, 'A p–n junction acts as a', 'diode that conducts mainly in one direction', ['mirror', 'battery', 'insulator in both directions'], 'One-way valve for current.', 'It is the basis for LEDs and solar cells.'],
-      ['Semiconductors lesson', 2, 'As temperature rises, a semiconductor’s conductivity usually', 'increases', ['decreases', 'stays fixed', 'drops to zero'], 'More electrons cross the gap.', 'Metals behave the opposite way.'],
+      ['Semiconductors lesson', 2, 'Doping silicon with phosphorus makes it', 'n-type, with extra mobile electrons', ['p-type, with mobile holes', 'an insulator with no carriers', 'a metal with a sea of free electrons everywhere'], 'Group 15 has one extra valence electron.', 'Boron makes p-type.'],
+      ['Semiconductors lesson', 2, 'The color of an LED is mainly set by the semiconductor’s', 'band gap', ['physical size', 'resistance alone', 'melting point'], 'Photon energy equals the gap.', 'Bigger gap, bluer light.'],
+      ['Semiconductors lesson', 2, 'A p–n junction acts as a', 'diode, conducting mainly in one direction', ['mirror reflecting current back', 'battery storing charge for later', 'insulator in both directions'], 'One-way valve for current.', 'It is the basis for LEDs and solar cells.'],
+      ['Semiconductors lesson', 2, 'As temperature rises, a semiconductor’s conductivity usually', 'increases', ['decreases, as a metal’s does', 'stays fixed', 'drops to zero'], 'More electrons cross the gap.', 'Metals behave the opposite way.'],
+      ['Semiconductors lesson', 3, 'A semiconductor has a 1.9 eV band gap. Using λ (nm) ≈ 1240 ÷ E (eV), its LED emits', 'red light near 650 nm', ['blue light near 450 nm', 'infrared near 1,200 nm', 'ultraviolet near 300 nm'], 'Photon energy is about the gap.', '1240 ÷ 1.9 ≈ 650 nm. Silicon at 1.1 eV would sit at 1,100 nm, in the infrared.'],
     ],
   }),
 ]

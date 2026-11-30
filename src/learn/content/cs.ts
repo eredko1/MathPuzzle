@@ -37,10 +37,11 @@ Two nested loops over $n$ items means about $n^2/2$ comparisons: **O(n²)** in t
 
 Bubble sort is rarely used in practice. Merge sort and quicksort run in $O(n\\log n)$. But it is the classic first look at loops, swapping and complexity.`,
     quiz: [
-      ['Bubble sort lesson', 1, 'After the first full pass of bubble sort on an array, which item is guaranteed to be in its final position?', 'the largest value, at the end', ['the smallest value, at the end', 'the median', 'the first element'], 'Big values bubble up.', 'Each pass pushes the current maximum to the end of the unsorted part.'],
-      ['Bubble sort lesson', 1, 'To make bubble sort order the array from largest to smallest, you change the comparison to', 'a[j] < a[j + 1]', ['a[j] == a[j + 1]', 'a[j] > a[j + 1]', 'a[j] <= 0'], 'Swap when the pair is in the wrong order for descending.', 'Now smaller-before-larger counts as out of order.'],
-      ['Bubble sort lesson', 1, 'The worst-case running time of bubble sort is', 'O(n²)', ['O(n)', 'O(log n)', 'O(n log n)'], 'Two nested loops.', 'About n²/2 comparisons.'],
-      ['Bubble sort lesson', 1, 'If the inner loop condition is j < n instead of j < n - 1, the code', 'reads past the end of the array at a[j + 1]', ['sorts faster', 'sorts in reverse', 'skips the first element'], 'Look at a[j + 1].', 'The last iteration accesses a[n], out of bounds.'],
+      ['Bubble sort lesson', 1, 'After the first full pass of bubble sort, which item is guaranteed to be in its final position?', 'the largest value, at the end', ['the smallest value, at the front', 'the median value, in the middle', 'the first element, left in place'], 'Big values bubble up.', 'Each pass pushes the current maximum to the end of the unsorted part.'],
+      ['Bubble sort lesson', 1, 'To make bubble sort order the array from largest to smallest, change the comparison to', 'a[j] < a[j + 1]', ['a[j] == a[j + 1]', 'a[j] > a[j + 1] with the loop reversed', 'a[j] <= 0 before each swap'], 'Swap when the pair is out of order for descending.', 'Now smaller-before-larger counts as out of order.'],
+      ['Bubble sort lesson', 1, 'The worst-case running time of bubble sort on n items is', 'O(n²)', ['O(n)', 'O(n log n)', 'O(log n)'], 'Two nested loops.', 'About n²/2 comparisons.'],
+      ['Bubble sort lesson', 1, 'If the inner loop condition is j < n instead of j < n - 1, the code', 'reads past the end of the array at a[j + 1]', ['runs a little faster and sorts correctly', 'sorts in reverse for the last pass', 'skips the first element of the array on each pass'], 'Look at a[j + 1].', 'The last iteration accesses a[n], which is out of bounds.'],
+      ['Bubble sort lesson', 3, 'You add a flag that stops when a full pass makes no swaps. On an already sorted array of n items the sort now takes about', 'n comparisons, one pass', ['n²/2 comparisons, as before', 'log n comparisons, like binary search', 'zero comparisons'], 'How many passes until the flag fires?', 'One pass confirms nothing moved: about n − 1 comparisons, which is O(n).'],
     ],
   }),
   lesson({
@@ -80,9 +81,10 @@ if (fgets(buf, sizeof buf, stdin)) {
 3. Are you using \`strcmp\`, not \`==\`?`,
     quiz: [
       ['C strings lesson', 2, 'How many bytes does the C string "hi" occupy, including the terminator?', '3', ['2', '4', '1'], 'Count the null terminator.', "'h', 'i' and '\\0'."],
-      ['C strings lesson', 2, 'Which function reads a line into a buffer without risking overflow?', 'fgets', ['gets', 'scanf("%s")', 'strcpy'], 'It takes a size argument.', 'gets has no length limit and was removed from the C standard.'],
-      ['C strings lesson', 2, 'To check whether two C strings have equal contents you use', 'strcmp(a, b) == 0', ['a == b', 'a = b', 'strlen(a) == b'], '== compares addresses.', 'strcmp returns 0 for equal strings.'],
-      ['C strings lesson', 2, 'A buffer overflow happens when a program', 'writes past the end of an array', ['reads a file twice', 'uses too much CPU', 'forgets to print'], 'Out of bounds.', 'It is a major source of security bugs.'],
+      ['C strings lesson', 2, 'Which call reads one line into a fixed buffer without risking overflow?', 'fgets(buf, sizeof buf, stdin)', ['gets(buf)', 'scanf("%s", buf)', 'strncpy(buf, stdin, sizeof buf)'], 'It takes a size argument.', 'fgets stops at size − 1 characters; gets has no limit and was removed from the C standard.'],
+      ['C strings lesson', 2, 'To check whether two C strings have equal contents you write', 'strcmp(a, b) == 0', ['a == b', 'a = b', 'strlen(a) == strlen(b)'], '== compares addresses.', 'strcmp returns 0 for equal strings. Equal lengths do not mean equal text.'],
+      ['C strings lesson', 2, 'A buffer overflow happens when a program', 'writes past the end of an array', ['reads the same file twice', 'runs a loop too many times', 'forgets to print a newline'], 'Out of bounds.', 'It is a major source of security bugs.'],
+      ['C strings lesson', 3, 'With char buf[4] and fgets(buf, 4, stdin), the user types "hello" and Enter. buf holds', '"hel", and "lo" plus newline stay unread', ['"hello", since fgets grows the buffer', '"hell", since the terminator is extra', '"hel\\n", since the newline is always kept'], 'fgets reads at most size − 1 characters.', 'Three characters plus the terminating \\0 fill the four bytes. The rest waits in the input stream.'],
     ],
   }),
   lesson({
@@ -119,10 +121,11 @@ An array name decays to a pointer to its first element. \`a[i]\` is the same as 
 ## Why bother
 Pointers are how you build linked lists, trees and graphs, and how C talks to hardware. Higher-level languages hide them, but references and garbage collection are the same idea with safety rails.`,
     quiz: [
-      ['Pointers lesson', 2, 'In C, the expression *p means', 'the value at the address stored in p', ['the address of p', 'p multiplied by itself', 'the size of p'], 'Dereference.', '& takes an address; * follows one.'],
-      ['Pointers lesson', 2, 'Memory obtained with malloc must be', 'released with free', ['reused without limit', 'left to the stack to clean up', 'copied by value'], 'Heap memory is manual.', 'Forgetting it causes a memory leak.'],
-      ['Pointers lesson', 2, 'A dangling pointer is one that', 'refers to memory that has already been freed or gone out of scope', ['is NULL', 'points to the stack', 'points to an array'], 'The thing it points to is gone.', 'Using it is a serious bug that can crash or corrupt data.'],
-      ['Pointers lesson', 2, 'If p is an int pointer, p + 1 advances the address by', 'the size of one int', ['one byte', 'four bytes always', 'zero bytes'], 'Pointer arithmetic is scaled.', 'It points to the next element.'],
+      ['Pointers lesson', 2, 'In C, the expression *p means', 'the value stored at the address in p', ['the address where p itself is stored', 'p multiplied by itself', 'the size in bytes of what p points at'], 'Dereference.', '& takes an address; * follows one.'],
+      ['Pointers lesson', 2, 'Memory obtained with malloc must be', 'released with free', ['reused until the program ends', 'left for the stack to clean up', 'copied by value on each call'], 'Heap memory is manual.', 'Forgetting it causes a memory leak.'],
+      ['Pointers lesson', 2, 'A dangling pointer is one that', 'refers to memory that has been freed or gone out of scope', ['is set to NULL after use', 'points at the first element of an array', 'is passed by value to a function'], 'The thing it points to is gone.', 'Using it can crash or silently corrupt data. A NULL pointer is a different, checkable condition.'],
+      ['Pointers lesson', 2, 'If p is an int pointer, p + 1 moves the address forward by', 'the size of one int', ['exactly one byte', 'always four bytes', 'nothing; it is the same address'], 'Pointer arithmetic is scaled.', 'It points to the next element, whatever its size.'],
+      ['Pointers lesson', 3, 'A function returns &local, the address of one of its own local variables. The caller then', 'holds a dangling pointer to a dead stack frame', ['safely owns heap memory that needs free', 'gets a copy of the value, so it is safe', 'gets NULL, because locals are erased on return'], 'Where did the variable live?', 'The frame is gone after return, so the address may be overwritten by later calls. The C standard gives such use no defined result.'],
     ],
   }),
   lesson({
@@ -154,10 +157,11 @@ Memory use follows the same notation. Often you can trade one for the other: a h
 
 Binary search needs sorted data: it halves the range each step, so searching a million items takes about 20 steps.`,
     quiz: [
-      ['Big-O lesson', 2, 'Binary search runs in', 'O(log n)', ['O(n)', 'O(1)', 'O(n²)'], 'It halves the range each step.', 'A million items take about 20 steps.'],
-      ['Big-O lesson', 2, 'Which data structure is the natural choice for “undo” history?', 'a stack', ['a queue', 'a hash table', 'a sorted array'], 'Last in, first out.', 'The most recent action is undone first.'],
-      ['Big-O lesson', 2, 'The expression 3n² + 100n is', 'O(n²)', ['O(n)', 'O(n³)', 'O(100n)'], 'The largest term wins.', 'Constants and lower-order terms are dropped.'],
-      ['Big-O lesson', 2, 'A hash table gives average lookup time of', 'O(1)', ['O(log n)', 'O(n)', 'O(n log n)'], 'Direct jump by hashed key.', 'The trade-off is that it keeps no ordering.'],
+      ['Big-O lesson', 2, 'Binary search on sorted data runs in', 'O(log n)', ['O(n)', 'O(1)', 'O(n log n)'], 'It halves the range each step.', 'A million items take about 20 steps.'],
+      ['Big-O lesson', 2, 'Which structure is the natural choice for “undo” history?', 'a stack, last in first out', ['a queue, first in first out', 'a hash table keyed by action', 'a sorted array of timestamps'], 'The most recent action is undone first.', 'A stack pops the latest item first.'],
+      ['Big-O lesson', 2, 'The running time 3n² + 100n is classified as', 'O(n²)', ['O(n)', 'O(n³)', 'O(100n)'], 'The largest term wins.', 'Constants and lower-order terms are dropped.'],
+      ['Big-O lesson', 2, 'A hash table gives average lookup time of', 'O(1), at the cost of ordering', ['O(log n), like a tree', 'O(n), scanning a bucket list', 'O(n log n), from hashing every key'], 'Direct jump by hashed key.', 'The trade-off is that it keeps no ordering.'],
+      ['Big-O lesson', 3, 'Doubling the input makes an O(n²) algorithm take about', 'four times as long', ['twice as long', 'eight times as long', 'one more step'], 'Square the growth factor.', '$(2n)^2 = 4n^2$. O(n) would double; O(log n) would add one step.'],
     ],
   }),
 ]

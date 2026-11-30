@@ -24,10 +24,11 @@ $$f'(x) = \\lim_{h\\to 0}\\frac{f(x+h)-f(x)}{h}$$
 
 Optimization is just this: find where $f' = 0$, then use $f''$ to see whether it is a peak or a valley.`,
     quiz: [
-      ['Derivative lesson', 1, 'The derivative of a function at a point is the', 'slope of the tangent line there', ['area under the curve', 'average value of the function', 'value of the function'], 'Think instantaneous steepness.', 'It is the limit of secant slopes.'],
-      ['Derivative lesson', 1, 'To differentiate f(g(x)) you use the', 'chain rule', ['product rule', 'power rule only', 'quotient rule'], 'A function inside a function.', 'Outer derivative times inner derivative.'],
-      ['Derivative lesson', 1, 'If f′(x) < 0 on an interval, f is', 'decreasing there', ['increasing there', 'constant', 'concave up'], 'The slope is negative.', 'Negative slope means going down.'],
-      ['Derivative lesson', 1, 'To find where a smooth function might have a peak or valley, solve', 'f′(x) = 0', ['f(x) = 0', 'f″(x) = 1', 'f(x) = f′(x)'], 'Flat tangent.', 'Critical points have a zero derivative, or none at all.'],
+      ['Derivative lesson', 1, 'The derivative of a function at a point is the', 'slope of the tangent line there', ['average slope between two far-apart points', 'area gathered under the curve up to there', 'height of the curve at that point'], 'Think instantaneous steepness.', 'It is the limit of secant slopes as the two points merge.'],
+      ['Derivative lesson', 1, 'To differentiate f(g(x)), a function inside a function, you use the', 'chain rule: outer times inner', ['product rule: first times second', 'power rule on the outer function', 'sum rule: one term at a time'], 'A function inside a function.', 'Outer derivative evaluated at g(x), times the inner derivative g′(x).'],
+      ['Derivative lesson', 1, 'If f′(x) < 0 on an interval, then on that interval f is', 'decreasing', ['increasing, but slowing down', 'concave down, though maybe still rising', 'constant, since the slope is small'], 'The sign of f′ is the direction.', 'Negative slope means going down. Concavity is a statement about f″, not f′.'],
+      ['Derivative lesson', 1, 'To find where a smooth function might have a peak or valley, solve', 'f′(x) = 0, where the tangent is flat', ['f(x) = 0, where the curve crosses the axis', 'f″(x) = 0, where the bend changes', 'f′(x) = 1, where the slope is steady'], 'Flat tangent.', 'Critical points have a zero derivative, or none at all.'],
+      ['Derivative lesson', 3, 'A ball’s height is $h(t) = 20t - 5t^2$ metres. When is it highest?', '$t = 2$ s', ['$t = 4$ s', '$t = 1$ s', '$t = 20$ s'], 'Set the derivative to zero.', '$h′(t) = 20 - 10t = 0$ gives $t = 2$. At $t = 4$ the ball is back on the ground, not at the top.'],
     ],
   }),
   lesson({
@@ -59,10 +60,11 @@ Add a third direction to get volume or mass: $\\iiint_E f\\,dV$. Pick the coordi
 
 The general rule for any change of variables is to multiply by the absolute value of the Jacobian determinant.`,
     quiz: [
-      ['Multivariable integration', 3, 'A double integral of a positive function over a region can be pictured as', 'the volume under the surface above that region', ['the length of the boundary', 'the slope of the surface', 'the average of the boundary values'], 'Columns standing on tiny area patches.', '∬ f dA adds up height times area.'],
-      ['Multivariable integration', 3, 'When converting a double integral to polar coordinates, dA becomes', 'r dr dθ', ['dr dθ', 'r² dr dθ', 'dx dy'], 'Patches get wider with distance.', 'The Jacobian of the polar change of variables is r.'],
-      ['Multivariable integration', 3, 'Which coordinate system is the natural choice for integrating over a sphere?', 'Spherical coordinates', ['Cartesian coordinates', 'Cylindrical coordinates', 'No coordinates work'], 'Match the shape.', 'The sphere is simply ρ ≤ R.'],
-      ['Multivariable integration', 3, 'The most common mistake in iterated integrals is', 'setting up the wrong limits for the region', ['using the wrong constant', 'integrating in the wrong order always', 'forgetting to differentiate'], 'Sketch first.', 'The limits must describe the region in the chosen order.'],
+      ['Multivariable integration', 3, 'A double integral of a positive function over a region can be pictured as', 'the volume under the surface above that region', ['the surface area of the graph above that region', 'the length of the boundary times the average height', 'the slope of the surface averaged over the region'], 'Columns standing on tiny area patches.', '∬ f dA adds up height times area. Surface area would need a different integrand.'],
+      ['Multivariable integration', 3, 'When converting a double integral to polar coordinates, dA becomes', 'r dr dθ', ['dr dθ, since the grid is just relabelled', 'r² dr dθ, since area is squared length', 'dr dθ divided by r, since patches shrink'], 'Patches get wider with distance.', 'The Jacobian of the polar change of variables is r: a patch at radius r has width r dθ.'],
+      ['Multivariable integration', 3, 'Which coordinate system makes the region of a solid ball simplest to describe?', 'Spherical, where the ball is just ρ ≤ R', ['Cartesian, where it is a box of limits', 'Cylindrical, where it is a tube of limits', 'None; a ball has no simple description'], 'Match the shape.', 'In spherical coordinates the limits are constants: 0 ≤ ρ ≤ R, with the angles covering everything.'],
+      ['Multivariable integration', 3, 'The most common mistake in setting up an iterated integral is', 'writing limits that do not describe the region in the chosen order', ['using the wrong constant of integration', 'integrating the outside variable first', 'forgetting to differentiate at the end'], 'Sketch first.', 'The inner limits may depend on the outer variable; getting them wrong is the typical error.'],
+      ['Multivariable integration', 3, 'The area of a disk of radius 2, from $\\int_0^{2\\pi}\\int_0^2 r\\,dr\\,d\\theta$, is', '$4\\pi$', ['$2\\pi$', '$8\\pi$', '$\\pi$'], 'Do the inner integral first.', 'The inner integral is $r^2/2 = 2$; then $2 \\times 2\\pi = 4\\pi = \\pi R^2$ with $R = 2$.'],
     ],
   }),
   lesson({
@@ -83,7 +85,7 @@ That polynomial in $\\lambda$ is the **characteristic equation**. Solve for the 
 - The **trace** (sum of the diagonal) equals the **sum** of the eigenvalues.
 - The **determinant** equals the **product** of the eigenvalues.
 
-! A symmetric real matrix always has real eigenvalues and perpendicular eigenvectors.
+! A symmetric real matrix always has real eigenvalues, and eigenvectors belonging to distinct eigenvalues are perpendicular.
 
 ## Why they matter
 - **Diagonalization:** $A = PDP^{-1}$ makes powers and exponentials easy, which is how linear differential equations are solved.
@@ -91,10 +93,11 @@ That polynomial in $\\lambda$ is the **characteristic equation**. Solve for the 
 - **Vibration:** eigenvectors are a structure's mode shapes; eigenvalues set the frequencies.
 - **PCA and data:** principal components are eigenvectors of the covariance matrix. **PageRank** is an eigenvector problem.`,
     quiz: [
-      ['Eigenvalues lesson', 3, 'An eigenvector of a matrix A is a nonzero vector that A', 'only stretches (or flips), never turns to a new direction', ['sends to zero always', 'rotates by 90°', 'leaves unchanged always'], 'Av = λv.', 'The scale factor is the eigenvalue.'],
-      ['Eigenvalues lesson', 3, 'The eigenvalues of A are found by solving', 'det(A − λI) = 0', ['A − λ = 0', 'A v = 0', 'det(A) = λ'], 'Singular matrix.', 'That is the characteristic equation.'],
-      ['Eigenvalues lesson', 3, 'The sum of a matrix’s eigenvalues equals its', 'trace', ['determinant', 'rank', 'largest entry'], 'The diagonal sum.', 'And the product equals the determinant.'],
-      ['Eigenvalues lesson', 3, 'The linear system dx/dt = Ax is stable when all eigenvalues of A', 'have negative real parts', ['are positive', 'are zero', 'are complex'], 'Solutions look like e^(λt).', 'Negative real part means decay.'],
+      ['Eigenvalues lesson', 3, 'An eigenvector of a matrix A is a nonzero vector that A', 'only stretches or flips, keeping its line', ['rotates by exactly 90° in the plane', 'sends to the zero vector every time', 'leaves unchanged in direction and in length'], 'Av = λv.', 'The scale factor λ is the eigenvalue; λ can be negative (a flip) or any size.'],
+      ['Eigenvalues lesson', 3, 'The eigenvalues of A are found by solving', 'det(A − λI) = 0', ['det(A) = λ, one value only', 'Av = 0 for the nonzero v', 'A − λ = 0 entry by entry'], 'The matrix must be singular.', 'That is the characteristic equation; its roots are the eigenvalues.'],
+      ['Eigenvalues lesson', 3, 'The sum of a matrix’s eigenvalues always equals its', 'trace, the sum of the diagonal', ['determinant, the same value as the product', 'rank, the count of independent rows', 'largest diagonal entry, by symmetry'], 'The diagonal sum.', 'And the product of the eigenvalues equals the determinant.'],
+      ['Eigenvalues lesson', 3, 'The linear system dx/dt = Ax is stable when every eigenvalue of A', 'has a negative real part', ['is a positive real number', 'has magnitude greater than 1', 'is purely imaginary'], 'Solutions look like e^(λt).', 'A negative real part makes every mode decay. Purely imaginary modes oscillate forever.'],
+      ['Eigenvalues lesson', 3, 'A 2×2 matrix has trace 5 and determinant 6. Its eigenvalues are', '2 and 3', ['1 and 6', '5 and 6', '−2 and −3'], 'Sum 5, product 6.', 'λ₁ + λ₂ = 5 and λ₁λ₂ = 6 give 2 and 3. The pair 1 and 6 has product 6 but sum 7.'],
     ],
   }),
   lesson({
@@ -124,9 +127,10 @@ A **p-value** is the probability of seeing data at least this extreme **if the n
 Averages of large samples settle near the true mean (**law of large numbers**), and the distribution of sample means looks bell-shaped (**central limit theorem**), which is why so many results rely on the normal curve.`,
     quiz: [
       ['Bayes lesson', 2, 'Ignoring how rare a condition is when interpreting a positive test is called', 'base-rate neglect', ['the gambler’s fallacy', 'selection bias', 'regression to the mean'], 'The prior matters.', 'Rare conditions mean many positives are false.'],
-      ['Bayes lesson', 2, 'A p-value is the probability of', 'data at least this extreme if the null hypothesis were true', ['the null hypothesis being true', 'your hypothesis being true', 'making a mistake'], 'It is conditional on the null.', 'It does not say how likely the null is.'],
-      ['Bayes lesson', 2, 'Two events are independent when', 'knowing one occurred does not change the probability of the other', ['they cannot occur together', 'they are equally likely', 'one causes the other'], 'P(A and B) = P(A)P(B).', 'Independent events share no information.'],
-      ['Bayes lesson', 2, 'The central limit theorem explains why', 'averages of many samples tend to follow a normal distribution', ['all data are normal', 'outliers disappear', 'the mean equals the median'], 'Sums and averages smooth out.', 'It underlies many statistical tests.'],
+      ['Bayes lesson', 2, 'A p-value of 0.03 means', 'data this extreme would turn up 3% of the time if the null were true', ['the null hypothesis has a 3% chance of being true', 'your hypothesis has a 97% chance of being true', 'the result will replicate 97% of the time'], 'It is conditional on the null.', 'It describes the data given the null, not the probability of the null given the data.'],
+      ['Bayes lesson', 2, 'Two events are independent when', 'knowing one occurred leaves the other’s probability unchanged', ['they cannot occur at the same time', 'they are exactly equally likely to occur', 'neither one is caused by the other, in any situation'], 'P(A and B) = P(A)P(B).', 'Mutually exclusive events are actually dependent: if one happens the other cannot.'],
+      ['Bayes lesson', 2, 'The central limit theorem explains why', 'averages of many samples look roughly normal, whatever the source', ['every kind of raw data is normally distributed', 'outliers vanish once the sample is large', 'the mean and the median coincide for any data'], 'Sums and averages smooth out.', 'It is about the distribution of sample means, not of the raw data.'],
+      ['Bayes lesson', 3, 'A condition affects 1 in 100 people. A test catches every case but also flags 5% of healthy people. Given a positive test, the chance of having it is about', '17%', ['95%', '50%', '5%'], 'Imagine 10,000 people.', 'About 100 true positives and 495 false ones: 100 ÷ 595 ≈ 17%.'],
     ],
   }),
 ]
