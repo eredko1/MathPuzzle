@@ -4,7 +4,8 @@ import { Logo, SubjectIcon } from './Brand'
 import { Icon } from './Icons'
 import Rich from './Rich'
 import { ModeSwitch } from './Quiz'
-import { LESSONS, lessonOfTheDay } from './learn/lessons'
+import { LESSONS } from './learn/lessons'
+import { lessonForDay } from './rhythm'
 import type { Lesson } from './learn/types'
 import { LEVEL_NAMES, SUBJECTS, SUBJECT_INFO, type Subject } from './quiz'
 import { shuffle, rngFor } from './quiz/util'
@@ -143,7 +144,7 @@ export default function LearnApp(props: { mode: Mode; onMode: (m: Mode) => void;
   // ---- home
   const profile = loadProfile()
   const today = todayString()
-  const lessonOfDay = lessonOfTheDay(today, profile.subjects, learn.done)
+  const lessonOfDay = lessonForDay(today, profile.subjects, learn.done)
   const q = query.trim().toLowerCase()
   const list = LESSONS.filter(l => (filter === 'all' || l.subject === filter) && (!q || `${l.title} ${l.summary} ${SUBJECT_INFO[l.subject].name}`.toLowerCase().includes(q)))
   const completed = LESSONS.filter(l => learn.done[l.id]).length
@@ -214,7 +215,7 @@ export default function LearnApp(props: { mode: Mode; onMode: (m: Mode) => void;
         <h2>
           Lessons
           <span className="best-pill">
-            {completed} of {LESSONS.length} done
+            {completed ? `${completed} of ${LESSONS.length} done` : `${LESSONS.length} lessons`}
           </span>
         </h2>
         <label className="search">
@@ -312,7 +313,7 @@ function LessonReader(props: { lesson: Lesson; done?: { score: number; total: nu
           return <pre key={i} className="codeblock"><code>{b.s}</code></pre>
         })}
       </article>
-      <div className="lesson-cta">
+      <div className={`lesson-cta ${read >= 0.6 ? 'show' : ''}`}>
         <button className="btn primary big start-test" onClick={props.onQuiz}>
           Check yourself · {l.quiz.length} questions
         </button>
@@ -405,7 +406,7 @@ function LessonQuiz(props: { lesson: Lesson; onBack: () => void; onFinish: (scor
           ) : (
             <div className="reveal">
               <div className={`reveal-head ${picked === answer ? 'right' : 'gaveup'}`} role="status" aria-live="polite">
-                {picked === answer ? 'Correct' : `The answer was ${'ABCD'[answer]}`}
+                {picked === answer ? 'Correct' : <><Icon name="check" /> The answer is {'ABCD'[answer]}</>}
               </div>
               <div className="explain">
                 <div className="explain-label">Why</div>

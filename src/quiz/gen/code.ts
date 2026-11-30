@@ -21,7 +21,7 @@ function spec(it: CodeItem, n: number) {
     wrong: it.wrong.map(tick),
     hint: it.hint,
     explanation: it.why,
-    concept: `code|${FENCE[it.lang]}|${n}`,
+    concept: `code|${FENCE[it.lang]}|${it.idea ?? n}`,
     kind: 'scenario' as const,
     notes,
   }

@@ -9,7 +9,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
   const [preset, setPreset] = useState(PRESETS[0].id)
   const finish = () => {
     const p = PRESETS.find(x => x.id === preset) ?? PRESETS[0]
-    saveProfile({ ...DEFAULT_PROFILE, subjects: p.subjects, minLevel: p.minLevel })
+    saveProfile({ ...DEFAULT_PROFILE, subjects: p.subjects, minLevel: p.minLevel, weights: p.weights })
     saveOnboarded()
     onDone()
   }

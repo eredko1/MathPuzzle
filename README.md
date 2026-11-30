@@ -2,7 +2,7 @@
 
 A daily dose of knowledge that keeps your mind sharp: quizzes, short lessons and number crosswords. (Formerly “Math Quiz”.)
 
-Highlights: four tabs (Today, Learn, Play, You); a first-run that picks your daily mix; a streak that forgives one missed day a week; a day-complete recap with tomorrow's topics; a calendar reminder; More/Less weights per subject; lessons with figures and worked examples; each device starts its own fresh question rotation on the day it is first opened.
+Highlights: four tabs (Today, Learn, Play, You); a first-run that picks your daily mix; a streak that forgives one missed day a week; a day-complete recap with tomorrow's topics and lesson; a calendar reminder; More/Less weights per subject; over 110 lessons with figures and worked examples; a 60-second spark of the lesson of the day on Today; a light weekly rhythm (Think, Build, Code, Decide, Story, Explore, Reflect) that steers the lesson of the day; each device starts its own fresh question rotation on the day it is first opened.
 
 
 An ad-free puzzle and daily-learning app. It's an installable PWA that works offline.
@@ -17,7 +17,7 @@ An ad-free puzzle and daily-learning app. It's an installable PWA that works off
   question has a two-step hint (a nudge, then a 50/50 eliminator) and an explanation. Questions are about recognising
   ideas, not grinding arithmetic (no pen, paper or calculator). Progress and weak topics stay on-device, and practice
   never repeats a question you've already seen.
-- **Learn**: 97 short lessons (2 to 5 minutes, grouped into four tracks, some with worked examples) from multivariable integration and electromagnetism to crystal lattices, C
+- **Learn**: over 110 short lessons (2 to 5 minutes, grouped into five tracks, each with a diagram and some with worked examples) from multivariable integration and electromagnetism to crystal lattices, C
   strings, the US Constitution, Homer and cross-cultural skills, each with a check-yourself quiz and a lesson of the day.
 
 ## Commands
@@ -47,9 +47,10 @@ Crosswords and quiz questions are generated deterministically from a key, so eve
 - Text supports `$math$` (KaTeX), `` `code` `` and fenced code blocks.
 
 ## Added in the latest round
-- **Learn:** a diagram for every one of the 113 lessons (`src/learn/diagrams.ts`, `src/Figures.tsx`, `src/FigureKit.tsx`); `scripts/figure-gallery.tsx` renders them all for review.
+- **Learn:** a diagram for every lesson (`src/learn/diagrams.ts`, `src/Figures.tsx`, `src/FigureKit.tsx`); `scripts/figure-gallery.tsx` renders them all for review. Region maps draw coarse coastlines simplified from Natural Earth 1:50m (public domain; `src/learn/geo.ts`) behind the city dots, with hand-placed sea names.
+- **Today:** one SAT entry (under Practice), a 60-second spark on the lesson card (the lesson's own takeaway and opening sentences, derived from the lesson text in `src/rhythm.ts`), and a weekday theme label. The default "Product & engineering leader" preset now includes chemistry, biology, English and the humanities at half weight; saved profiles are never rewritten.
 - **SAT practice:** tests follow the published section blueprint; percentiles are interpolated from rounded anchor points (approximate); `scripts/verify-sat-coverage.ts` checks the domain mix.
-- **Thinking snapshot (You tab):** quick (12) or full (18, adds spatial and working memory); machine-checked unique answers (`scripts/verify-thinking.ts`). A screener, not an IQ test.
+- **Thinking snapshot (You tab):** quick (12) or full (18, adds spatial and working memory); `scripts/verify-thinking.ts` checks that each puzzle has exactly one intended answer; it does not prove the puzzles measure anything. A screener, not an IQ test.
 - **Personality style quiz (You tab):** independent 24-statement quiz in the 16-code tradition, shown as four spectrums. Not the official MBTI®.
 - **Coding questions** (C, Python, JavaScript) verified by running them (`scripts/verify-code.ts`), a **On this day** history card, and an optional **age** setting that only changes how results are worded.
 

@@ -70,7 +70,7 @@ export default function YouApp(props: { mode: Mode; onMode: (m: Mode) => void; o
               <Icon name="flame" /> {streak} <small>{streak === 1 ? 'day' : 'days'}</small>
             </div>
           </div>
-          <div className="you-best">Best {Math.max(progress.streak.best ?? 0, progress.streak.count, streak)}</div>
+          {Math.max(progress.streak.best ?? 0, progress.streak.count, streak) > 0 && <div className="you-best">Best {Math.max(progress.streak.best ?? 0, progress.streak.count, streak)}</div>}
         </div>
         <div className="weekstrip">
           {week.map(d => (
@@ -87,7 +87,7 @@ export default function YouApp(props: { mode: Mode; onMode: (m: Mode) => void; o
         <h2>Progress</h2>
         <div className="stat-grid">
           <div className="stat"><strong>{progress.answered}</strong><span>questions answered</span></div>
-          <div className="stat"><strong>{mastery}%</strong><span>average mastery</span></div>
+          <div className="stat"><strong>{seen >= 10 ? `${mastery}%` : <span className="stat-pending">—</span>}</strong><span>{seen >= 10 ? 'average mastery' : `mastery shows after 10 answers (${seen} so far)`}</span></div>
           <div className="stat"><strong>{lessonsDone}<small>/{LESSONS.length}</small></strong><span>lessons completed</span></div>
           <div className="stat"><strong>{due}</strong><span>due for review</span></div>
         </div>
@@ -121,7 +121,7 @@ export default function YouApp(props: { mode: Mode; onMode: (m: Mode) => void; o
             <Icon name="next" />
           </button>
           <button className="settings-row" onClick={() => setThinking(true)}>
-            <span><strong>Thinking snapshot</strong><small>12 gentle puzzles, about 5 minutes. Strengths first, with a tip for each skill</small></span>
+            <span><strong>Thinking snapshot</strong><small>12 gentle puzzles, about 5 minutes. A profile of your thinking skills, with a tip for each</small></span>
             <Icon name="next" />
           </button>
           <button className="settings-row" onClick={() => setPersonality(true)}>

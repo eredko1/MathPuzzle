@@ -52,19 +52,19 @@ const CONCEPTS: Concept[] = [
 const GROUPS: Group[] = [
   { topic: 'Marketing frameworks', label: 'the classic four Ps of marketing', level: 1, members: ['product', 'price', 'place', 'promotion'], decoys: ['profit', 'persona', 'pipeline', 'portfolio'] },
   { topic: 'Product frameworks', label: 'the Kano model’s feature categories', level: 2, members: ['basic expectations (must-haves)', 'performance features', 'delighters'], decoys: ['vanity features', 'legacy features', 'compliance-only features', 'bug fixes'] },
-  { topic: 'Growth metrics', label: 'the “pirate metrics” (AARRR)', level: 2, members: ['acquisition', 'activation', 'retention', 'referral', 'revenue'], decoys: ['awareness', 'adoption', 'automation', 'analytics'] },
-  { topic: 'Product frameworks', label: 'the stages of the product life cycle', level: 1, members: ['introduction', 'growth', 'maturity', 'decline'], decoys: ['pivot', 'saturation', 'relaunch', 'innovation'] },
-  { topic: 'Product frameworks', label: 'the four quadrants of the BCG growth–share matrix', level: 2, members: ['stars', 'cash cows', 'question marks', 'dogs'], decoys: ['unicorns', 'pets', 'moonshots', 'workhorses'] },
+  { topic: 'Growth metrics', label: 'the “pirate metrics” (AARRR)', level: 2, members: ['acquisition', 'activation', 'retention', 'referral', 'revenue'], decoys: ['automation', 'analytics', 'attribution', 'allocation'] },
+  { topic: 'Product frameworks', label: 'the stages of the product life cycle', level: 1, members: ['introduction', 'growth', 'maturity', 'decline'], decoys: ['pivot', 'relaunch', 'innovation', 'diversification'] },
+  { topic: 'Product frameworks', label: 'the four quadrants of the BCG growth–share matrix', level: 2, members: ['stars', 'cash cows', 'question marks', 'dogs'], decoys: ['unicorns', 'moonshots', 'workhorses', 'sleepers'] },
   { topic: 'Product frameworks', label: 'the adopter groups on the technology adoption curve', level: 2, members: ['innovators', 'early adopters', 'early majority', 'late majority', 'laggards'], decoys: ['influencers', 'skeptics', 'evangelists', 'power users'] },
 ]
 
 const SEQUENCES: Sequence[] = [
-  { topic: 'Product frameworks', label: 'the product life cycle', level: 1, items: ['introduction', 'growth', 'maturity', 'decline'], extra: ['saturation', 'relaunch'] },
+  { topic: 'Product frameworks', label: 'the product life cycle', level: 1, items: ['introduction', 'growth', 'maturity', 'decline'], extra: ['pivot', 'relaunch'] },
   { topic: 'Product discovery', label: 'the design-thinking process', level: 2, items: ['empathize', 'define', 'ideate', 'prototype', 'test'], extra: ['launch'] },
-  { topic: 'Product discovery', label: 'the Double Diamond', level: 2, items: ['discover', 'define', 'develop', 'deliver'], extra: ['measure', 'empathize'] },
-  { topic: 'Growth metrics', label: 'the AARRR funnel', level: 2, items: ['acquisition', 'activation', 'retention', 'referral', 'revenue'], extra: ['awareness'] },
+  { topic: 'Product discovery', label: 'the Double Diamond', level: 2, items: ['discover', 'define', 'develop', 'deliver'], extra: ['measure', 'validate'] },
+  { topic: 'Growth metrics', label: 'the AARRR funnel', level: 2, items: ['acquisition', 'activation', 'retention', 'referral', 'revenue'], extra: ['analytics'] },
   { topic: 'Product frameworks', label: 'the technology adoption curve', level: 3, items: ['innovators', 'early adopters', 'early majority', 'late majority', 'laggards'], extra: ['influencers'] },
-  { topic: 'Marketing frameworks', label: 'the classic customer journey', level: 1, items: ['awareness', 'consideration', 'purchase', 'retention', 'advocacy'], extra: ['acquisition'] },
+  { topic: 'Marketing frameworks', label: 'the classic customer journey', level: 1, items: ['awareness', 'consideration', 'purchase', 'retention', 'advocacy'], extra: ['forecasting'] },
 ]
 
 export const pmGens: Gen[] = [

@@ -6,8 +6,9 @@ const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap:
 const NS = { stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
 const NA = { stroke: 'var(--sc, var(--accent))', strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
 const A = { fill: 'none', stroke: 'var(--sc, var(--accent))', strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
-const T = (x: number, y: number, t: string, anchor: 'start' | 'middle' | 'end' = 'middle', size = 13) => (
-  <text x={x} y={y} textAnchor={anchor} fontSize={size} fill="currentColor" stroke="none">
+/** Text label; sizes below 11.2 are raised so figures stay readable when scaled down on a phone. `halo` paints a panel-coloured outline so the label stays clear of fills and lines. */
+const T = (x: number, y: number, t: string, anchor: 'start' | 'middle' | 'end' = 'middle', size = 13, halo = false) => (
+  <text x={x} y={y} textAnchor={anchor} fontSize={Math.max(size, 11.2)} fill="currentColor" stroke={halo ? 'var(--panel)' : 'none'} strokeWidth={halo ? 3 : undefined} strokeLinejoin="round" paintOrder={halo ? 'stroke' : undefined}>
     {t}
   </text>
 )
@@ -178,7 +179,7 @@ export const FIGURES: Record<string, { caption: string; el: ReactNode }> = {
         <path d="M60 170 V132" {...NS} /><path d="M60 132 l-5 9 m5 -9 l5 9" {...NS} />
         <path d="M260 170 V132" {...NS} /><path d="M260 132 l-5 9 m5 -9 l5 9" {...NS} />
         {T(172, 44, 'load W', 'start', 12)}{T(72, 160, 'reaction R₁', 'start', 11)}{T(248, 160, 'reaction R₂', 'end', 11)}
-        {T(160, 184, 'R₁ + R₂ = W, and moments about any point sum to zero', 'middle', 11)}
+        {T(160, 184, 'R₁ + R₂ = W; moments about any point sum to 0', 'middle', 11)}
       </svg>
     ),
   },
@@ -200,17 +201,25 @@ export const FIGURES: Record<string, { caption: string; el: ReactNode }> = {
   },
   'math-eigen': {
     caption: 'A matrix turns the unit circle into an ellipse. Its eigenvectors are the two directions that are only stretched, never turned; the eigenvalues say by how much.',
-    el: (
-      <svg viewBox="0 0 320 190" role="img" aria-label="A circle stretched into an ellipse along two eigenvector directions">
-        <circle cx="160" cy="95" r="36" fill="none" stroke="currentColor" strokeWidth="1.8" strokeDasharray="4 4" opacity="0.6" />
-        <ellipse cx="160" cy="95" rx="96" ry="34" transform="rotate(-28 160 95)" fill="var(--sc, var(--accent))" fillOpacity="0.16" {...NA} />
-        <path d="M70 143 L250 47" {...S} strokeWidth={1.5} strokeDasharray="2 5" />
-        <path d="M137 153 L183 37" {...S} strokeWidth={1.5} strokeDasharray="2 5" />
-        {T(254, 44, 'big stretch (large λ)', 'end', 11)}
-        {T(188, 176, 'small stretch', 'start', 11)}
-        {T(160, 14, 'dashed circle → ellipse', 'middle', 11)}
-      </svg>
-    ),
+    el: (() => {
+      // axis tips with open arrowheads, one pair per eigen-direction
+      const tip = (px: number, py: number, ux: number, uy: number) => `M${px - 10 * ux - 5 * uy} ${py - 10 * uy + 5 * ux} L${px} ${py} L${px - 10 * ux + 5 * uy} ${py - 10 * uy - 5 * ux}`
+      const ua = [0.882, -0.47], ub = [0.378, -0.926]
+      const A1 = [250, 47], A2 = [70, 143], B1 = [183, 37], B2 = [137, 153]
+      return (
+        <svg viewBox="0 0 320 196" role="img" aria-label="A circle stretched into an ellipse along two eigenvector directions">
+          <circle cx="160" cy="95" r="36" fill="none" stroke="currentColor" strokeWidth="1.8" strokeDasharray="4 4" opacity="0.6" />
+          <ellipse cx="160" cy="95" rx="96" ry="34" transform="rotate(-28 160 95)" fill="var(--sc, var(--accent))" fillOpacity="0.16" {...NA} />
+          <path d={`M${A2[0]} ${A2[1]} L${A1[0]} ${A1[1]}`} {...S} strokeWidth={1.6} />
+          <path d={`M${B2[0]} ${B2[1]} L${B1[0]} ${B1[1]}`} {...S} strokeWidth={1.6} />
+          <path d={`${tip(A1[0], A1[1], ua[0], ua[1])} ${tip(A2[0], A2[1], -ua[0], -ua[1])} ${tip(B1[0], B1[1], ub[0], ub[1])} ${tip(B2[0], B2[1], -ub[0], -ub[1])}`} {...S} strokeWidth={1.6} />
+          {T(252, 30, 'big stretch', 'start', 11.5, true)}{T(252, 44, '(large λ)', 'start', 11.5, true)}
+          {T(148, 176, 'small stretch', 'start', 11.5, true)}{T(148, 190, '(small λ)', 'start', 11.5, true)}
+          <path d="M72 58 L132 70" {...S} strokeWidth={1.2} opacity="0.7" />{T(12, 52, 'unit circle', 'start', 11.5)}
+          <path d="M268 112 L226 100" {...S} strokeWidth={1.2} opacity="0.7" />{T(270, 122, 'ellipse', 'start', 11.5)}
+        </svg>
+      )
+    })(),
   },
   'phys-mechanics': {
     caption: 'A free-body diagram of a block on a slope: weight pulls straight down, the surface pushes back at right angles (normal force), and friction opposes sliding along the slope.',
@@ -221,8 +230,9 @@ export const FIGURES: Record<string, { caption: string; el: ReactNode }> = {
         <path d="M163 96 V156" {...A} /><path d="M163 156 l-5 -9 m5 9 l5 -9" {...A} />
         <path d="M163 96 L146 52" {...A} /><path d="M146 52 l1 10 m-1 -10 l-8 6" {...A} />
         <path d="M163 96 L200 80" {...A} /><path d="M200 80 l-10 0 m10 0 l-6 8" {...A} />
-        {T(172, 154, 'weight mg', 'start', 11)}{T(138, 48, 'normal N', 'end', 11)}{T(204, 78, 'friction', 'start', 11)}
-        {T(60, 164, 'θ', 'start', 13)}
+        <path d="M68 170 A38 38 0 0 0 65.3 156" {...S} strokeWidth={1.6} />
+        {T(172, 154, 'weight mg', 'start', 11.5, true)}{T(138, 48, 'normal N', 'end', 11.5, true)}{T(204, 78, 'friction', 'start', 11.5, true)}
+        {T(74, 163, 'θ', 'start', 14)}
       </svg>
     ),
   },
@@ -280,7 +290,7 @@ export const FIGURES: Record<string, { caption: string; el: ReactNode }> = {
         ))}
         <path d="M120 60 V148" {...A} /><path d="M120 148 l-5 -8 m5 8 l5 -8" {...A} />
         <path d="M190 43 V58" {...S} /><path d="M190 58 l-4 -6 m4 6 l4 -6" {...S} />
-        {T(126, 112, 'ultraviolet photon', 'start', 11)}{T(196, 34, 'visible red photon', 'start', 11)}
+        {T(126, 112, 'ultraviolet photon', 'start', 11)}{T(196, 29, 'visible red photon', 'start', 11)}
         {T(18, 100, 'energy ↑', 'start', 11)}{T(160, 180, 'E = hf for each photon', 'middle', 12)}
       </svg>
     ),
@@ -368,7 +378,7 @@ export const FIGURES: Record<string, { caption: string; el: ReactNode }> = {
         <svg viewBox="0 0 320 190" role="img" aria-label="A grid of atoms with a vacancy, an interstitial atom and a substitutional atom">
           {dots}
           <circle cx={150} cy={57} r={4.5} fill="currentColor" />
-          {T(24, 176, 'dashed: vacancy', 'start', 10.5)}{T(120, 176, 'small dot: interstitial', 'start', 10.5)}{T(236, 176, 'dark: substitutional', 'start', 10.5)}
+          {T(24, 168, 'dashed: vacancy', 'start', 11.2)}{T(24, 184, 'small dot: interstitial', 'start', 11.2)}{T(176, 168, 'dark: substitutional', 'start', 11.2)}
         </svg>
       )
     })(),
@@ -385,8 +395,8 @@ export const FIGURES: Record<string, { caption: string; el: ReactNode }> = {
             {T(b.x + 42, 168, b.name, 'middle', 12)}
           </g>
         ))}
-        {T(62, 36, 'conduction band', 'middle', 9.5)}{T(62, 146, 'valence band', 'middle', 9.5)}
-        {T(160, 184, 'electrons fill the lower band; conduction needs the upper one', 'middle', 10)}
+        {T(62, 28, 'conduction', 'middle', 11.2)}{T(62, 142, 'valence', 'middle', 11.2)}
+        {T(160, 186, 'conduction needs the upper band', 'middle', 11.2)}
       </svg>
     ),
   },

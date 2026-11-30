@@ -26,10 +26,10 @@ Frame the problem, list assumptions, and test the **riskiest** one cheaply with 
 ## Watch for
 **Confirmation bias** (hearing only what supports your idea), **the loudest customer** (one big account steering the roadmap), and **solutionism** (a feature request is a clue to the problem, not the spec).`,
     quiz: [
-      ['PM discovery lesson', 1, 'A customer says, “I would definitely pay for that!” in an interview. The most reliable next step is to', 'ask for a concrete commitment such as a pilot, a deposit or an introduction', ['add it to the roadmap immediately', 'raise the price', 'stop interviewing because the idea is validated'], 'Words are cheap.', 'Commitments of time or money are real signals; compliments are not.'],
-      ['PM discovery lesson', 1, 'Interview questions give better evidence when they ask about', 'what the person actually did the last time the problem occurred', ['what they would do in the future', 'which features they want', 'what they think of your mockup'], 'Past behavior beats predictions.', 'People describe history more accurately than they forecast.'],
-      ['PM discovery lesson', 1, 'Warehouse staff keep a paper checklist next to a new scanner. For discovery, this is', 'a workaround that points to an unmet job', ['proof of poor training only', 'a reason to stop the interview', 'irrelevant detail'], 'What are they doing instead?', 'Workarounds show where the product falls short of the real job.'],
-      ['PM discovery lesson', 1, 'Why is “jobs to be done” more useful than a feature list?', 'it keeps focus on the progress the customer wants, which allows many solutions', ['it lists every competitor', 'it replaces research', 'it guarantees product-market fit'], 'Think of the shelf, not the drill.', 'The job stays stable while solutions change.'],
+      ['PM discovery lesson', 1, 'In an interview a customer says “I’d definitely pay for that!” The most reliable next step is to', 'ask for a commitment: a pilot, a deposit or an intro', ['add it to the roadmap right away', 'raise the price while enthusiasm is high', 'conclude the idea is validated and stop interviewing'], 'Words are cheap.', 'Commitments of time or money are signal; compliments are noise.'],
+      ['PM discovery lesson', 1, 'Which interview question gives the most reliable evidence?', '“Tell me about the last time this problem came up.”', ['“Would you use a tool that did this?”', '“Which features would you want to see on the roadmap?”', '“How much would you pay for this mockup?”'], 'Past behavior beats predictions.', 'People describe history more accurately than they forecast their future.'],
+      ['PM discovery lesson', 2, 'Warehouse staff keep a paper checklist beside a new scanner. For discovery, this is', 'a workaround that points to an unmet job', ['proof the staff need more training', 'noise to ignore, since the scanner works', 'a sign the product has found fit'], 'What are they doing instead?', 'Workarounds show where the product falls short of the real job.'],
+      ['PM discovery lesson', 3, 'Your biggest customer demands a custom report feature. Using jobs to be done, your first move is to', 'ask what job the report serves and who else has it', ['build it, since the largest account decides', 'refuse it, since custom work never pays', 'add it to the roadmap and ask for a longer contract'], 'A request is a clue, not a spec.', 'Understanding the job separates a one-off from a pattern, and avoids the loudest-customer trap.'],
     ],
   }),
   lesson({
@@ -59,10 +59,10 @@ The **4 Ps** (product, price, place, promotion) must all say the same thing. A p
 ## Messaging vs. positioning
 Positioning is the strategy; messaging is the words you use for each audience (an IT admin cares about manageability; a store associate about speed).`,
     quiz: [
-      ['PM positioning lesson', 1, 'Which segmentation basis is usually most useful for product decisions?', 'the customer’s needs or the job they are trying to get done', ['age of the buyer', 'color preference', 'the sales rep’s opinion'], 'Think about what differs in behavior.', 'Needs-based segments predict what people will value.'],
-      ['PM positioning lesson', 1, 'A team sells to hospitals, warehouses and gyms with one identical pitch. The main problem is', 'no clear target or positioning for any specific segment', ['the price is too low', 'too few features', 'too many customers'], 'Who is it for?', 'A product for everyone is positioned for no one.'],
-      ['PM positioning lesson', 1, 'For many B2B tools, the “competitive alternative” in a positioning statement is often', 'a spreadsheet or doing nothing', ['only the largest rival', 'a future product', 'the same product at a higher price'], 'What do customers do today?', 'Status quo is the biggest competitor.'],
-      ['PM positioning lesson', 1, 'A luxury-priced product sold only through discount outlets shows a failure to align', 'the four Ps', ['the SWOT analysis', 'the balance sheet', 'the org chart'], 'Product, price, place, promotion.', 'Mixed signals weaken positioning.'],
+      ['PM positioning lesson', 1, 'Which basis for segmenting customers usually predicts behavior best?', 'the job or need they want done', ['the buyer’s age bracket', 'the region of the buyer’s head office', 'the sales rep’s opinion'], 'What differs in what they value?', 'Needs-based segments predict what people will pay for; demographics are usually weakest.'],
+      ['PM positioning lesson', 1, 'A team pitches the same message to hospitals, warehouses and gyms. The core problem is', 'no clear target segment for the message', ['the price is too low', 'there are too few features in the product', 'too many customers want it'], 'Who is it for?', 'A product for everyone is positioned for no one.'],
+      ['PM positioning lesson', 2, 'For a B2B inventory tool, the real competitive alternative in a positioning statement is often', 'a spreadsheet, or doing nothing', ['the largest rival’s flagship product', 'a product that does not exist yet', 'the same tool at a higher price'], 'What do customers do today?', 'The status quo is the biggest competitor.'],
+      ['PM positioning lesson', 3, 'A rugged, premium-priced scanner is sold through discount electronics chains with heavy coupons. This breaks', 'the fit among the four Ps: place contradicts product', ['the SWOT, since weaknesses are missing', 'the balance sheet, since assets exceed debt', 'the org chart, since channels report to sales leaders'], 'Product, price, place, promotion.', 'Mixed signals weaken positioning.'],
     ],
   }),
   lesson({
@@ -91,10 +91,10 @@ Positioning is the strategy; messaging is the words you use for each audience (a
 ## Learning your price
 Ask **Van Westendorp**-style questions (too cheap, a bargain, getting expensive, too expensive) or run conjoint studies; watch how conversion changes with tests, not just opinions.`,
     quiz: [
-      ['PM pricing lesson', 2, 'A device saves each customer roughly \\$50,000 a year, yet the team prices it at cost plus 20 percent. The likely mistake is', 'ignoring value-based pricing and leaving money on the table', ['pricing too high', 'using too many tiers', 'not discounting enough'], 'What is it worth to them?', 'Value-based pricing captures part of the benefit delivered.'],
-      ['PM pricing lesson', 2, 'A company adds a mid-sized plan priced barely below its large plan and large-plan sales rise. This illustrates', 'the decoy effect', ['price skimming', 'cost-plus pricing', 'channel conflict'], 'The third option changes the comparison.', 'The inferior option makes the target look like a better deal.'],
-      ['PM pricing lesson', 2, 'A printer sold near cost with high-margin label rolls follows the', 'razor-and-blades model', ['freemium model', 'penetration model with no profit', 'cost-plus model'], 'Think about where the profit is.', 'Consumables earn the margin.'],
-      ['PM pricing lesson', 2, 'Why is persistent discounting risky?', 'it trains customers to wait for deals and erodes perceived value', ['it always raises volume', 'it improves margins', 'it ends competition'], 'What do buyers learn?', 'Prices become anchored low.'],
+      ['PM pricing lesson', 2, 'A device saves each customer about 50,000 dollars a year, yet the team charges cost plus 20 percent. The likely mistake is', 'ignoring value, leaving money on the table', ['pricing too high for what the market will bear', 'offering too many tiers', 'not discounting enough'], 'What is it worth to them?', 'Value-based pricing captures a share of the benefit delivered.'],
+      ['PM pricing lesson', 2, 'A firm adds a mid-size plan priced just below its large plan, and large-plan sales rise. This is', 'the decoy effect', ['price skimming', 'cost-plus pricing', 'channel conflict'], 'The third option changes the comparison.', 'The inferior option makes the target look like a bargain.'],
+      ['PM pricing lesson', 2, 'A printer maker sells printers near cost and earns its profit on ink. What is the main risk of that model?', 'cheap third-party ink breaks the profit engine', ['printers become too expensive for any buyer', 'ink demand falls because printers last forever', 'competitors cannot copy the model'], 'Where does the margin sit?', 'Razor-and-blades depends on locking in the consumable; if buyers can substitute it, the subsidy on the device is lost.'],
+      ['PM pricing lesson', 3, 'A company discounts every quarter to hit targets. After a year, customers most likely', 'wait for discounts; list price loses meaning', ['pay list price, since discounts build loyalty', 'buy more at list price, since scarcity returns', 'ignore price entirely'], 'What do buyers learn?', 'Discounting is easy to start and hard to stop; it trains customers to wait.'],
     ],
   }),
   lesson({
@@ -123,10 +123,10 @@ Randomize, decide your **success metric before** you look, run to a **pre-set sa
 
 ! Pair every growth metric with a guardrail: if conversion goes up but refunds also go up, you've learned nothing.`,
     quiz: [
-      ['PM metrics lesson', 2, 'A retention curve that flattens at 40 percent suggests', 'a core group of customers finds lasting value', ['the product has failed', 'marketing is too expensive', 'the sample is too small'], 'Does it keep falling to zero?', 'A flat tail signals product-market fit within a segment.'],
-      ['PM metrics lesson', 2, 'Quarterly revenue is best described as', 'a lagging indicator', ['a leading indicator', 'a vanity metric always', 'an input metric'], 'It reports what already happened.', 'Leading indicators predict it.'],
-      ['PM metrics lesson', 2, 'A team stops an A/B test the first time the variant looks ahead. The risk is', 'a false winner from peeking at an unfinished sample', ['too much precision', 'no effect on results', 'a lower guardrail'], 'Decide the stopping rule in advance.', 'Early peeks inflate false positives.'],
-      ['PM metrics lesson', 2, 'Support tickets closed per agent becomes a target and agents start closing tickets prematurely. This is', 'Goodhart’s law', ['survivorship bias', 'the decoy effect', 'the Hawthorne effect'], 'The measure turned into a goal.', 'It stopped measuring good support.'],
+      ['PM metrics lesson', 2, 'A retention curve flattens at 40 percent instead of falling to zero. This suggests', 'a core group finds lasting value', ['the product has failed with every customer', 'marketing is too expensive', 'the sample is too small'], 'Does it keep falling?', 'A flat tail signals product-market fit within a segment.'],
+      ['PM metrics lesson', 2, 'Quarterly revenue is best described as', 'a lagging indicator: it reports the past', ['a leading indicator: it predicts next quarter', 'a vanity metric, since it ignores profit', 'an input metric a team moves directly'], 'It reports the past.', 'Leading indicators such as activations predict it.'],
+      ['PM metrics lesson', 2, 'Sign-ups rose 30 percent but weekly active teams are flat. The best reading is', 'acquisition is up while activation or retention is leaking', ['the product is succeeding, since sign-ups are the North Star', 'the metric is lagging and should be ignored', 'cohort analysis is meaningless here'], 'Where in the AARRR funnel does the number stall?', 'Sign-ups are a vanity metric on their own; activity and retention show whether value is delivered.'],
+      ['PM metrics lesson', 3, 'Agents are paid per support ticket closed, and many tickets are closed too early. This is', 'Goodhart’s law: the measure became the target', ['survivorship bias: only solved tickets were counted', 'the decoy effect: a worse option helped the target look better', 'the Hawthorne effect: people act differently when watched'], 'The measure turned into a goal.', 'Pair every metric with a guardrail such as reopen rates.'],
     ],
   }),
   lesson({
@@ -158,10 +158,10 @@ Scoring ranks options; strategy decides which options are even allowed. Tie each
 ## Saying no
 Be specific, kind and transparent: "Not now, and here's what would change my mind." Keep a visible parking lot.`,
     quiz: [
-      ['PM prioritization lesson', 2, 'In RICE, a feature with huge potential reach but very low confidence is best handled by', 'running a cheap experiment to raise confidence before investing', ['building it immediately', 'dropping it permanently', 'doubling the impact score'], 'What would reduce the uncertainty?', 'Confidence is in the denominator’s favor only when evidence exists.'],
-      ['PM prioritization lesson', 2, 'In the Kano model, a missing “must-have” feature causes', 'strong dissatisfaction, while its presence is barely noticed', ['delight when present', 'no reaction either way', 'higher prices'], 'Think of brakes in a car.', 'Basics are taken for granted until absent.'],
-      ['PM prioritization lesson', 2, 'The “W” in MoSCoW stands for', 'won’t have this time', ['will build later always', 'wish list', 'work in progress'], 'Scope is also about exclusions.', 'It marks items explicitly out of this release.'],
-      ['PM prioritization lesson', 2, 'The most important reason to state opportunity cost out loud is that it', 'makes the trade-off of choosing one project over another visible', ['lowers development cost', 'speeds up hiring', 'guarantees ROI'], 'What are we giving up?', 'Every yes is a no to something else.'],
+      ['PM prioritization lesson', 2, 'A feature has huge potential reach but very low confidence. In RICE the best response is', 'run a cheap experiment to raise confidence first', ['build it immediately, since reach dominates the score', 'drop it permanently, since the score is low', 'double the impact estimate to compensate'], 'What would reduce the uncertainty?', 'Confidence multiplies the score, so low confidence discounts it; effort is the denominator. A cheap experiment raises confidence before you spend the effort.'],
+      ['PM prioritization lesson', 2, 'In the Kano model, a missing must-have feature causes', 'strong dissatisfaction; its presence barely registers', ['delight when present, mild annoyance when it is absent', 'no reaction either way, since it is basic', 'a higher willingness to pay'], 'Think of brakes in a car.', 'Basics are taken for granted until absent.'],
+      ['PM prioritization lesson', 2, 'Two features score alike in RICE, but one saves a seasonal revenue window that closes in six weeks. Which idea breaks the tie?', 'cost of delay: the price of each week', ['MoSCoW: label both as Could', 'Kano: delighters always come first', 'span of control: limit the team’s size'], 'When does the value expire?', 'Cost of delay captures timing, which RICE ignores.'],
+      ['PM prioritization lesson', 3, 'A roadmap committee adds a requested feature without removing anything, though the team is at capacity. Opportunity cost says', 'something planned slips; the trade should be named', ['nothing, since the work is free once agreed', 'the new feature is necessarily more valuable than the rest', 'the team’s capacity will rise to meet it'], 'What are we giving up?', 'Every yes spends the best alternative given up; make it explicit in the room.'],
     ],
   }),
   lesson({
@@ -191,10 +191,10 @@ The **BCG matrix** maps a portfolio: **stars** (high growth, high share), **cash
 ## Disruption
 Clayton Christensen: simple, cheaper offerings start at the low end or in a new market, improve, and eventually take the mainstream from incumbents who kept serving their best customers.`,
     quiz: [
-      ['PM adoption lesson', 2, 'To cross the chasm, Moore recommends first dominating', 'one specific beachhead niche with a complete solution', ['every segment at once', 'the lowest price tier', 'the largest competitor’s customers only'], 'Pragmatists want references.', 'A focused niche creates proof for the mainstream.'],
-      ['PM adoption lesson', 2, 'Compared with early adopters, the early majority mainly want', 'proven results, references and a complete whole product', ['the newest technology', 'maximum customization', 'the lowest price'], 'They are pragmatists.', 'Risk reduction beats novelty.'],
-      ['PM adoption lesson', 2, 'A “cash cow” in the BCG matrix is a product with', 'high market share in a slow-growing market', ['low share in a fast market', 'low share in a slow market', 'high share in a fast market'], 'It generates profits to fund others.', 'A cash cow earns steady cash in a mature market, which funds stars and question marks.'],
-      ['PM adoption lesson', 2, 'Christensen’s disruption pattern typically begins', 'at the low end or in a new market that incumbents ignore', ['with the incumbents’ best customers', 'with regulation', 'with a price war by the leader'], 'Why do incumbents miss it?', 'The new offering looks “not good enough” at first.'],
+      ['PM adoption lesson', 2, 'To cross the chasm, Moore recommends first dominating', 'one niche with a complete solution', ['every segment at once with a basic product', 'the lowest price tier of the market', 'the largest rival’s existing customers'], 'Pragmatists want references.', 'A focused niche creates proof for the mainstream.'],
+      ['PM adoption lesson', 2, 'Compared with early adopters, the early majority mainly want', 'proven results, references and a whole product', ['the newest technology available on the market', 'maximum customization of every feature', 'the lowest price on the market'], 'They are pragmatists.', 'Risk reduction beats novelty.'],
+      ['PM adoption lesson', 2, 'A BCG matrix shows a product with 40 percent market share in a market growing 2 percent a year. It is a', 'cash cow: steady cash that funds the others', ['star: high growth that needs heavy investment', 'question mark: low share in a fast market', 'dog: low share in a slow market'], 'High share, slow growth.', 'Mature leaders earn cash that is invested elsewhere.'],
+      ['PM adoption lesson', 3, 'A cheap, simple tool wins small customers incumbents ignore and then improves every year. Christensen would call this', 'disruption from the low end', ['sustaining innovation by the leader', 'a blue-ocean launch by the incumbent', 'penetration pricing by the leader'], 'Why do incumbents miss it?', 'The offering looks “not good enough” until it is.'],
     ],
   }),
   lesson({
@@ -222,10 +222,10 @@ Clayton Christensen: simple, cheaper offerings start at the low end or in a new 
 
 ! A launch is the start of learning, not the end of building. Track activation and early retention, not just announcements.`,
     quiz: [
-      ['PM go-to-market lesson', 2, 'A hardware maker starts selling directly online at lower prices than its resellers charge. The main risk is', 'channel conflict that could drive partners away', ['too little demand', 'higher CAC for resellers only', 'a lower North Star metric'], 'Whose customers are they?', 'Partners may stop promoting the product.'],
-      ['PM go-to-market lesson', 2, 'A first small deployment in one warehouse, followed by growth across the company, is', 'a land-and-expand motion', ['penetration pricing', 'a decoy strategy', 'price skimming'], 'Start small, then grow.', 'Usage and trust drive expansion.'],
-      ['PM go-to-market lesson', 2, 'Why do buyers of devices often prefer solutions over boxes?', 'they care about outcomes such as accuracy and speed, not specifications alone', ['solutions are always cheaper', 'devices never need software', 'boxes cannot be sold'], 'What job are they hiring it for?', 'Software and services complete the outcome.'],
-      ['PM go-to-market lesson', 2, 'Which is part of a sound launch plan?', 'enablement so sales and partners can explain the value', ['a surprise to the field team', 'launching before pricing is set', 'ignoring feedback'], 'Who has to carry the message?', 'Enablement turns strategy into action.'],
+      ['PM go-to-market lesson', 2, 'A hardware maker starts selling online at prices below its resellers’. The main risk is', 'channel conflict that drives partners away', ['too little demand online', 'a higher customer acquisition cost for resellers only', 'a lower North Star metric'], 'Whose customers are they?', 'Partners lose margin and visibility and may drop the product.'],
+      ['PM go-to-market lesson', 2, 'One warehouse deploys first, then the customer rolls out company-wide over a year. This is', 'a land-and-expand motion', ['penetration pricing to win share', 'a decoy strategy', 'price skimming'], 'Start small, then grow.', 'Usage and trust drive expansion.'],
+      ['PM go-to-market lesson', 2, 'Why do buyers of rugged devices often prefer a solution to a box?', 'they buy outcomes like accuracy and speed', ['solutions are always cheaper than devices alone', 'devices never need any software', 'boxes cannot be sold through channels'], 'What job are they hiring it for?', 'Outcomes, not specifications, justify the purchase.'],
+      ['PM go-to-market lesson', 3, 'A launch plan has strong messaging but no training for resellers. The likeliest result is', 'partners cannot explain the value to buyers', ['resellers discover the value by themselves', 'sales rise because demand is already pre-created', 'channel conflict disappears'], 'Who has to carry the message?', 'Enablement turns strategy into action.'],
     ],
   }),
   lesson({
@@ -258,10 +258,10 @@ If users or sellers can easily use several platforms (**multi-homing**), network
 ## Strategic questions
 What gets better with each customer? What would take a rival years, not months, to replicate? Where could we be disintermediated?`,
     quiz: [
-      ['PM platforms lesson', 3, 'A new marketplace has no sellers and no buyers. A standard way to start is to', 'focus on one narrow side or niche and seed it first', ['launch in every city at once', 'cut prices to zero on both sides', 'wait for organic growth'], 'Chicken-and-egg problem.', 'Concentrating supply or demand makes the first side valuable.'],
-      ['PM platforms lesson', 3, 'Which is most likely to be a durable moat?', 'high switching costs combined with a network effect', ['a feature a rival can build in one quarter', 'a larger ad budget', 'a well-designed logo'], 'Hard to replicate.', 'Customers and partners are locked in by use.'],
-      ['PM platforms lesson', 3, 'Multi-homing weakens network effects because', 'users can easily participate in several competing networks', ['users forget passwords', 'networks stop growing', 'data becomes private'], 'Switching is trivial.', 'Loyalty to any one network is low.'],
-      ['PM platforms lesson', 3, 'A data network effect means', 'more usage generates data that improves the product for everyone', ['more engineers join', 'users pay more', 'the app becomes slower'], 'Think recommendations.', 'The product learns from users.'],
+      ['PM platforms lesson', 2, 'A new marketplace has no sellers and no buyers. A standard way to start is to', 'seed one side in one narrow niche first', ['launch in every city at once to build buzz', 'make both sides free and wait for growth', 'copy the largest marketplace feature for feature'], 'The cold-start problem.', 'Concentrating supply or demand makes the first side valuable.'],
+      ['PM platforms lesson', 2, 'Which advantage is most likely to be a durable moat?', 'high switching costs plus a network effect', ['a feature a rival can build within a single quarter', 'a larger advertising budget', 'a nicer logo and tagline'], 'Hard to replicate.', 'Customers and partners are locked in by use.'],
+      ['PM platforms lesson', 3, 'Drivers work for several ride apps at once and riders compare them. What weakens the apps’ network effects?', 'multi-homing: loyalty to any one network is low', ['data effects: more rides always improve the product', 'switching costs: leaving any one app is expensive', 'ecosystem lock-in from third-party accessories'], 'How hard is it to use a rival too?', 'When participants can easily use several platforms, no one network locks them in.'],
+      ['PM platforms lesson', 3, 'A navigation app predicts traffic better as more drivers use it. This is', 'a data network effect: usage improves the product', ['a direct network effect: each user messages other users', 'a two-sided effect: drivers attract sellers', 'an ecosystem effect: accessories lock in users'], 'The product learns from users.', 'More use produces more data, which improves predictions for everyone.'],
     ],
   }),
 ]
@@ -297,10 +297,10 @@ Research from Google's Project Aristotle found the top factor was **psychologica
 ## What leaders can do
 Set a clear purpose, make roles explicit (a **RACI** helps), protect time for retrospectives, and model asking for help.`,
     quiz: [
-      ['Org teams lesson', 1, 'A newly formed team argues openly about who decides what. According to Tuckman this is', 'storming, a normal stage that needs clear roles and norms', ['performing', 'adjourning', 'a sign the team must be disbanded'], 'Conflict over roles.', 'Handle it by clarifying decision rights.'],
-      ['Org teams lesson', 1, 'Google’s Project Aristotle found the strongest predictor of team effectiveness was', 'psychological safety', ['the highest average IQ', 'team size alone', 'a charismatic manager'], 'Can people speak up?', 'Members who feel safe share ideas and errors.'],
-      ['Org teams lesson', 1, 'Why do large teams slow down?', 'communication paths grow faster than headcount', ['people forget their goals', 'meetings become shorter', 'roles disappear'], 'Count the connections.', 'Coordination overhead rises quickly.'],
-      ['Org teams lesson', 1, 'A RACI chart helps a team mainly by', 'making roles and decision rights explicit', ['setting salaries', 'choosing a technology', 'replacing meetings'], 'Who is accountable?', 'Clarity reduces storming and loafing.'],
+      ['Org teams lesson', 1, 'A new team argues openly about who decides what. According to Tuckman this is', 'storming, normal and fixed by clear roles', ['performing, since debate means high autonomy', 'adjourning, since the group is ending', 'a sign the team should be disbanded'], 'Conflict over roles.', 'Skipping storming rarely works; managing it does.'],
+      ['Org teams lesson', 1, 'Google’s Project Aristotle found the strongest predictor of team effectiveness was', 'psychological safety', ['the highest average IQ', 'having a charismatic manager', 'a larger team with more skills'], 'Can people speak up?', 'Members who feel safe share ideas and errors.'],
+      ['Org teams lesson', 2, 'Communication paths in a team of n people number n times (n minus 1) over 2. A team grows from 5 to 10 people. Pairs go from', '10 to 45', ['10 to 20', '5 to 10', '10 to 90'], 'Compute both.', '5 times 4 over 2 is 10; 10 times 9 over 2 is 45.'],
+      ['Org teams lesson', 3, 'Two members each assume the other approves decisions, and nothing gets decided. A RACI chart helps by', 'naming one accountable owner per decision', ['setting each person’s salary band', 'choosing the technology stack for the team', 'replacing the team’s meetings'], 'Who is accountable?', 'Clear decision rights reduce storming and social loafing.'],
     ],
   }),
   lesson({
@@ -326,10 +326,10 @@ Problems surface early; people learn faster; diverse views get heard; and **grou
 ## Watch for
 A silent room is not agreement. Look for signals: few questions, the same voices, bad news arriving late, decisions being relitigated in hallways.`,
     quiz: [
-      ['Org safety lesson', 1, 'Edmondson’s hospital study surprisingly found that the best teams', 'reported more errors', ['made far more errors', 'had no errors at all', 'never discussed errors'], 'Reporting versus making.', 'Safety made mistakes visible, enabling learning.'],
-      ['Org safety lesson', 1, 'A meeting goes silent after the VP asks, “Any objections?” The best interpretation is', 'silence may reflect low safety rather than agreement', ['everyone agrees', 'the plan is perfect', 'the meeting should end immediately'], 'What is the cost of speaking up?', 'Invite input differently, such as one-on-one or written first.'],
-      ['Org safety lesson', 1, 'A leader responds to bad news with “Thanks for telling me; let’s fix it.” This mainly', 'teaches the team that it is safe to surface problems', ['encourages mistakes', 'lowers standards', 'removes accountability'], 'The first reaction sets the norm.', 'People repeat what is rewarded.'],
-      ['Org safety lesson', 1, 'A team with high standards and low safety is in the', 'anxiety zone', ['learning zone', 'comfort zone', 'apathy zone only'], 'Pressure without trust.', 'The learning zone needs both.'],
+      ['Org safety lesson', 1, 'Edmondson’s hospital study surprised people because the best teams', 'reported more errors, since they felt safe', ['made far more errors than the others', 'had no errors at all', 'hid their errors better than the other teams'], 'Reporting versus making.', 'Safety made mistakes visible, which enabled learning.'],
+      ['Org safety lesson', 1, 'A VP asks “any objections?” and the room goes silent. The best interpretation is', 'silence may mean low safety, not agreement', ['everyone agrees with the plan', 'the plan is flawless', 'the meeting should close as there is no debate'], 'What is the cost of speaking up?', 'Invite input differently, such as written first or one-on-one.'],
+      ['Org safety lesson', 2, 'An engineer reports a bug she caused. The leader says “thanks for telling me; let’s fix it.” This mainly', 'shows the team that surfacing problems is safe', ['encourages people to make more careless mistakes', 'lowers the team’s standards', 'removes individual accountability'], 'The first reaction sets the norm.', 'People repeat what is rewarded.'],
+      ['Org safety lesson', 3, 'A team is demanding but has little trust, so people hide problems and avoid risk. In Edmondson’s grid this is', 'the anxiety zone', ['the learning zone', 'the comfort zone', 'the apathy zone'], 'Pressure without trust.', 'The learning zone needs both high standards and high safety.'],
     ],
   }),
   lesson({
@@ -361,10 +361,10 @@ A silent room is not agreement. Look for signals: few questions, the same voices
 ## Teams vs. crowds
 Teams add **collaboration** (coordination, shared context) but lose independence; the best designs get both: independent thinking first, collaborative synthesis second.`,
     quiz: [
-      ['Org wisdom lesson', 2, 'Which is NOT one of Surowiecki’s conditions for a wise crowd?', 'consensus before anyone speaks', ['diversity of opinion', 'independence', 'aggregation'], 'Think about what harms independence.', 'Early consensus is a failure mode.'],
-      ['Org wisdom lesson', 2, 'The most effective way to preserve independence in a planning meeting is to', 'have everyone write down estimates before discussing', ['let the senior person speak first', 'poll the room by show of hands', 'avoid collecting estimates'], 'Silence first, talk second.', 'Early anchoring ruins independent estimates.'],
-      ['Org wisdom lesson', 2, 'Reviewers each see earlier reviewers approve a design and approve it themselves despite private doubts. This is', 'an information cascade', ['wise-crowd aggregation', 'the Hawthorne effect', 'diversification'], 'People copy the crowd.', 'Their private information is discarded.'],
-      ['Org wisdom lesson', 2, 'A pre-mortem helps combat groupthink because it', 'gives people permission to voice doubts by imagining failure', ['removes all risk', 'makes meetings shorter', 'replaces the plan'], 'Imagine it failed.', 'It legitimizes dissent.'],
+      ['Org wisdom lesson', 2, 'Which is NOT one of Surowiecki’s conditions for a wise crowd?', 'a consensus reached up front', ['diversity of opinion', 'independence of judgment', 'a way to aggregate judgments'], 'What harms independence?', 'Early consensus is a failure mode.'],
+      ['Org wisdom lesson', 2, 'To preserve independence in a planning meeting, the best approach is to', 'everyone writes estimates before anyone speaks', ['let the senior person set the tone first and then discuss', 'poll the room by show of hands', 'skip estimates and discuss freely'], 'Silence first, talk second.', 'Early anchoring ruins independent estimates.'],
+      ['Org wisdom lesson', 2, 'Four reviewers each see earlier reviewers approve a design and all approve despite private doubts. This is', 'an information cascade', ['wise-crowd aggregation', 'the Hawthorne effect', 'diversification'], 'People copy the crowd.', 'Private information is discarded.'],
+      ['Org wisdom lesson', 3, 'Ten people privately estimate a project’s duration; their average is 14 weeks, while the manager’s first guess was 8. Why average first?', 'independent errors cancel, so the average beats most', ['managers’ guesses are always biased low', 'averaging removes all uncertainty from the estimate', 'it saves time in meetings'], 'Galton’s ox.', 'When judgments are independent and diverse, errors point in different directions and offset.'],
     ],
   }),
   lesson({
@@ -392,10 +392,10 @@ Motivation = the belief that effort leads to performance (**expectancy**) × per
 ## Practical moves
 Provide clear goals, meaningful feedback, real choice over how to work, a path to improve, and a reason the work matters. Pay fairly and move on.`,
     quiz: [
-      ['Org motivation lesson', 2, 'According to Herzberg, raising everyone’s salary will most likely', 'reduce dissatisfaction without necessarily increasing motivation', ['permanently raise engagement', 'decrease satisfaction', 'make people want harder problems'], 'Pay is a hygiene factor.', 'Motivators are achievement, recognition and growth.'],
-      ['Org motivation lesson', 2, 'A manager who assumes “people avoid responsibility” and monitors every task is applying', 'Theory X', ['Theory Y', 'servant leadership', 'self-determination theory'], 'What are the assumptions?', 'It tends to create the very behavior it expects.'],
-      ['Org motivation lesson', 2, 'Pink’s three drivers for knowledge workers are', 'autonomy, mastery and purpose', ['pay, status and security', 'rules, rewards and punishment', 'fear, comfort and routine'], 'Intrinsic motivation.', 'They matter once fair pay is covered.'],
-      ['Org motivation lesson', 2, 'In expectancy theory, motivation collapses if', 'people believe effort will not lead to rewards they value', ['pay is paid on time', 'goals are clear', 'feedback is frequent'], 'Any link at zero kills it.', 'Effort, performance and reward must connect.'],
+      ['Org motivation lesson', 2, 'According to Herzberg, a company-wide raise will most likely', 'reduce dissatisfaction, not raise motivation', ['raise engagement for years', 'lower satisfaction by changing expectations', 'make people choose harder problems'], 'Pay is a hygiene factor.', 'Motivators are achievement, recognition and growth.'],
+      ['Org motivation lesson', 2, 'A manager assumes people avoid work and checks every task. This is', 'Theory X, which creates the behavior it expects', ['Theory Y, since it assumes responsibility', 'servant leadership, since it supports staff', 'self-determination theory, since it builds autonomy'], 'What are the assumptions?', 'Beliefs about people tend to become self-fulfilling.'],
+      ['Org motivation lesson', 2, 'A salesperson believes quota is reachable but that bonuses go to favorites. In Vroom’s theory motivation falls because', 'instrumentality is low: performance brings no reward', ['expectancy is low: effort does not lead to performance', 'valence is low: she does not value the bonus', 'hygiene factors are missing'], 'Which link in the chain is broken?', 'Motivation is expectancy times instrumentality times valence; any zero collapses it.'],
+      ['Org motivation lesson', 3, 'A company adds large cash prizes for creative ideas, and idea quality drops. Which concept explains this?', 'extrinsic rewards can crowd out intrinsic drive', ['hygiene factors prevent dissatisfaction', 'pay is the main motivator of all knowledge work', 'Theory X raises voluntary effort'], 'Autonomy, mastery, purpose.', 'For creative work, big external rewards can reduce interest in the task itself.'],
     ],
   }),
   lesson({
@@ -426,10 +426,10 @@ Set direction, create clarity of roles, give specific feedback, ask better quest
 ## Pitfalls
 **Micromanagement** (unwarranted directing), **abdication** (delegating without support), and **mismatched speed**: coaching an expert like a novice, or delegating to a novice like an expert.`,
     quiz: [
-      ['Org leadership lesson', 2, 'A new hire is eager but has never done the task. Situational leadership suggests', 'directing: clear instructions and close guidance', ['delegating fully', 'supporting only', 'staying silent'], 'High commitment, low competence.', 'Experience and confidence determine style.'],
-      ['Org leadership lesson', 2, 'A leader inspires the team with a compelling picture of why the change matters and develops each person. This is', 'transformational leadership', ['transactional leadership', 'laissez-faire leadership', 'Theory X'], 'Vision and development.', 'Contrast with reward-and-correction.'],
-      ['Org leadership lesson', 2, 'A product manager with no formal authority over engineering gets alignment mainly through', 'clarity, evidence, relationships and shared goals', ['issuing orders', 'withholding information', 'controlling budgets'], 'Lead without authority.', 'Influence replaces command.'],
-      ['Org leadership lesson', 2, 'Delegating a critical task to an inexperienced person with no support is', 'abdication, not delegation', ['servant leadership', 'coaching', 'a pre-mortem'], 'Delegation needs capability and support.', 'Match style to competence.'],
+      ['Org leadership lesson', 2, 'A new hire is eager but has never done the task. Situational leadership suggests', 'directing: clear instructions and guidance', ['delegating: full freedom and no check-ins', 'supporting: listen and let her decide', 'coaching: encouragement without instruction'], 'High commitment, low competence.', 'Experience and confidence determine the right style.'],
+      ['Org leadership lesson', 2, 'A leader inspires with a vision of why change matters and develops each person individually. This is', 'transformational leadership', ['transactional leadership: rewards for targets', 'laissez-faire leadership', 'Theory X management'], 'Vision and development.', 'Contrast with reward-and-correction.'],
+      ['Org leadership lesson', 2, 'A product manager needs engineering to move a date but has no formal authority. The most durable approach is', 'evidence, clear goals and earned relationships', ['escalating to the VP at the first disagreement', 'withholding roadmap details to keep control', 'controlling the budget to force a decision'], 'Lead without authority.', 'Influence replaces command.'],
+      ['Org leadership lesson', 3, 'A leader hands a critical, unfamiliar task to a junior engineer with no support and disappears. This is', 'abdication: delegation needs capability and support', ['servant leadership: removing obstacles for the team', 'coaching: explaining and encouraging throughout', 'empowerment: trusting people with stretch work'], 'Match style to competence.', 'Delegating to a novice like an expert is a classic pitfall.'],
     ],
   }),
   lesson({
@@ -445,7 +445,7 @@ Set direction, create clarity of roles, give specific feedback, ask better quest
 - **Availability:** judging by vivid examples instead of base rates.
 - **Survivorship bias:** studying only winners.
 - **Fundamental attribution error:** blaming character for others' mistakes, circumstance for your own.
-- **Dunning–Kruger:** low skill with high confidence.
+- **Dunning–Kruger:** low skill with high confidence (popular, but the effect is contested).
 
 ! You can't remove biases by knowing them; you design decisions so that they can't dominate.
 
@@ -461,10 +461,10 @@ Set direction, create clarity of roles, give specific feedback, ask better quest
 ## Hanlon's razor and Chesterton's fence
 Don't attribute to malice what stupidity explains; don't remove a rule before you know why it exists.`,
     quiz: [
-      ['Org decisions lesson', 2, 'A project plan assumes six weeks, though similar projects usually took ten. The remedy is to', 'use the outside view of how similar projects went', ['trust the team’s enthusiasm', 'add more optimism', 'shorten the plan'], 'Base rates.', 'This counters the planning fallacy.'],
-      ['Org decisions lesson', 2, 'A reversible, low-stakes decision should usually be made', 'quickly, by one person or a small group', ['slowly by a committee', 'never', 'only after a full pre-mortem'], 'Two-way door.', 'Speed matters more than perfection.'],
-      ['Org decisions lesson', 2, 'A good decision with a bad outcome shows the importance of', 'separating decision quality from outcome luck', ['blaming the decision-maker', 'never taking risks', 'avoiding process'], 'Results are noisy.', 'Judge by information and reasoning at the time.'],
-      ['Org decisions lesson', 2, 'A team keeps funding a failing project because “we have already spent so much.” This is', 'the sunk-cost fallacy', ['survivorship bias', 'the Dunning–Kruger effect', 'a pre-mortem'], 'Past spending cannot be recovered.', 'Only future costs and benefits matter.'],
+      ['Org decisions lesson', 2, 'A plan says six weeks; similar past projects took ten. The best remedy is', 'the outside view: how similar projects went', ['trust the team’s enthusiasm and keep six weeks', 'add optimism buffers to the best case', 'shorten the plan to create urgency'], 'Base rates.', 'This counters the planning fallacy.'],
+      ['Org decisions lesson', 2, 'A reversible, low-stakes decision should usually be made', 'quickly, by one person or a small team', ['slowly, by a large committee', 'only after a full pre-mortem', 'by deferring until all the data arrive'], 'Two-way door.', 'Speed matters more than perfection.'],
+      ['Org decisions lesson', 2, 'A launch used the best information available and still failed because of a freak event. The team should conclude that', 'the decision may be good; judge process, not outcome', ['the decision was bad because the outcome was bad too', 'launches should be avoided altogether', 'planning is pointless and should be skipped'], 'Results are noisy.', 'Judge by the information and reasoning at the time.'],
+      ['Org decisions lesson', 3, 'A team keeps funding a failing project because “we have already spent so much.” The better question is', 'what costs and benefits remain from here?', ['how can we recover the money already spent?', 'who approved the original budget?', 'how much more optimism can the plan absorb?'], 'Past spending cannot be recovered.', 'Only the future matters for the next decision.'],
     ],
   }),
   lesson({
@@ -492,10 +492,10 @@ Your **BATNA** is your best alternative to a negotiated agreement; it defines yo
 ## Across cultures
 Relationship-building before price (much of Asia, Middle East, Latin America), indirect refusals, and different views of time and hierarchy change how offers are signaled. Learn the local rhythm before reading silence or "that would be difficult."`,
     quiz: [
-      ['Org negotiation lesson', 2, 'A supplier demands a 10 percent discount because “my boss wants a win.” The real interest is', 'looking successful to the boss, which can be served in other ways', ['the exact price', 'to end the deal', 'a higher margin only'], 'Why do they want it?', 'Different terms can satisfy the interest.'],
-      ['Org negotiation lesson', 2, 'The best way to strengthen your negotiating power before a meeting is to', 'improve your BATNA by developing alternatives', ['raise your opening demand only', 'hide your alternatives', 'delay the deal'], 'What else could you do?', 'A strong alternative lets you say no.'],
-      ['Org negotiation lesson', 2, 'A ZOPA exists when', 'the parties’ reservation points overlap', ['both parties start with identical offers', 'one side has a BATNA', 'there are no alternatives'], 'Room for a deal.', 'There is a range acceptable to both.'],
-      ['Org negotiation lesson', 2, 'When two sides value different things (speed versus price), the best strategy is usually to', 'package issues and trade across their different priorities', ['split the difference on price only', 'negotiate one issue at a time', 'make no concessions'], 'Create value.', 'Differences in priorities create joint gains.'],
+      ['Org negotiation lesson', 2, 'A supplier demands a 10 percent discount because “my boss wants a win.” The underlying interest is', 'looking successful, which other terms can satisfy', ['the exact price figure, which cannot change at all', 'ending the deal without saying so', 'a higher margin for its own sake'], 'Why do they want it?', 'Different terms can satisfy the same interest.'],
+      ['Org negotiation lesson', 2, 'The best way to raise your negotiating power before the meeting is to', 'improve your BATNA with real alternatives', ['raise your opening demand and stay silent', 'conceal every alternative you have', 'delay the deal until they are desperate'], 'What else could you do?', 'A strong alternative lets you say no.'],
+      ['Org negotiation lesson', 2, 'A buyer will pay at most 100 and a seller will accept at least 90. The ZOPA is', '90 to 100, so a deal is possible', ['none, since the numbers differ', '100 to 110, above the buyer’s limit', 'only the single price 95'], 'Do the reservation points overlap?', 'Any price within the overlap benefits both.'],
+      ['Org negotiation lesson', 3, 'You value speed and the vendor values a long contract. The best move is to', 'package the issues: speed for a longer term', ['split the difference on price alone and move on', 'negotiate one issue at a time', 'refuse concessions to look strong'], 'Create value before dividing it.', 'Differences in priorities create joint gains.'],
     ],
   }),
   lesson({
@@ -504,7 +504,7 @@ Relationship-building before price (much of Asia, Middle East, Latin America), i
     body: `Organizational structure quietly decides what's easy and what's hard.
 
 ## Conway's law
-> "Organizations design systems that mirror their own communication structure."
+> Organizations that design systems "are constrained to produce designs which are copies of the communication structures of these organizations." (Melvin Conway, 1968)
 
 If four teams build a compiler, you'll get a four-pass compiler. Use the **inverse Conway maneuver**: design the **teams** you need to get the architecture you want. A component with a clear owner and stable interface wants a team around it.
 
@@ -527,9 +527,9 @@ Culture is "how things get done when no one is watching." People do what is **re
 Mutual adjustment (talking), direct supervision, standardized processes, standardized outputs, and shared skills. Small teams use the first; large ones need the rest.`,
     quiz: [
       ['Org design lesson', 2, 'A product has four modules with awkward seams that match four teams who rarely talk. This illustrates', 'Conway’s law', ['Brooks’s law', 'Parkinson’s law', 'the Peter principle'], 'The system mirrors communication paths.', 'Redesign the teams to change the system.'],
-      ['Org design lesson', 2, 'A software project is late. According to Brooks’s law, adding many engineers will most likely', 'make it later because of onboarding and communication overhead', ['finish it sooner', 'have no effect', 'reduce the scope automatically'], 'Overhead rises.', 'Reduce scope instead.'],
-      ['Org design lesson', 2, 'The “inverse Conway maneuver” means', 'organizing teams to produce the architecture you want', ['hiring faster', 'merging all teams', 'removing managers'], 'Change the org to change the system.', 'Teams should mirror the target design.'],
-      ['Org design lesson', 2, 'A matrix organization’s typical cost is', 'dual reporting lines and slower, more contested decisions', ['no accountability for anyone', 'inability to share expertise', 'a flat hierarchy'], 'Two bosses.', 'It buys flexibility with complexity.'],
+      ['Org design lesson', 2, 'A software project is late. Brooks’s law predicts that adding many engineers will most likely', 'make it later through onboarding and overhead', ['finish it sooner by sharing the work', 'have no effect, since software work is divisible', 'cut the scope automatically'], 'Overhead rises.', 'Reduce scope instead.'],
+      ['Org design lesson', 2, 'You want a modular architecture with clear interfaces. The inverse Conway maneuver says to', 'organize teams around the target components', ['hire more engineers first', 'merge all teams into one', 'remove managers to flatten the whole structure'], 'Change the org to change the system.', 'Teams should mirror the target design.'],
+      ['Org design lesson', 3, 'A matrix organization gives engineers a functional boss and a product boss. Its typical cost is', 'dual reporting and slower decisions', ['no accountability for anyone at any level', 'no way to share expertise', 'a completely flat hierarchy'], 'Two bosses.', 'It buys flexibility with complexity.'],
     ],
   }),
 ]

@@ -24,14 +24,15 @@ const slots = {
   project: ['the product launch', 'the platform migration', 'the quarterly roadmap', 'the new firmware release', 'the customer pilot', 'the reorganization'],
   who: ['a junior engineer', 'a new hire', 'a senior designer', 'a quiet analyst', 'a regional sales lead'],
   boss: ['the director', 'a new manager', 'the VP', 'their team lead'],
+  build: ['the platform migration', 'the new firmware release', 'the mobile app rewrite', 'the device-management console'],
 }
 
 const CONCEPTS: Concept[] = [
   { name: 'Groupthink', level: 1, hint: 'Harmony is beating honesty.', why: 'the drive for consensus suppresses dissent and realistic evaluation.', templates: ['In {team}, everyone nods along with the leader’s plan for {project}; two people have doubts but stay silent, and the risks never get discussed.'] },
   { name: 'Social loafing', level: 1, hint: 'Individual effort drops in groups.', why: 'when contributions are not individually visible, people tend to contribute less.', templates: ['Everyone on {team} shares credit for {project}, and nobody tracks who did what; individual effort drifts down as the group grows.'] },
   { name: 'Psychological safety', level: 1, hint: 'Speaking up is safe.', why: 'people share mistakes and ideas openly because they trust they won’t be punished.', templates: ['On {team}, {who} says “I made a mistake in the build” in stand-up and the response is “thanks, let’s fix it together,” so problems surface early.'] },
-  { name: 'Conway’s law', level: 1, hint: 'Look at how teams talk to each other.', why: 'system structure mirrors the communication structure of the organization that built it.', templates: ['The software for {project} has four modules with awkward interfaces between them, exactly matching the four teams that barely talk to each other.'] },
-  { name: 'Brooks’s law', level: 1, hint: 'More people is not faster.', why: 'new people add onboarding and communication overhead to a late project.', templates: ['{project} is behind schedule, so management adds ten engineers, and the project slips further as veterans spend their days training newcomers.'] },
+  { name: 'Conway’s law', level: 1, hint: 'Look at how teams talk to each other.', why: 'system structure mirrors the communication structure of the organization that built it.', templates: ['The software for {build} has four modules with awkward interfaces between them, exactly matching the four teams that barely talk to each other.'] },
+  { name: 'Brooks’s law', level: 1, hint: 'More people is not faster.', why: 'new people add onboarding and communication overhead to a late project.', templates: ['{build} is behind schedule, so management adds ten engineers, and it slips further as veterans spend their days training newcomers.'] },
   { name: 'The Peter principle', level: 1, hint: 'Promotion ladder, rising to a ceiling.', why: 'people are promoted on past success until they land in a role they cannot do well.', templates: ['{who}, an outstanding individual contributor, is promoted to manager and struggles; the same pattern keeps repeating across the company.'] },
   { name: 'Parkinson’s law', level: 1, hint: 'Time expands.', why: 'work expands to fill the time allotted.', templates: ['{team} is given eight weeks for {project} and uses all eight; a similar team given three weeks finished the same scope in three.'] },
   { name: 'The bystander effect', level: 1, hint: 'Everyone assumes someone else will act.', why: 'responsibility is diffused among onlookers, so nobody acts.', templates: ['A production alert fires in a channel with sixty engineers; each assumes someone else is handling it and nobody responds for an hour.'] },
@@ -54,21 +55,21 @@ const CONCEPTS: Concept[] = [
 
 const GROUPS: Group[] = [
   { topic: 'Team dynamics', label: 'Tuckman’s stages of group development', level: 1, members: ['forming', 'storming', 'norming', 'performing', 'adjourning'], decoys: ['reforming', 'restructuring', 'ideating', 'scaling'] },
-  { topic: 'Personality', label: 'the Big Five personality traits', level: 2, members: ['openness', 'conscientiousness', 'extraversion', 'agreeableness', 'neuroticism'], decoys: ['ambition', 'intelligence', 'creativity', 'empathy'] },
+  { topic: 'Personality', label: 'the Big Five personality traits', level: 2, members: ['openness', 'conscientiousness', 'extraversion', 'agreeableness', 'neuroticism'], decoys: ['locus of control', 'intelligence', 'self-monitoring', 'Machiavellianism'] },
   { topic: 'Team dynamics', label: 'Surowiecki’s conditions for a wise crowd', level: 2, members: ['diversity of opinion', 'independence', 'decentralization', 'aggregation'], decoys: ['consensus', 'central authority', 'expert control', 'a charismatic leader'] },
   { topic: 'Motivation', label: 'Herzberg’s hygiene factors', level: 3, members: ['salary', 'working conditions', 'company policy', 'job security', 'supervision'], decoys: ['achievement', 'recognition', 'the work itself', 'advancement'], note: 'Achievement, recognition, the work itself and advancement are motivators.' },
   { topic: 'Motivation', label: 'Herzberg’s motivators', level: 3, members: ['achievement', 'recognition', 'the work itself', 'responsibility', 'advancement'], decoys: ['salary', 'working conditions', 'company policy', 'job security'], note: 'Salary, conditions, policy and security are hygiene factors.' },
   { topic: 'Team dynamics', label: 'Lencioni’s five dysfunctions of a team', level: 3, members: ['absence of trust', 'fear of conflict', 'lack of commitment', 'avoidance of accountability', 'inattention to results'], decoys: ['too much diversity', 'excess experience', 'poor funding', 'long meetings'] },
-  { topic: 'Negotiation', label: 'the Thomas–Kilmann conflict modes', level: 2, members: ['competing', 'collaborating', 'compromising', 'avoiding', 'accommodating'], decoys: ['escalating', 'delegating', 'ignoring policy', 'stonewalling'] },
-  { topic: 'Motivation', label: 'the levels in Maslow’s hierarchy of needs', level: 1, members: ['physiological needs', 'safety', 'love and belonging', 'esteem', 'self-actualization'], decoys: ['wealth', 'fame', 'curiosity', 'leadership'] },
+  { topic: 'Negotiation', label: 'the Thomas–Kilmann conflict modes', level: 2, members: ['competing', 'collaborating', 'compromising', 'avoiding', 'accommodating'], decoys: ['escalating', 'delegating', 'mediating', 'retaliating'] },
+  { topic: 'Motivation', label: 'the levels in Maslow’s hierarchy of needs', level: 1, members: ['physiological needs', 'safety', 'love and belonging', 'esteem', 'self-actualization'], decoys: ['wealth', 'fame', 'productivity', 'leadership'] },
 ]
 
 const SEQUENCES: Sequence[] = [
   { topic: 'Team dynamics', label: 'Tuckman’s model of team development', level: 1, items: ['forming', 'storming', 'norming', 'performing', 'adjourning'], extra: ['reforming'] },
   { topic: 'Motivation', label: 'Maslow’s hierarchy, from the base up', level: 1, items: ['physiological needs', 'safety', 'love and belonging', 'esteem', 'self-actualization'], extra: ['wealth'] },
   { topic: 'Change management', label: 'Kotter’s eight steps for leading change', level: 3, items: ['create urgency', 'build a guiding coalition', 'form a strategic vision', 'enlist a volunteer army', 'enable action by removing barriers', 'generate short-term wins', 'sustain acceleration', 'institute change in the culture'] },
-  { topic: 'Decision making', label: 'the OODA loop', level: 2, items: ['observe', 'orient', 'decide', 'act'], extra: ['analyze', 'review'] },
-  { topic: 'Decision making', label: 'the PDCA (Deming) cycle', level: 2, items: ['plan', 'do', 'check', 'act'], extra: ['observe', 'review'] },
+  { topic: 'Decision making', label: 'the OODA loop', level: 2, items: ['observe', 'orient', 'decide', 'act'], extra: ['launch', 'plan'] },
+  { topic: 'Decision making', label: 'the PDCA (Deming) cycle', level: 2, items: ['plan', 'do', 'check', 'act'], extra: ['observe', 'launch'] },
   { topic: 'Change management', label: 'Lewin’s three-stage change model', level: 2, items: ['unfreeze', 'change', 'refreeze'], extra: ['plan', 'review', 'launch'] },
 ]
 

@@ -26,10 +26,10 @@ Architecture works through **principles** ("buy before build," "data is a shared
 ## Modern practice
 Heavy up-front documents have given way to **evolutionary architecture**: lightweight roadmaps, decision records, platform teams and guardrails rather than gates. **Capability maps** and **target-state roadmaps** remain the lingua franca with executives.`,
     quiz: [
-      ['Arch EA lesson', 2, 'Enterprise architecture’s main purpose is to', 'align business strategy with the structure of data, applications and technology', ['write all of the code', 'replace project management', 'choose office layouts'], 'City planning for a company.', 'It traces goals down to technology.'],
-      ['Arch EA lesson', 2, 'TOGAF’s core cycle is known as the', 'Architecture Development Method (ADM)', ['Agile Delivery Model', 'Application Design Matrix', 'Asset Deployment Map'], 'Vision to change management.', 'It iterates through phases.'],
-      ['Arch EA lesson', 2, 'A principle such as “buy before build” serves to', 'guide many decisions consistently across teams', ['replace governance', 'eliminate trade-offs', 'forbid custom software'], 'Principles are decision shortcuts.', 'They need governance to stick.'],
-      ['Arch EA lesson', 2, 'An EA program with no governance mostly becomes', 'shelfware that teams ignore', ['a faster delivery model', 'a cost center with zero spend', 'a security tool'], 'Who enforces it?', 'Standards must be reviewed and applied.'],
+      ['Arch EA lesson', 2, 'Enterprise architecture’s main purpose is to', 'align business strategy with data and technology', ['write and maintain all of the code a company ships', 'replace project management with architecture reviews', 'choose office layouts and procurement vendors'], 'City planning for a company.', 'It traces goals down to technology.'],
+      ['Arch EA lesson', 2, 'TOGAF’s central cycle for developing an architecture is called', 'the Architecture Development Method (ADM)', ['the Agile Delivery Model for software teams', 'the Application Design Matrix of the Open Group', 'the Asset Deployment Map used for audits'], 'Vision to change management.', 'The ADM iterates through phases, with requirements at the center.'],
+      ['Arch EA lesson', 2, 'A principle such as “buy before build” helps because it', 'guides many decisions consistently across teams', ['removes any need for governance or exceptions', 'eliminates trade-offs between cost and control', 'forbids custom software wherever it is mentioned'], 'Principles are decision shortcuts.', 'They still need governance to stick.'],
+      ['Arch EA lesson', 3, 'An EA program with no review process, standards or exception path mostly becomes', 'shelfware that teams ignore', ['a faster delivery model with fewer gates', 'a cost center with zero spending', 'a security tool that blocks all changes'], 'Who enforces it?', 'Standards must be reviewed and applied.'],
     ],
   }),
   lesson({
@@ -45,7 +45,7 @@ An **API** is a contract: "send me this, I'll return that." **REST** APIs use HT
 - **Asynchronous** (messages/events): the sender hands off and moves on; systems are **decoupled** and absorb spikes, but you get **eventual consistency** and harder debugging.
 
 ## Messaging patterns
-- **Queue:** one producer, one consumer group; each message handled once (work distribution).
+- **Queue:** one producer, one consumer group; each message goes to one consumer (work distribution).
 - **Publish–subscribe:** a producer publishes to a **topic** and many subscribers each get a copy (events).
 - **Event streaming** (Kafka-style log): durable, replayable history.
 - **Webhooks:** the server calls you when something happens.
@@ -61,10 +61,10 @@ An **API** is a contract: "send me this, I'll return that." **REST** APIs use HT
 ## Choosing
 Need an answer now? Synchronous. Can it happen later, or many parties care? Publish an event.`,
     quiz: [
-      ['Arch integration lesson', 1, 'A message queue may deliver the same message twice. The consumer should therefore be', 'idempotent', ['stateless only', 'asynchronous only', 'synchronous'], 'Safe to repeat.', 'Duplicates shouldn’t change the outcome.'],
-      ['Arch integration lesson', 1, 'Many independent services each need to react to “order shipped.” The natural pattern is', 'publish–subscribe', ['a single synchronous call chain', 'a database trigger on every service', 'a nightly spreadsheet'], 'One event, many listeners.', 'Subscribers get their own copies.'],
-      ['Arch integration lesson', 1, 'Removing a field from a public API response is risky because it', 'can break existing clients that depend on it', ['makes the API slower', 'violates HTTP', 'only affects documentation'], 'Backward compatibility.', 'Adding fields is generally safe.'],
-      ['Arch integration lesson', 1, 'A major drawback of long chains of synchronous calls is that', 'a failure or slowdown anywhere cascades to the caller', ['they cannot return data', 'they use no network', 'they always lose data'], 'Everyone waits.', 'Async decouples failure modes.'],
+      ['Arch integration lesson', 1, 'A message queue may deliver the same message twice. The consumer should therefore be', 'idempotent: processing twice equals processing once', ['stateless: it keeps no data between messages', 'synchronous: it replies before the next message arrives', 'transactional: it locks the queue while it works'], 'Safe to repeat.', 'Duplicates should not change the outcome.'],
+      ['Arch integration lesson', 1, 'Many independent services must react to “order shipped.” The natural pattern is', 'publish–subscribe: one event, many listeners', ['a long synchronous call chain through each service', 'a database trigger copied into every service', 'a nightly spreadsheet emailed to each team'], 'One event, many listeners.', 'Each subscriber gets its own copy.'],
+      ['Arch integration lesson', 2, 'Removing a field from a public API response is risky because it', 'can break existing clients that depend on it', ['makes the API slower for everyone else', 'violates the HTTP specification outright', 'only affects the documentation, not the callers'], 'Backward compatibility.', 'Adding fields is generally safe.'],
+      ['Arch integration lesson', 3, 'Service A calls B, which calls C, which calls D, all synchronously. D slows down. What happens?', 'latency and failures cascade back up to A’s caller', ['only D’s users notice, since the others are isolated', 'A queues the requests for D automatically', 'C retries without adding load to D'], 'Everyone waits.', 'Asynchronous messaging decouples failure modes.'],
     ],
   }),
   lesson({
@@ -95,10 +95,10 @@ Wall clocks drift. Use **logical clocks** or hybrid clocks to order events; neve
 ## Practical habits
 Measure with **percentiles** (p99), not averages; test failure with **chaos engineering**; keep services **loosely coupled**; and prefer simple designs because every moving part can fail.`,
     quiz: [
-      ['Arch distributed lesson', 3, 'During a network partition, the CAP theorem says a system must choose between', 'consistency and availability', ['speed and cost', 'security and privacy', 'storage and compute'], 'Partitions will happen.', 'You cannot have both during the split.'],
-      ['Arch distributed lesson', 3, 'Raft-style clusters usually have an odd number of nodes because', 'a majority is needed to agree and odd sizes tolerate failures efficiently', ['even numbers are slower to boot', 'odd numbers use less memory', 'it is a legal requirement'], 'Think majority.', 'A majority quorum decides.'],
-      ['Arch distributed lesson', 3, 'A saga coordinates a multi-service business transaction by', 'running local steps with compensating actions on failure', ['locking every database', 'using one global clock', 'avoiding any failures'], 'Undo instead of lock.', 'It trades atomicity for availability.'],
-      ['Arch distributed lesson', 3, 'Why measure latency by the 99th percentile?', 'averages hide the slow tail that real users experience', ['averages are illegal', 'percentiles are faster to compute', 'it removes outliers'], 'The slowest users matter.', 'Tail latency dominates in fan-out systems.'],
+      ['Arch distributed lesson', 2, 'During a network partition, the CAP theorem forces a system to choose between', 'consistency and availability', ['speed and low operating cost', 'security and privacy', 'storage and compute'], 'Partitions will happen.', 'You cannot have both during the split.'],
+      ['Arch distributed lesson', 2, 'Raft clusters usually have an odd number of nodes (3 or 5) because', 'a majority quorum decides; odd sizes tolerate failure', ['even numbers are slower to boot up in a cluster', 'odd numbers use less memory per node of the cluster', 'a standard requires an odd number of replicas in every cluster'], 'Think majority.', 'Five nodes survive two failures; six also survive only two.'],
+      ['Arch distributed lesson', 3, 'A five-node Raft cluster loses three nodes. What happens to writes?', 'they stop, because no majority remains to commit', ['they continue on the two survivors with no change', 'they continue, but only reads are slower', 'the two survivors elect a leader and commit alone'], 'A majority of five is three.', 'Losing a majority halts progress, which protects consistency.'],
+      ['Arch distributed lesson', 3, 'Average latency is 80 ms but the 99th percentile is 2 seconds. Which statement is right?', 'one request in a hundred is far slower', ['the system is fast, since the average is low', 'the percentile is wrong, because averages are exact', 'only the outliers matter and they can be dropped'], 'The slowest users matter.', 'Tail latency dominates when a request touches many services.'],
     ],
   }),
   lesson({
@@ -128,10 +128,10 @@ Detect (alerts on symptoms, not just causes), **communicate** (one incident comm
 ## Observability
 **Logs, metrics and traces** let you ask new questions about a running system; add **dashboards** around the four golden signals: **latency, traffic, errors, saturation**.`,
     quiz: [
-      ['Arch reliability lesson', 2, 'The difference between an SLO and an SLA is that an SLA is', 'an external commitment with consequences if missed', ['an internal dashboard', 'a measurement of latency', 'a deployment method'], 'Who is it promised to?', 'SLOs are internal targets and should be stricter.'],
-      ['Arch reliability lesson', 2, 'When a service has exhausted its error budget, the usual response is to', 'slow feature releases and invest in reliability', ['ship faster', 'delete the SLO', 'turn off monitoring'], 'Budget is a signal.', 'It balances speed against safety.'],
-      ['Arch reliability lesson', 2, 'During an outage the first priority is to', 'mitigate the user impact, then diagnose the root cause', ['write the post-mortem', 'find who to blame', 'redesign the system'], 'Stop the pain first.', 'Rollback or failover often precedes understanding.'],
-      ['Arch reliability lesson', 2, 'A blameless post-mortem is valuable because', 'people share mistakes openly and the system gets fixed', ['it avoids documentation', 'it removes accountability', 'it prevents outages by itself'], 'Safety again.', 'Punishment drives problems underground.'],
+      ['Arch reliability lesson', 2, 'An SLA differs from an SLO in that an SLA is', 'an external promise with consequences if missed', ['an internal dashboard of live metrics', 'a latency measurement taken per request', 'a deployment method for safer feature releases'], 'Who is it promised to?', 'SLOs are internal targets and should be stricter.'],
+      ['Arch reliability lesson', 2, 'A service has spent its error budget for the month. The usual response is to', 'slow feature releases and invest in stability', ['ship faster, since the SLO is already missed', 'delete the SLO and set a lower target', 'turn off alerting to reduce noise'], 'Budget is a signal.', 'It balances speed against safety.'],
+      ['Arch reliability lesson', 2, 'A service with a 99.9 percent monthly availability target is down for 50 minutes in a 30-day month. Is the target met?', 'no: the budget is about 43 minutes', ['yes: 50 minutes is under 0.1 percent of the month', 'yes: only a full-day outage breaks 99.9 percent', 'cannot be said without knowing the customer count'], '30 days is 43,200 minutes.', '0.1 percent of 43,200 minutes is about 43 minutes.'],
+      ['Arch reliability lesson', 3, 'Right after a deploy, errors spike. The on-call engineer’s first move should be to', 'roll back to restore service, then diagnose', ['diagnose the root cause before changing anything', 'write the post-mortem while the incident is fresh', 'find which engineer wrote the change'], 'Stop the pain first.', 'Mitigate first, diagnose later, then learn blamelessly.'],
     ],
   }),
   lesson({
@@ -168,10 +168,10 @@ IoT devices need **secure boot**, **signed firmware**, unique credentials (not f
 ## Response
 Assume it will happen: log, detect, rehearse, and keep backups you've actually restored.`,
     quiz: [
-      ['Arch security lesson', 1, 'Zero trust means', 'every request is verified regardless of network location', ['trusting the internal network completely', 'no authentication is required', 'only external users are checked'], 'Assume breach.', 'Location doesn’t grant trust.'],
-      ['Arch security lesson', 1, 'Most breaches begin with', 'stolen or weak credentials, such as through phishing', ['unpatched zero-day exploits only', 'physical break-ins at data centers', 'custom hardware attacks'], 'The easiest path.', 'Multi-factor authentication helps.'],
-      ['Arch security lesson', 1, 'A digitally signed firmware update ensures', 'the update is authentic and unaltered', ['it is faster', 'it is secret', 'it never fails'], 'Integrity and origin.', 'The device verifies the signature before installing.'],
-      ['Arch security lesson', 1, 'Giving a service account only the access it needs illustrates', 'least privilege', ['defense in depth', 'availability', 'failover'], 'Minimum necessary.', 'A compromise then causes less damage.'],
+      ['Arch security lesson', 1, 'Zero trust means', 'every request is verified, wherever it comes from', ['internal traffic is trusted once past the firewall', 'authentication is skipped for known employees', 'only external visitors are checked'], 'Assume breach.', 'Network location does not grant trust.'],
+      ['Arch security lesson', 1, 'Most breaches begin with', 'stolen or weak credentials, often via phishing', ['unknown zero-day exploits in the operating system', 'physical break-ins at data centers', 'custom hardware implants in servers'], 'The easiest path.', 'Multi-factor authentication helps.'],
+      ['Arch security lesson', 2, 'A digitally signed firmware update ensures that', 'the update is authentic and unaltered', ['the update installs faster on the device', 'the update contents stay secret in transit', 'the update can never contain bugs'], 'Integrity and origin.', 'The device verifies the signature before installing.'],
+      ['Arch security lesson', 3, 'A nightly batch job needs to read one database table. Which setup follows least privilege?', 'a service account with read access to that table only', ['the admin account, so it never fails for permissions', 'a shared team login with read and write to all tables', 'no authentication, since the network is internal'], 'Minimum necessary.', 'A compromise then causes less damage.'],
     ],
   }),
   lesson({
@@ -200,10 +200,10 @@ Processing near the source cuts **latency**, saves **bandwidth**, works through 
 ## Value
 Real-time visibility turns guesses into data: accurate inventory, fewer stock-outs, traceability, fewer errors.`,
     quiz: [
-      ['Arch edge lesson', 2, 'Reading every tagged item on a pallet at once without line of sight is a strength of', 'UHF RFID', ['1D barcodes', 'QR codes', 'magnetic stripes'], 'Bulk reads.', 'Radio waves pass through packaging.'],
-      ['Arch edge lesson', 2, 'A 2D barcode like a QR code can still be scanned when partly damaged because of', 'built-in error correction', ['a battery', 'extra bars', 'its color'], 'Redundancy in the code.', 'Reed–Solomon codes rebuild missing data.'],
-      ['Arch edge lesson', 2, 'A key reason to process data at the edge is to', 'cut latency and keep working during network outages', ['increase cloud costs', 'avoid all security needs', 'eliminate devices'], 'Closer to the source.', 'Local decisions don’t wait for the cloud.'],
-      ['Arch edge lesson', 2, 'Which problem commonly degrades UHF RFID performance?', 'metal and liquids near the tags', ['bright sunlight', 'cold weather alone', 'barcode printing'], 'Radio and materials.', 'Metal reflects and water absorbs the signal.'],
+      ['Arch edge lesson', 2, 'Reading every tagged item on a pallet at once, with no line of sight, is a strength of', 'UHF RFID, which uses radio waves', ['1D barcodes, which need line of sight', 'QR codes, which are scanned one at a time', 'magnetic stripes, which need contact'], 'Bulk reads.', 'Radio waves pass through packaging.'],
+      ['Arch edge lesson', 2, 'A QR code can still be read when partly damaged because of', 'built-in error correction', ['a hidden battery inside the label', 'extra bars added at the edges', 'its high-contrast color scheme'], 'Redundancy in the code.', 'Reed–Solomon codes rebuild missing data.'],
+      ['Arch edge lesson', 2, 'A warehouse’s Wi-Fi drops several times a day. Why does edge processing help the dock scanners?', 'they keep validating scans locally and sync later', ['they no longer need any network connection at all', 'they send every raw image to the cloud first', 'they can skip security updates safely'], 'Closer to the source.', 'Local decisions do not wait for the cloud.'],
+      ['Arch edge lesson', 3, 'UHF tags on metal cases read poorly, while the same tags on cardboard read well. Why?', 'metal reflects radio waves and detunes the antenna', ['cardboard amplifies the radio signal from the reader', 'metal absorbs radio waves completely', 'metal blocks only barcode scanners'], 'Radio and materials.', 'Metal reflects and detunes; water absorbs. Both degrade the read.'],
     ],
   }),
   lesson({
@@ -236,10 +236,10 @@ Know **who owns** each dataset, its **quality**, **lineage** (where it came from
 ## ML in the loop
 Machine learning needs reliable data, versioned models, monitoring for **drift**, and clear human oversight for important decisions.`,
     quiz: [
-      ['Arch cloud lesson', 2, 'A team writes code and lets the provider handle servers, scaling and patching. This is closest to', 'PaaS', ['IaaS', 'on-premises hosting', 'colocation'], 'You bring only the code.', 'IaaS leaves you managing machines.'],
-      ['Arch cloud lesson', 2, 'Under the shared-responsibility model, who secures the customer’s data and access settings in the cloud?', 'the customer', ['only the provider', 'nobody', 'the internet service provider'], 'Provider secures the platform.', 'Misconfiguration is the customer’s risk.'],
-      ['Arch cloud lesson', 2, 'A data lake differs from a data warehouse in that it', 'stores raw, varied data cheaply for later use', ['only holds curated reports', 'has no storage', 'requires a schema upfront'], 'Raw versus curated.', 'Lakehouses blend both.'],
-      ['Arch cloud lesson', 2, 'Why do teams track data lineage?', 'to know where numbers came from and trust or debug them', ['to make queries slower', 'to avoid storing data', 'to bill customers'], 'The audit trail.', 'It supports quality and compliance.'],
+      ['Arch cloud lesson', 2, 'A team deploys code and lets the provider run servers, scaling and patching. This is closest to', 'PaaS', ['IaaS', 'colocation', 'on-premises hosting'], 'You bring only the code.', 'IaaS would leave you managing the machines.'],
+      ['Arch cloud lesson', 2, 'Under the shared-responsibility model, who secures the customer’s own data and access settings?', 'the customer', ['only the cloud provider', 'nobody, since the cloud is automatic', 'the internet service provider'], 'Provider secures the platform.', 'Misconfiguration is the customer’s risk.'],
+      ['Arch cloud lesson', 2, 'Analysts need curated monthly revenue numbers; data scientists want raw clickstreams. A common architecture is', 'a warehouse for curated data, a lake for raw data', ['one warehouse only, since raw data has no real value', 'one lake only, since curated data is redundant', 'a cache for each team’s spreadsheets'], 'Raw versus curated.', 'Lakehouses blend both.'],
+      ['Arch cloud lesson', 3, 'Two dashboards show different revenue for the same month. Which practice most directly helps resolve it?', 'data lineage and a catalog of each number’s origin', ['a faster dashboard tool with bigger charts', 'moving all data to a new cloud region', 'asking each team to trust its own number'], 'The audit trail.', 'It supports quality, trust and compliance.'],
     ],
   }),
 ]
@@ -270,10 +270,10 @@ Economies of scale, switching costs, capital needs, brand, access to distributio
 ## Limits
 It is a snapshot of structure, not a strategy by itself; fast-moving or platform markets need dynamic analysis. Use it to ask: **where does the profit pool sit and who captures it?**`,
     quiz: [
-      ['Strategy five forces lesson', 2, 'A single company supplies a key component that no one else can make. This increases', 'the bargaining power of suppliers', ['the threat of substitutes', 'buyer power', 'entry barriers for the supplier'], 'Who holds the leverage?', 'The firm has few alternatives.'],
-      ['Strategy five forces lesson', 2, 'Video conferencing reduces business-travel demand and caps airline prices. That is', 'the threat of substitutes', ['rivalry among competitors', 'supplier power', 'a new entrant'], 'A different way to meet the need.', 'Substitutes limit pricing power.'],
-      ['Strategy five forces lesson', 2, 'Which is a barrier to entry?', 'strong network effects', ['low capital needs', 'no brand loyalty', 'weak regulation of the market'], 'What stops newcomers?', 'Value grows with existing users.'],
-      ['Strategy five forces lesson', 2, 'An industry with intense rivalry, powerful buyers and easy substitutes is likely to have', 'low average profitability', ['high profits', 'no competition', 'no buyers'], 'The forces compress margins.', 'Airlines are a standard example.'],
+      ['Strategy five forces lesson', 2, 'A single company makes a key component that no one else can. This raises', 'supplier bargaining power', ['the threat of substitutes', 'buyer bargaining power', 'barriers to entry for the supplier'], 'Who holds the leverage?', 'The firm has few alternatives.'],
+      ['Strategy five forces lesson', 2, 'Video calls reduce business travel and cap airline prices. This is', 'the threat of substitutes', ['rivalry among existing competitors', 'the power of suppliers', 'a threat from new entrants'], 'A different way to meet the need.', 'Substitutes limit pricing power.'],
+      ['Strategy five forces lesson', 2, 'A software platform grows more valuable with each added user. For a would-be newcomer this', 'raises barriers: network effects are hard to beat', ['lowers entry barriers: users can switch at no cost', 'raises supplier power: suppliers multiply', 'lowers buyer power: buyers are large'], 'What stops newcomers?', 'Value grows with existing users, so a new network starts at zero.'],
+      ['Strategy five forces lesson', 3, 'An industry has many equal rivals, slow growth, high fixed costs and powerful buyers. Expect', 'low average profitability, as in airlines', ['high profits, as in branded pharmaceuticals', 'no competition, as in a monopoly', 'rapid entry and high margins'], 'The forces compress margins.', 'Airlines are the standard example.'],
     ],
   }),
   lesson({
@@ -303,10 +303,10 @@ Imitation, technology change and customer shifts compress advantages. Keep a **p
 ## Questions to ask
 Who is the target customer? What value do we deliver that rivals don't? What would it take a competitor five years to match? What are we choosing **not** to do?`,
     quiz: [
-      ['Strategy advantage lesson', 2, 'A firm that is neither the lowest-cost producer nor clearly differentiated is', 'stuck in the middle', ['a focused firm', 'a platform business', 'vertically integrated'], 'No clear advantage.', 'It earns average or poor returns.'],
-      ['Strategy advantage lesson', 2, 'In VRIN, the “I” stands for', 'inimitable (hard to imitate)', ['important', 'innovative', 'inexpensive'], 'Can rivals copy it?', 'Without it, advantage doesn’t last.'],
-      ['Strategy advantage lesson', 2, 'Why are systems of reinforcing activities hard to copy?', 'a rival must replicate many linked choices, not one feature', ['they are secret', 'they are legally protected', 'they cost nothing'], 'Fit.', 'Copying one piece misses the interactions.'],
-      ['Strategy advantage lesson', 2, 'A key part of a good strategy is', 'choosing what not to do', ['doing everything', 'matching every competitor', 'avoiding trade-offs'], 'Trade-offs create uniqueness.', 'Focus creates distinctiveness.'],
+      ['Strategy advantage lesson', 2, 'A firm that is neither the lowest-cost producer nor clearly differentiated is', 'stuck in the middle', ['a focus strategist', 'a platform business', 'a cost leader'], 'No clear advantage.', 'It earns average or poor returns.'],
+      ['Strategy advantage lesson', 2, 'In VRIN, the “I” stands for', 'inimitable: hard to imitate', ['important: it matters to customers', 'innovative: it uses new technology', 'inexpensive: it costs little to build'], 'Can rivals copy it?', 'Without it, advantage does not last.'],
+      ['Strategy advantage lesson', 2, 'Why can rivals copy Southwest’s no-frills ticketing but not its whole strategy?', 'it is a system of linked activities, not one feature', ['its ticketing is protected by patents', 'its strategy is kept secret by contract and by culture', 'its costs are too low for rivals to measure'], 'Fit.', 'Copying one piece misses the interactions.'],
+      ['Strategy advantage lesson', 3, 'A leadership team lists forty priorities and no trade-offs. By Porter’s logic the missing ingredient is', 'choosing what not to do', ['adding a forty-first priority for balance', 'copying competitors’ priorities exactly', 'avoiding trade-offs to keep options open'], 'Trade-offs create uniqueness.', 'Strategy is as much about what you will not do.'],
     ],
   }),
   lesson({
@@ -340,9 +340,9 @@ Incumbents are often hurt by simple, cheaper entrants from the low end or new ma
 Entry modes: exporting, licensing, joint ventures, wholly owned subsidiaries. Balance **global scale** with **local adaptation**.`,
     quiz: [
       ['Strategy growth lesson', 2, 'Selling an existing product to a new region is', 'market development', ['market penetration', 'product development', 'diversification'], 'New market, same product.', 'Ansoff matrix.'],
-      ['Strategy growth lesson', 2, 'Which Ansoff option is generally the riskiest?', 'diversification', ['market penetration', 'selling more to existing customers', 'raising prices slightly'], 'New product and new market.', 'You are leaving what you know.'],
-      ['Strategy growth lesson', 2, 'A blue-ocean strategy aims to', 'create new demand in uncontested space', ['win a price war', 'copy the leader', 'serve only existing customers'], 'Make competition irrelevant.', 'Targeting non-customers is typical.'],
-      ['Strategy growth lesson', 2, 'A company that pays too much to win a competitive acquisition illustrates', 'the winner’s curse', ['economies of scope', 'a moat', 'penetration pricing'], 'The highest bidder is often overly optimistic.', 'Synergies are overestimated.'],
+      ['Strategy growth lesson', 2, 'Which Ansoff option is generally the riskiest?', 'diversification: new product in a new market', ['market penetration: more sales to current customers', 'market development: current product to new customers', 'product development: new product for current customers'], 'New product and new market.', 'You are leaving what you know.'],
+      ['Strategy growth lesson', 2, 'A circus drops animals and star clowns, adds theater and music, and targets adults who never went. This is', 'a blue-ocean strategy', ['market penetration', 'a price war', 'vertical integration of suppliers'], 'Non-customers.', 'Cirque du Soleil made competition irrelevant.'],
+      ['Strategy growth lesson', 3, 'A firm wins an auction after bidding far above rivals and later returns disappoint. This illustrates', 'the winner’s curse', ['economies of scope', 'a durable moat', 'penetration pricing'], 'The highest bidder is often too optimistic.', 'Synergies are overestimated.'],
     ],
   }),
   lesson({
@@ -373,10 +373,10 @@ Net income flows into equity on the balance sheet; the cash flow statement recon
 ## Reading tips
 Look at **trends** and **ratios**, compare with peers, and read the notes.`,
     quiz: [
-      ['Finance statements lesson', 1, 'A fast-growing firm shows strong profit yet cannot pay bills. The likely explanation is', 'profit is not cash: customers pay late or inventory consumes cash', ['depreciation is too low', 'revenue is too low', 'equity is negative'], 'Accrual versus cash.', 'Working capital absorbs the growth.'],
+      ['Finance statements lesson', 1, 'A fast-growing firm shows strong profit yet cannot pay bills. The likely explanation is', 'profit is not cash: customers pay late', ['depreciation is too low, so profit is overstated', 'revenue is too low to cover any costs', 'equity is negative, so the firm is insolvent'], 'Accrual versus cash.', 'Working capital absorbs the growth.'],
       ['Finance statements lesson', 1, 'The accounting equation is', 'assets = liabilities + equity', ['assets = revenue − costs', 'equity = assets + liabilities', 'liabilities = assets + equity'], 'The balance sheet balances.', 'Every asset is financed by debt or owners.'],
-      ['Finance statements lesson', 1, 'Which statement shows performance over a period?', 'the income statement', ['the balance sheet', 'a statement of assets only', 'the trial balance only'], 'A snapshot versus a movie.', 'The balance sheet is at one moment.'],
-      ['Finance statements lesson', 1, 'Depreciation reduces', 'reported profit without being a cash payment', ['cash directly', 'revenue', 'liabilities'], 'Spreading cost over time.', 'Cash was spent when the asset was bought.'],
+      ['Finance statements lesson', 2, 'Which statement shows performance over a period rather than a moment?', 'the income statement', ['the balance sheet', 'a list of everything owned', 'the trial balance'], 'A movie versus a snapshot.', 'The balance sheet is at one moment.'],
+      ['Finance statements lesson', 3, 'A company pays 100 dollars cash for a machine and depreciates it over five years. In year one, depreciation', 'cuts profit by 20 dollars, not cash', ['cuts cash by 20 dollars in year one', 'cuts cash by 100 dollars in year one', 'has no effect on reported profit'], 'The cash left when it was bought.', 'Depreciation spreads the cost over time.'],
     ],
   }),
   lesson({
@@ -409,10 +409,10 @@ Raise price, cut variable cost, improve mix, reduce churn, increase expansion re
 ## Hardware nuance
 Devices carry **bill-of-materials**, warranty, logistics and support costs; recurring software and services improve lifetime economics.`,
     quiz: [
-      ['Finance unit economics lesson', 2, 'A company loses money on every sale but plans to “make it up in volume.” The best response is', 'check unit economics, because more volume scales the loss', ['sell even more at the same terms', 'raise fixed costs', 'cut price again'], 'Per-unit profit matters.', 'Negative contribution cannot be fixed with scale.'],
-      ['Finance unit economics lesson', 2, 'With high fixed costs and low variable costs, a rise in sales tends to', 'raise profit faster than revenue', ['lower profit', 'raise costs equally', 'leave profit unchanged'], 'Operating leverage.', 'It cuts both ways in a downturn.'],
-      ['Finance unit economics lesson', 2, 'A subscription business is generally healthy when lifetime value', 'comfortably exceeds the cost of acquiring the customer', ['equals zero', 'is below CAC', 'is not measured'], 'Return on acquisition.', 'A rule of thumb is about three times.'],
-      ['Finance unit economics lesson', 2, 'Contribution margin per unit is', 'price minus variable cost', ['price plus fixed cost', 'revenue divided by units', 'profit after tax'], 'What each sale contributes.', 'It pays for fixed costs and profit.'],
+      ['Finance unit economics lesson', 2, 'A company loses money on every sale but plans to “make it up in volume.” The best response is', 'check unit economics; more volume scales the loss', ['sell even more on the same terms to build scale fast', 'raise fixed costs to look more established', 'cut the price again to attract buyers'], 'Per-unit profit matters.', 'Negative contribution cannot be fixed with scale.'],
+      ['Finance unit economics lesson', 2, 'With high fixed costs and low variable costs, a rise in sales tends to', 'raise profit faster than revenue', ['lower profit as costs grow', 'raise costs by the same percentage', 'leave profit unchanged'], 'Operating leverage.', 'It cuts both ways in a downturn.'],
+      ['Finance unit economics lesson', 2, 'A product sells for 50 dollars with 30 dollars of variable cost. Fixed costs are 10,000 dollars. Break-even volume is', '500 units', ['200 units', '333 units', '1,000 units'], 'Fixed costs over contribution per unit.', 'Contribution is 20 dollars per unit, so 10,000 divided by 20 is 500.'],
+      ['Finance unit economics lesson', 3, 'A subscription costs 300 dollars to acquire a customer and earns 40 dollars gross profit a month with 5 percent monthly churn. Lifetime gross profit is about', '800 dollars, below the 3 times rule of thumb', ['300 dollars, equal to the cost of acquisition', '480 dollars, one year of gross profit', '40 dollars, one month of gross profit'], 'Expected lifetime is 1 over churn.', '40 divided by 0.05 is 800, which is under three times 300.'],
     ],
   }),
   lesson({
@@ -444,10 +444,10 @@ Higher expected return requires accepting higher risk. **Diversification** reduc
 ## Practical uses
 Build vs. buy, pricing a contract, justifying a long-term investment, and judging whether a growth story is worth its price.`,
     quiz: [
-      ['Finance valuation lesson', 2, 'A project’s NPV is positive. This means it', 'is expected to earn more than the required return', ['should always be rejected', 'has no risk', 'pays back in one year'], 'Value created.', 'Discounted inflows exceed the cost.'],
-      ['Finance valuation lesson', 2, 'If you raise the discount rate for a risky project, its present value', 'falls', ['rises', 'stays the same', 'becomes negative always'], 'Higher risk, bigger discount.', 'Future cash is worth less today.'],
-      ['Finance valuation lesson', 2, 'A weakness of the payback period is that it', 'ignores cash flows after the payback point and the time value of money', ['is too complex', 'requires a discount rate', 'only works for debt'], 'Simple but crude.', 'NPV handles both.'],
-      ['Finance valuation lesson', 2, 'Diversification mainly reduces', 'risk specific to individual companies', ['market-wide risk', 'inflation', 'all risk'], 'Idiosyncratic versus systematic.', 'Market risk remains.'],
+      ['Finance valuation lesson', 2, 'A project’s NPV is positive. This means it', 'earns more than the required return', ['should be rejected because it is risky', 'has no risk at all', 'pays back within one year'], 'Value created.', 'Discounted inflows exceed the cost.'],
+      ['Finance valuation lesson', 2, 'If you raise the discount rate for a risky project, its present value', 'falls', ['rises', 'is unchanged', 'turns negative'], 'Higher risk, bigger discount.', 'Future cash is worth less today.'],
+      ['Finance valuation lesson', 2, 'Is 110 dollars received in one year better than 100 dollars today at a 5 percent discount rate?', 'yes: its present value is about 105 dollars', ['no: future money is always worth less than money now', 'no: its present value is about 95 dollars', 'yes: but only if inflation is zero'], 'Divide by 1.05.', '110 divided by 1.05 is about 104.8, which exceeds 100.'],
+      ['Finance valuation lesson', 3, 'A payback rule picks Project A (recovers cost in 2 years, then little) over B (4 years, then large cash flows). Why can this mislead?', 'it ignores cash flows after payback and time value', ['it requires an exact discount rate to be chosen first', 'it only works for debt financing', 'it overweights later cash flows'], 'Simple but crude.', 'NPV handles both.'],
     ],
   }),
 ]
