@@ -70,7 +70,9 @@ function nearConcepts(rng: Rng, c: Concept, all: Concept[], n: number): Concept[
 }
 
 const tag = (gens: Gen[], kind: Kind): Gen[] => gens.map(x => ({ ...x, kind }))
-export const scenarioGens = (set: ScenarioSet) => tag(scenarioGens0(set), 'scenario')
+/** Every scenario set that was built (dev tooling: counting situations per concept). */
+export const SCENARIO_REGISTRY: ScenarioSet[] = []
+export const scenarioGens = (set: ScenarioSet) => (SCENARIO_REGISTRY.push(set), tag(scenarioGens0(set), 'scenario'))
 function scenarioGens0(set0: ScenarioSet): Gen[] {
   // merge in extra situations so one idea comes with several stories
   const set: ScenarioSet = { ...set0, concepts: set0.concepts.map(c => ({ ...c, templates: [...c.templates, ...(EXTRA_TEMPLATES[`${set0.topic}|${c.name}`] ?? [])] })) }

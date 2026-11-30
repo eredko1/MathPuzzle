@@ -147,19 +147,19 @@ export const cs: Gen[] = [
 
   // ---------- Medium: AP CS A ----------
   g(2, 'Recursion', rng => {
-    const kind = pick(rng, ['sum', 'fact', 'fib', 'pow'] as const), n = randInt(rng, 3, 8)
+    const kind = pick(rng, ['sum', 'fact', 'fib', 'pow'] as const), n = randInt(rng, 3, 5)
     const fib = (k: number): number => (k < 2 ? k : fib(k - 1) + fib(k - 2))
     const defs = {
-      sum: { code: `int f(int n) {\n    if (n == 0) return 0;\n    return n + f(n - 1);\n}`, v: (n * (n + 1)) / 2 },
-      fact: { code: `int f(int n) {\n    if (n <= 1) return 1;\n    return n * f(n - 1);\n}`, v: [1, 1, 2, 6, 24, 120, 720, 5040, 40320][n] },
-      fib: { code: `int f(int n) {\n    if (n < 2) return n;\n    return f(n - 1) + f(n - 2);\n}`, v: fib(n) },
-      pow: { code: `int f(int n) {\n    if (n == 0) return 1;\n    return 2 * f(n - 1);\n}`, v: 2 ** n },
+      sum: { code: `int f(int n) {\n    if (n == 0) return 0;\n    return n + f(n - 1);\n}`, v: (n * (n + 1)) / 2, slips: [(n * (n - 1)) / 2, n * n, n * (n + 1)] },
+      fact: { code: `int f(int n) {\n    if (n <= 1) return 1;\n    return n * f(n - 1);\n}`, v: [1, 1, 2, 6, 24, 120][n], slips: [(n * (n + 1)) / 2, [1, 1, 2, 6, 24, 120][n - 1], n * n] },
+      fib: { code: `int f(int n) {\n    if (n < 2) return n;\n    return f(n - 1) + f(n - 2);\n}`, v: fib(n), slips: [fib(n + 1), fib(n - 1), n] },
+      pow: { code: `int f(int n) {\n    if (n == 0) return 1;\n    return 2 * f(n - 1);\n}`, v: 2 ** n, slips: [2 * n, 2 ** (n - 1), 2 ** (n + 1)] },
     }[kind]
     return {
       topic: 'Recursion',
       prompt: `What does ${C(`f(${n})`)} return?\n${block(defs.code)}`,
-      ...intOpts(defs.v, [defs.v + n, defs.v - n, n * n]),
-      hint: 'Expand the calls until you reach the base case, then combine the results back up.',
+      ...intOpts(defs.v, defs.slips),
+      hint: 'Start from the base case and build upward: what does f return for the smallest input, then the next?',
       explanation: `f(${n}) = ${defs.v}.`,
     }
   }),

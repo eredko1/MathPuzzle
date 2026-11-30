@@ -394,14 +394,15 @@ export const upper: Gen[] = [
       let r2 = nz(rng, 1, 4)
       while (r2 === r1) r2 = nz(rng, 1, 5)
       const sm = r1 + r2, pr = r1 * r2
-      const ode = `y'' ${sm === 0 ? '' : sg(-sm) + "y'"} ${sg(pr)}y = 0`.replace(/\s+/g, ' ')
-      const sol = (a: number, b: number) => `y = C_1e^{${a}x} + C_2e^{${b}x}`
+      const ode = `y'' ${sm === 0 ? '' : sg(-sm) + "y'"} ${sg(pr)}y = 0`.replace(/\s+/g, ' ').replace(/([+-]) 1(y)/g, '$1 $2')
+      const ex = (k: number) => (k === 1 ? 'x' : k === -1 ? '-x' : `${k}x`)
+      const sol = (a: number, b: number) => `y = C_1e^{${ex(a)}} + C_2e^{${ex(b)}}`
       return {
         topic: 'Second-order ODEs',
         prompt: `What is the general solution of ${M(ode)}?`,
         correct: M(sol(r1, r2)),
-        wrong: [M(sol(-r1, -r2)), M(sol(r1, -r2)), M(sol(-r1, r2)), M(`y = C_1e^{${sm}x} + C_2e^{${pr}x}`)],
-        hint: 'Try y = e^{rx}: solve the characteristic equation r² − (sum)r + (product) = 0.',
+        wrong: [M(sol(-r1, -r2)), M(sol(r1, -r2)), M(sol(-r1, r2)), M(`y = C_1e^{${ex(sm)}} + C_2e^{${ex(pr)}}`)],
+        hint: 'Try $y = e^{rx}$: solve the characteristic equation $r^2 - (\\text{sum})r + (\\text{product}) = 0$.',
         explanation: `The characteristic roots are ${r1} and ${r2}.`,
       }
     }
@@ -417,12 +418,13 @@ export const upper: Gen[] = [
   }),
   g(3, 'Laplace transforms', rng => {
     const n = randInt(rng, 1, 4), a = randInt(rng, 1, 5), b = randInt(rng, 2, 6)
+    const at = a === 1 ? 't' : `${a}t` // never write e^{1t}
     const table: [string, string, string[]][] = [
       [`t^{${n}}`, `\\frac{${fact(n)}}{s^{${n + 1}}}`, [`\\frac{1}{s^{${n + 1}}}`, `\\frac{${fact(n)}}{s^{${n}}}`, `\\frac{${n}}{s^{${n + 1}}}`]],
-      [`e^{${a}t}`, `\\frac{1}{s-${a}}`, [`\\frac{1}{s+${a}}`, `\\frac{${a}}{s-${a}}`, `\\frac{1}{s^2-${a}}`]],
+      [`e^{${at}}`, `\\frac{1}{s-${a}}`, [`\\frac{1}{s+${a}}`, `\\frac{${a}}{s-${a}}`, `\\frac{1}{s^2-${a}}`]],
       [`\\sin(${b}t)`, `\\frac{${b}}{s^2+${b * b}}`, [`\\frac{s}{s^2+${b * b}}`, `\\frac{${b}}{s^2-${b * b}}`, `\\frac{1}{s^2+${b * b}}`]],
       [`\\cos(${b}t)`, `\\frac{s}{s^2+${b * b}}`, [`\\frac{${b}}{s^2+${b * b}}`, `\\frac{s}{s^2-${b * b}}`, `\\frac{s}{s+${b}}`]],
-      [`te^{${a}t}`, `\\frac{1}{(s-${a})^2}`, [`\\frac{1}{s-${a}}`, `\\frac{${a}}{(s-${a})^2}`, `\\frac{1}{(s+${a})^2}`]],
+      [`te^{${at}}`, `\\frac{1}{(s-${a})^2}`, [`\\frac{1}{s-${a}}`, `\\frac{${a}}{(s-${a})^2}`, `\\frac{1}{(s+${a})^2}`]],
     ]
     const [f, F_, w] = pick(rng, table)
     return {
@@ -430,7 +432,7 @@ export const upper: Gen[] = [
       prompt: `What is the Laplace transform ${M(`\\mathcal L\\{${f}\\}`)}?`,
       correct: M(F_),
       wrong: w.map(M),
-      hint: 'Use the standard table, ∫₀^∞ e^{−st} f(t) dt.',
+      hint: 'Use the standard table, built from $\\int_0^\\infty e^{-st} f(t)\\,dt$.',
       explanation: `${M(`\\mathcal L\\{${f}\\} = ${F_}`)}.`,
     }
   }),

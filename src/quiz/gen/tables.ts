@@ -5,10 +5,14 @@ import { pick, shuffle } from '../util'
 const g = (level: Level, topic: string, make: (rng: Rng) => Spec): Gen => ({ level, topic, make })
 const take = <T,>(rng: Rng, list: T[], not: (x: T) => boolean, n: number) => shuffle(rng, list.filter(x => !not(x))).slice(0, n)
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
-/** A real nudge: besides the topic hint, short answers get their first letter. */
+/** A real nudge: besides the topic hint, short answers get their first letter, long ones their opening words. */
 const nudge = (hint: string, answer: string) => {
-  const words = answer.replace(/^(the|a|an) /i, '').split(' ')
-  return answer.length <= 26 && words.length <= 3 && /^[A-Za-z]/.test(words[0]) ? `${hint ? hint + ' ' : ''}It is ${words.length === 1 ? 'one word' : `${words.length} words`} starting with “${words[0][0].toUpperCase()}”.`.trim() : hint
+  const bare = answer.replace(/^(the|a|an) /i, '')
+  const words = bare.split(' ')
+  if (!/^[A-Za-z]/.test(words[0])) return hint
+  const h = hint ? hint + ' ' : ''
+  if (answer.length <= 26 && words.length <= 3) return `${h}It is ${words.length === 1 ? 'one word' : `${words.length} words`} starting with “${words[0][0].toUpperCase()}”.`.trim()
+  return `${h}Look for the option that opens with “${words[0]}…”.`.trim()
 }
 /** “the” unless the phrase starts with a possessive proper noun (“Napoleon’s defeat”). */
 const the = (ev: string) => (/^[A-Z][\p{L}.]*(?: [A-Z][\p{L}.]*)*[’']s /u.test(ev) ? ev : `the ${ev}`)

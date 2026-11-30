@@ -93,9 +93,20 @@ export function setEpoch(date: string) {
 const dateOf = (day: number) => new Date(day * 86400000).toISOString().slice(0, 10)
 
 // How a day's question is shaped: mostly reasoning, with recall as the minority (when the subject has the content).
-const KIND_WEIGHTS: [Kind, number][] = [['scenario', 0.42], ['group', 0.1], ['sequence', 0.04], ['recall', 0.44]]
+const KIND_WEIGHTS: [Kind, number][] = [['scenario', 0.47], ['group', 0.12], ['sequence', 0.05], ['recall', 0.36]]
+
+// Pure look-ups (capital of X, symbol of Y, who proved Z) are the thinnest kind of question. They stay in the pool, but a draw of
+// one is accepted only some of the time, so over a year they make up a few percent of the mix instead of a tenth.
+const PURE_LOOKUP = new Set(['Capitals', 'Currencies', 'Languages', 'Regions', 'Greetings', 'Festivals', 'Periodic table', 'Mathematicians', 'Chemists', 'Physicists', 'Key formulas', 'Notation', 'Units', 'Rivers and cities', 'Landmarks', 'Geographic features', 'Food and cuisine', 'Legislatures', 'Cultural concepts'])
+const ATTRIBUTION = new Set(['Great books', 'Famous lines', 'Music', 'Art', 'Key figures', 'Economists', 'Inventions and discoveries', 'Myth', 'Philosophy', 'Famous experiments'])
+const LOOKUP_ACCEPT = 0.22
+const ATTRIBUTION_ACCEPT = 0.6
+function lookupOk(day: string, subject: Subject, attempt: number, q: Question): boolean {
+  const p = PURE_LOOKUP.has(q.topic) ? LOOKUP_ACCEPT : ATTRIBUTION.has(q.topic) ? ATTRIBUTION_ACCEPT : 1
+  return p >= 1 || attempt >= 60 || rngFor(`lk:${day}:${subject}:${attempt}`)() < p
+}
 // days before the same underlying idea may return: recall ideas stay away longest; scenario ideas have several phrasings
-const CONCEPT_WINDOW: Record<Kind, number> = { recall: 60, scenario: 24, group: 30, sequence: 45 }
+const CONCEPT_WINDOW: Record<Kind, number> = { recall: 60, scenario: 50, group: 45, sequence: 55 }
 const REPEAT_AFTER = 150 // days before a scenario-style question may recur once its pool is exhausted
 const TOPIC_WINDOW = 14
 const TOPIC_CAP = 3 // times one topic may appear within TOPIC_WINDOW days
@@ -148,7 +159,7 @@ export function dailyPick(date: string, subject: Subject, minLevel: Level = 1, m
     const want = targetKind(day, subject)
     let best: { pick: Pick; q: Question; score: number } | undefined
     let chosen: { pick: Pick; q: Question } | undefined
-    for (let attempt = 0; attempt < 90 && !chosen; attempt++) {
+    for (let attempt = 0; attempt < 110 && !chosen; attempt++) {
       const pick = basePick(day, subject, attempt, minLevel)
       const q = makeQuestion(pick)
       const k = questionKey(q)
@@ -156,7 +167,7 @@ export function dailyPick(date: string, subject: Subject, minLevel: Level = 1, m
       const conceptAge = h.concepts.has(q.concept) ? di - h.concepts.get(q.concept)! : Infinity
       const keyOk = keyAge === Infinity || (q.kind !== 'recall' && keyAge >= REPEAT_AFTER)
       const topicOk = q.kind !== 'recall' || h.topics.filter(t => di - t.day <= TOPIC_WINDOW && t.topic === q.topic).length < TOPIC_CAP
-      if (keyOk && conceptAge >= CONCEPT_WINDOW[q.kind] && topicOk && (q.kind === want || attempt >= 45)) chosen = { pick, q }
+      if (keyOk && conceptAge >= CONCEPT_WINDOW[q.kind] && topicOk && lookupOk(day, subject, attempt, q) && (q.kind === want || attempt >= 70)) chosen = { pick, q }
       else {
         // fallback ranking: wanted kind first, then the idea shown longest ago
         const score = (q.kind === want ? 1e6 : 0) + Math.min(keyAge === Infinity ? 1e5 : keyAge * (q.kind === 'recall' ? 0 : 1), conceptAge === Infinity ? 1e5 : conceptAge) - (keyOk ? 0 : 5e5)
