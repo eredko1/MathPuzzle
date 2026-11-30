@@ -156,7 +156,7 @@ const WORLD: Concept[] = [
 ]
 const WORLD_GROUPS: Group[] = [
   { topic: 'Cross-cultural frameworks', label: 'Hofstede’s cultural dimensions', level: 2, members: ['power distance', 'individualism versus collectivism', 'uncertainty avoidance', 'long-term versus short-term orientation', 'masculinity versus femininity', 'indulgence versus restraint'], decoys: ['religious devotion', 'literacy rate', 'time zone', 'currency strength'] },
-  { topic: 'Cross-cultural frameworks', label: 'the three cornerstones of Hall’s high-versus-low context idea', level: 3, members: ['reliance on shared understanding', 'importance of nonverbal cues', 'value on long-term relationships'], decoys: ['preference for written contracts only', 'directness above all', 'strict punctuality', 'minimal personal contact'] },
+  { topic: 'Cross-cultural frameworks', label: 'the traits typical of a high-context culture (Hall)', level: 3, members: ['reliance on shared understanding', 'importance of nonverbal cues', 'value on long-term relationships', 'agreements resting on trust more than on detailed contracts'], decoys: ['preference for written contracts only', 'directness above all', 'strict punctuality', 'minimal personal contact'], note: 'In Edward Hall’s terms, high-context communication leaves much of the meaning in the setting and the relationship rather than in the words.' },
 ]
 
 // ---------------------------------------------------------------- Groups and sequences for the original subjects
@@ -164,7 +164,7 @@ const GROUPS: Record<string, Group[]> = {
   physics: [
     { topic: 'Physics frameworks', label: 'Maxwell’s four equations in words', level: 3, members: ['Gauss’s law for electricity', 'Gauss’s law for magnetism', 'Faraday’s law of induction', 'the Ampère–Maxwell law'], decoys: ['Ohm’s law', 'Coulomb’s law as a fifth equation', 'Newton’s second law', 'Snell’s law'] },
     { topic: 'Physics frameworks', label: 'the four fundamental forces', level: 1, members: ['gravity', 'electromagnetism', 'the strong force', 'the weak force'], decoys: ['friction', 'tension', 'centrifugal force', 'magnetism as a separate force'] },
-    { topic: 'Physics frameworks', label: 'the laws of thermodynamics’ main ideas', level: 2, members: ['energy is conserved', 'entropy of an isolated system never decreases', 'temperature is defined by thermal equilibrium', 'absolute zero cannot be reached in finite steps'], decoys: ['heat always flows from cold to hot', 'efficiency can reach 100 percent', 'entropy always decreases', 'work can be created from nothing'] },
+    { topic: 'Physics frameworks', label: 'the main ideas in the laws of thermodynamics', level: 2, members: ['energy is conserved', 'entropy of an isolated system never decreases', 'temperature is defined by thermal equilibrium', 'absolute zero cannot be reached in finite steps'], decoys: ['heat always flows from cold to hot', 'efficiency can reach 100 percent', 'entropy always decreases', 'work can be created from nothing'] },
   ],
   chem: [
     { topic: 'Chemistry frameworks', label: 'the types of intermolecular forces', level: 2, members: ['London dispersion forces', 'dipole–dipole attractions', 'hydrogen bonding'], decoys: ['covalent bonding between atoms', 'metallic bonding', 'nuclear forces', 'gravitational pull'] },
@@ -196,7 +196,7 @@ const GROUPS: Record<string, Group[]> = {
   ],
   econ: [
     { topic: 'Economics frameworks', label: 'the functions of money', level: 1, members: ['medium of exchange', 'unit of account', 'store of value'], decoys: ['source of production', 'guarantee of employment', 'measure of happiness', 'creator of scarcity'] },
-    { topic: 'Economics frameworks', label: 'the factors of production', level: 1, members: ['land', 'labor', 'capital', 'entrepreneurship'], decoys: ['marketing', 'government', 'currency', 'consumption'] },
+    { topic: 'Economics frameworks', label: 'the factors of production', level: 1, members: ['land', 'labor', 'capital', 'entrepreneurship'], decoys: ['marketing', 'inflation', 'tariffs', 'consumption'] },
   ],
   materials: [
     { topic: 'Materials frameworks', label: 'the main classes of engineering materials', level: 1, members: ['metals', 'ceramics', 'polymers', 'composites'], decoys: ['liquids', 'gases', 'plasmas', 'isotopes'] },
@@ -204,7 +204,7 @@ const GROUPS: Record<string, Group[]> = {
 }
 const SEQS: Record<string, Sequence[]> = {
   bio: [
-    { topic: 'Biology frameworks', label: 'the phases of mitosis', level: 2, items: ['prophase', 'metaphase', 'anaphase', 'telophase'], extra: ['interphase', 'synapsis'] },
+    { topic: 'Biology frameworks', label: 'the phases of mitosis', level: 2, items: ['prophase', 'metaphase', 'anaphase', 'telophase'], extra: ['synapsis', 'crossing over'] },
     { topic: 'Biology frameworks', label: 'the central dogma of molecular biology', level: 1, items: ['DNA', 'RNA', 'protein'], extra: ['lipid', 'sugar', 'cholesterol'] },
   ],
   physics: [
@@ -217,7 +217,7 @@ const SEQS: Record<string, Sequence[]> = {
   ],
   chem: [
     { topic: 'Chemistry frameworks', label: 'the phase changes as matter is heated', level: 1, items: ['solid', 'melting', 'liquid', 'boiling', 'gas'], extra: ['condensation'] },
-    { topic: 'Chemistry frameworks', label: 'increasing acidity on the pH scale', level: 1, items: ['bleach', 'baking soda', 'pure water', 'coffee', 'lemon juice', 'stomach acid'], extra: ['battery acid'] },
+    { topic: 'Chemistry frameworks', label: 'increasing acidity on the pH scale', level: 1, items: ['bleach', 'baking soda solution', 'pure water', 'black coffee', 'vinegar', 'lemon juice'] },
   ],
   cs: [
     { topic: 'CS frameworks', label: 'the stages from source code to a running C program', level: 2, items: ['preprocessing', 'compilation', 'assembly', 'linking', 'loading'], extra: ['debugging'] },
