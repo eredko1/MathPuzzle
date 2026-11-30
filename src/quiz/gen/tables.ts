@@ -13,7 +13,19 @@ const nudge = (hint: string, answer: string) => {
 /** “the” unless the phrase starts with a possessive proper noun (“Napoleon’s defeat”). */
 const the = (ev: string) => (/^[A-Z][\p{L}.]*(?: [A-Z][\p{L}.]*)*[’']s /u.test(ev) ? ev : `the ${ev}`)
 
-export type Row = [string, string, Level?]
+/** [a, b, level, rows (by their `a`) that must never appear beside this one as a distractor because they could be defended too]. */
+export type Row = [string, string, Level?, string[]?]
+const STOPW = new Set('the a an of to and or in on for with that is are as by from at be it its their this which when than one more most each into over not'.split(' '))
+const toks = (t: string) => new Set(t.toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(w => w.length > 3 && !STOPW.has(w)))
+/** Two rows that a careful reader could not tell apart: listed as conflicts, or answers sharing most of their content words. */
+function conflicts(x: Row, y: Row): boolean {
+  if (x[3]?.includes(y[0]) || y[3]?.includes(x[0])) return true
+  const a = toks(x[1]), b = toks(y[1])
+  if (a.size < 3 || b.size < 3) return false
+  let inter = 0
+  a.forEach(w => b.has(w) && inter++)
+  return inter / Math.min(a.size, b.size) >= 0.5
+}
 /** a → b and b → a questions, per level (rows default to medium). */
 export function twoWay(topic: string, rows: Row[], fwd: (a: string, b: string) => string, rev: ((a: string, b: string) => string) | null, hintF: string, hintR: string): Gen[] {
   return ([1, 2, 3] as Level[]).flatMap(level => {
@@ -22,15 +34,17 @@ export function twoWay(topic: string, rows: Row[], fwd: (a: string, b: string) =
     const uniq = pool.filter(r => rows.filter(x => x[1] === r[1]).length === 1)
     return [
       g(level, topic, rng => {
-        const [a, b] = pick(rng, pool)
-        return { topic, prompt: fwd(a, b), correct: b, wrong: [...new Set(take(rng, rows, r => r[1] === b, rows.length).map(r => r[1]))].slice(0, 5), notes: Object.fromEntries(rows.map(r => [r[1], `That goes with ${r[0]}, not ${a}.`])), hint: nudge(hintF, b), explanation: `${cap(a)}: ${b}.` }
+        const row = pick(rng, pool)
+        const [a, b] = row
+        return { topic, prompt: fwd(a, b), correct: b, wrong: [...new Set(take(rng, rows, r => r[1] === b || conflicts(r, row), rows.length).map(r => r[1]))].slice(0, 5), notes: Object.fromEntries(rows.map(r => [r[1], `That goes with ${r[0]}, not ${a}.`])), hint: nudge(hintF, b), explanation: `${cap(a)}: ${b}.` }
       }),
       // reverse questions only when the answer is unique (e.g. never “which country uses the euro?”)
       ...(rev && uniq.length >= 4
         ? [
             g(level, topic, rng => {
-              const [a, b] = pick(rng, uniq)
-              return { topic, prompt: rev!(a, b), correct: a, wrong: [...new Set(take(rng, rows, r => r[0] === a || r[1] === b, rows.length).map(r => r[0]))].slice(0, 5), notes: Object.fromEntries(rows.map(r => [r[0], `${cap(r[0])} goes with: ${r[1]}.`])), hint: nudge(hintR, a), explanation: `${cap(a)}: ${b}.` }
+              const row = pick(rng, uniq)
+              const [a, b] = row
+              return { topic, prompt: rev!(a, b), correct: a, wrong: [...new Set(take(rng, rows, r => r[0] === a || r[1] === b || conflicts(r, row), rows.length).map(r => r[0]))].slice(0, 5), notes: Object.fromEntries(rows.map(r => [r[0], `${cap(r[0])} goes with: ${r[1]}.`])), hint: nudge(hintR, a), explanation: `${cap(a)}: ${b}.` }
             }),
           ]
         : []),
@@ -62,7 +76,7 @@ const COUNTRIES: [string, string, string, string, string, Level][] = [
 const REGIONS = [...new Set(COUNTRIES.map(c => c[2]))]
 const col = (i: 1 | 3 | 4): Row[] => COUNTRIES.map(c => [c[0], c[i], c[5]])
 const world: Gen[] = [
-  ...twoWay('Capitals', col(1), a => `What is the capital of ${a}?`, (_, b) => `${b} is the capital of which country?`, 'Picture the map.', 'Think of the city’s region.'),
+  ...twoWay('Capitals', col(1), a => `What is the capital of ${/^(Philippines|Netherlands|United |Czechia$|Bahamas|Gambia)/.test(a) ? 'the ' + a : a}?`, (_, b) => `${b} is the capital of which country?`, 'Picture the map.', 'Think of the city’s region.'),
   ...twoWay('Currencies', col(4), a => `What is the currency of ${a}?`, (_, b) => `Which country’s currency is the ${b}?`, 'Euro countries share one currency.', 'Match the currency to its country.'),
   ...twoWay('Languages', col(3), a => `Which language (or languages) is most associated with official life in ${a}?`, null, 'Language often follows history and colonial ties.', ''),
   g(1, 'Regions', rng => {
@@ -116,7 +130,7 @@ const humanities: Gen[] = [
   ...twoWay('Philosophy', PHIL, a => `Which idea is most associated with ${a}?`, (_, b) => `Which thinker is associated with this idea: ${b}?`, 'Recall the thinker’s signature idea.', 'Recall who said or argued this.'),
   g(1, 'Myth', rng => {
     const [gr, ro, dom] = pick(rng, MYTH)
-    return { topic: 'Myth', prompt: `In Greek myth, ${gr} was the deity of what?`, correct: dom, wrong: take(rng, MYTH, x => x[0] === gr, 5).map(x => x[2]), hint: 'The Romans called this deity ' + ro + '.', explanation: `${gr} (Roman ${ro}): ${dom}.` }
+    return { topic: 'Myth', prompt: `In Greek myth, what was the domain or role of ${gr}?`, correct: dom, wrong: take(rng, MYTH, x => x[0] === gr, 5).map(x => x[2]), hint: 'The Romans called this deity ' + ro + '.', explanation: `${gr} (Roman ${ro}): ${dom}.` }
   }),
   g(2, 'Myth', rng => {
     const [gr, ro] = pick(rng, MYTH)
@@ -262,13 +276,16 @@ const SHIFTS: [string, Combo, Level][] = [
   ['A strike halts production at the main supplier of sneakers.', 'Price rises, quantity falls', 1], ['Consumers shift away from DVDs as streaming improves.', 'Both price and quantity fall', 2],
 ]
 const COMBOS: Combo[] = ['Price rises, quantity falls', 'Price falls, quantity rises', 'Both price and quantity rise', 'Both price and quantity fall']
-const POLICY: [string, string, Level][] = [
-  ['A price ceiling is set below the equilibrium price.', 'a shortage', 1], ['A price floor (like a minimum wage) is set above the equilibrium price.', 'a surplus (unemployment, in the labor market)', 2],
-  ['A central bank raises interest rates sharply.', 'borrowing and spending fall, cooling inflation', 1], ['A country’s currency depreciates.', 'its exports become cheaper for foreigners and imports cost more', 2],
-  ['A tariff is placed on imported steel.', 'domestic steel producers gain while domestic buyers pay more', 2], ['A government cuts taxes during a recession.', 'disposable income and demand rise, stimulating output', 2],
-  ['A central bank buys large amounts of government bonds (quantitative easing).', 'it expands the money supply and pushes long-term rates down', 3], ['Two countries each specialize in the good they produce at lower opportunity cost, then trade.', 'both can consume more than before', 2],
+const POLICY: [string, string, Level, string[]][] = [
+  ['A price ceiling is set below the equilibrium price.', 'a shortage', 1, ['a surplus', 'a rise in the equilibrium price', 'no change, because the ceiling is not binding']],
+  ['A price floor (like a minimum wage) is set above the equilibrium price.', 'a surplus (unemployment, in the labor market)', 2, ['a shortage of the good', 'a fall in the price below equilibrium', 'no change, because the floor is not binding']],
+  ['A central bank raises interest rates sharply.', 'borrowing and spending fall, cooling inflation', 1, ['borrowing and spending rise, heating up inflation', 'businesses invest more because loans are cheaper', 'the currency weakens as foreign capital leaves']],
+  ['A country’s currency depreciates.', 'its exports become cheaper for foreigners and imports cost more', 2, ['its exports become more expensive for foreigners and imports cost less', 'both exports and imports become cheaper', 'its exports and its imports both cost more']],
+  ['A tariff is placed on imported steel.', 'domestic steel producers gain while domestic buyers pay more', 2, ['domestic steel buyers gain because steel gets cheaper', 'both domestic producers and buyers gain', 'foreign producers gain market share at home']],
+  ['A government cuts taxes during a recession.', 'disposable income and demand rise, stimulating output', 2, ['disposable income falls and demand weakens', 'the government budget surplus grows', 'output falls because consumers save every extra dollar']],
+  ['A central bank buys large amounts of government bonds (quantitative easing).', 'bond prices rise, long-term interest rates fall and reserves in the banking system grow', 3, ['bond prices fall and long-term interest rates rise', 'the money supply shrinks as bonds are removed from circulation', 'banks lose reserves and lending is squeezed']],
+  ['Two countries each specialize in the good they produce at lower opportunity cost, then trade.', 'both can consume more than before', 2, ['only the larger country gains', 'both lose jobs and consume less', 'the country with the absolute advantage in both goods gains and the other loses']],
 ]
-const POLICY_ALL = POLICY.map(p => p[1])
 const econ: Gen[] = [
   ...twoWay('Economic concepts', ECON_TERMS, a => `In economics, what is ${a}?`, (_, b) => `Which concept is described as ${b}?`, 'Recall the textbook definition.', 'Match the definition to the term.'),
   ...twoWay('Economists', ECONOMISTS, a => `Which idea is ${a} best known for?`, (_, b) => `Which economist is associated with ${b}?`, 'Recall the era and school of thought.', 'Match the idea to the thinker.'),
@@ -282,8 +299,8 @@ const econ: Gen[] = [
       }))
     if (po.length)
       out.push(g(level, 'Policy effects', rng => {
-        const [ev, effect] = pick(rng, po)
-        return { topic: 'Policy effects', prompt: `${ev} What is the most likely effect?`, correct: effect, wrong: take(rng, POLICY_ALL.map(x => [x]), x => x[0] === effect, 4).map(x => x[0]), hint: 'Trace the effect on incentives and prices.', explanation: `The most likely effect: ${effect}.` }
+        const [ev, effect, , wrongs] = pick(rng, po)
+        return { topic: 'Policy effects', prompt: `${ev} What is the most likely effect?`, correct: effect, wrong: wrongs, hint: 'Trace the effect on incentives and prices.', explanation: `The most likely effect: ${effect}.` }
       }))
     return out
   }),
