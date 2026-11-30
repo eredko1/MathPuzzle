@@ -224,19 +224,34 @@ export interface Preset {
   blurb: string
   subjects: Subject[]
   minLevel: 1 | 2
+  /** Optional per-subject frequency applied with the preset (0.5 = less often). */
+  weights?: Partial<Record<Subject, number>>
 }
 export const PRESETS: Preset[] = [
-  { id: 'leader', name: 'Product & engineering leader', blurb: 'Engineering depth plus product, teams, strategy and the wider world', minLevel: 2, subjects: ['math', 'physics', 'materials', 'cs', 'arch', 'pm', 'org', 'strategy', 'econ', 'gov', 'history', 'world'] },
+  {
+    id: 'leader', name: 'Product & engineering leader', blurb: 'Engineering depth plus product, teams, strategy and the wider world, with a light dose of school-days chemistry, biology, literature and the humanities', minLevel: 2,
+    subjects: ['math', 'physics', 'materials', 'cs', 'arch', 'pm', 'org', 'strategy', 'econ', 'gov', 'history', 'world', 'chem', 'bio', 'english', 'humanities'],
+    weights: { chem: 0.5, bio: 0.5, english: 0.5, humanities: 0.5 },
+  },
   { id: 'engineer', name: 'Engineering refresher', blurb: 'Math, physics, chemistry, materials, computing and systems', minLevel: 2, subjects: ['math', 'physics', 'chem', 'materials', 'cs', 'arch', 'bio'] },
   { id: 'business', name: 'Business & strategy', blurb: 'Product, teams, strategy, economics, systems and global affairs', minLevel: 2, subjects: ['pm', 'org', 'strategy', 'econ', 'arch', 'gov', 'world'] },
   { id: 'ideas', name: 'World & ideas', blurb: 'History, classics, government, cultures and the economy', minLevel: 1, subjects: ['history', 'humanities', 'gov', 'world', 'econ', 'org'] },
   { id: 'all', name: 'Everything', blurb: 'All 16 subjects, every level', minLevel: 1, subjects: SUBJECTS },
 ]
 export const DEFAULT_PROFILE: Profile = { subjects: PRESETS[0].subjects, size: 6, minLevel: 2 }
+/** First-run profile: the leader preset including its gentle weights. Saved profiles are never rewritten. */
+const hasSavedProfile = () => {
+  try {
+    return localStorage.getItem('mc.profile') !== null
+  } catch {
+    return false
+  }
+}
 export const loadProfile = (): Profile => {
   const p = read<Profile>('mc.profile', DEFAULT_PROFILE)
   const subjects = (Array.isArray(p.subjects) ? p.subjects : SUBJECTS).filter(s => SUBJECTS.includes(s))
-  return { subjects: subjects.length ? subjects : SUBJECTS, size: Math.min(12, Math.max(1, Number(p.size) || 6)), minLevel: p.minLevel === 2 ? 2 : p.minLevel === 1 ? 1 : DEFAULT_PROFILE.minLevel, weights: p.weights && typeof p.weights === 'object' ? p.weights : undefined }
+  const weights = p.weights && typeof p.weights === 'object' ? p.weights : hasSavedProfile() ? undefined : PRESETS[0].weights
+  return { subjects: subjects.length ? subjects : SUBJECTS, size: Math.min(12, Math.max(1, Number(p.size) || 6)), minLevel: p.minLevel === 2 ? 2 : p.minLevel === 1 ? 1 : DEFAULT_PROFILE.minLevel, weights }
 }
 export const saveProfile = (p: Profile) => write('mc.profile', p)
 
@@ -402,3 +417,22 @@ export function loadPersonality(): PersonalityResult[] {
   }
 }
 export const savePersonality = (r: PersonalityResult[]) => write('mc.personality', r.slice(-20))
+
+// ---------------------------------------------------------------- weekly rhythm (a gentle theme per weekday)
+export interface WeekTheme {
+  label: string
+  /** What the day leans toward; the lesson of the day prefers these subjects. */
+  blurb: string
+  subjects: Subject[]
+}
+const WEEK_THEMES: WeekTheme[] = [
+  { label: 'Reflect', blurb: 'Reflect day: people, systems and the long view', subjects: ['org', 'humanities', 'history', 'bio', 'econ'] },
+  { label: 'Think', blurb: 'Think day: math and physics reasoning', subjects: ['math', 'physics', 'humanities'] },
+  { label: 'Build', blurb: 'Build day: systems, materials and product craft', subjects: ['arch', 'materials', 'pm', 'physics'] },
+  { label: 'Code', blurb: 'Code day: computing, algorithms and architecture', subjects: ['cs', 'arch', 'math'] },
+  { label: 'Decide', blurb: 'Decide day: strategy, money and teams', subjects: ['strategy', 'org', 'econ', 'pm'] },
+  { label: 'Story', blurb: 'Story day: history, ideas and language', subjects: ['history', 'humanities', 'english', 'world'] },
+  { label: 'Explore', blurb: 'Explore day: the world, nature and science', subjects: ['world', 'bio', 'chem', 'gov', 'physics'] },
+]
+/** The theme for a YYYY-MM-DD date (index 0 = Sunday, like Date.getDay). */
+export const weekTheme = (date: string): WeekTheme => WEEK_THEMES[new Date(date + 'T12:00').getDay()]

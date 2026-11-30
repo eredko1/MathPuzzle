@@ -16,7 +16,7 @@ Breadth *and* depth, with the feel of being back in school. It should work on an
   `src/quiz/gen/index.ts` keeps a whitelist (`KEEP`) of generators that pass that test; computational generators are retired
   from the daily/practice pools. (The SAT test has its own deliberately computational pools.) `scripts/scan-calc.ts` is the
   heuristic check (currently ~3% flagged, all mental-math sized).
-- **Learn mode**: 97 short lessons (2–5 min) with math, code, callouts and a 4-question "check yourself" quiz; lesson of the
+- **Learn mode**: over 110 short lessons (2–5 min, each with a diagram) with math, code, callouts and a 4-question "check yourself" quiz; lesson of the
   day; progress saved (`mc.learn`). Lesson quizzes also feed the practice pools (`lessonBank` in `src/learn/lessons.ts`).
   Content lives in `src/learn/content/*.ts`; `scripts/verify-lessons.ts` validates it.
 - **SAT Practice Test**: 5/10/15/20 questions, optional timing, estimated 400–1600 score with range, section scores and
@@ -27,14 +27,14 @@ Breadth *and* depth, with the feel of being back in school. It should work on an
   rows to `src/quiz/gen/tables*.ts` and `src/quiz/bank/*` (and lessons) first.
 
 ## Requested next (in the owner's words, roughly in order)
-1. **More depth and freshness** in materials, economics, government, humanities, physics, chemistry (target 700+ distinct each),
-   and more lessons (target ~80): a "personalized learning platform" feel.
-2. **Teaching mode**: on any question, an "explain it / how to solve it" walkthrough (step by step).
-3. **Coding mode**: given a snippet, work out its output; find and fix the bug; "what change makes it do X?" (C important).
-4. **Daily ritual**: one "Today" session of 1–5 minutes mixing review, a new question and a mini-lesson; spaced repetition of misses.
-5. **Personal profile**: interests, level per subject, goals; recommend lessons from weak spots (product/engineering background,
-   loves travel and cultures: lean into global perspective).
-6. **IQ-style test** (reusing the test engine).
+1. **More depth and freshness**: ongoing. Lessons are now over 110 and every one has a diagram; materials, economics, government, humanities, physics and chemistry
+   pools are still the thinnest. Industrial-technology lessons (OT/IT, PLC/SCADA, functional safety, FMEA, digital twins, systems engineering) are the main gap.
+2. ~~**Teaching mode**~~ done: "Teach me" on every question, plus per-choice notes on wrong answers.
+3. ~~**Coding mode**~~ done: C, Python and JavaScript questions verified by running them (`scripts/verify-code.ts`).
+4. ~~**Daily ritual**~~ done: one Today set, review of misses on a 1, 3, 7, 21 day rhythm, a 60-second spark of the lesson of the day, a weekday theme, a done screen with tomorrow's lesson.
+5. **Personal profile**: partly done (subject mix, More/Less weights, optional age, presets). Per-subject level and goals are not built.
+6. ~~**IQ-style test**~~ replaced by the Thinking snapshot (12 or 18 puzzles, strengths and a tip per skill, no IQ number) and a separate personality style quiz.
+7. **Next ideas**: a "decision journal" with a later "what actually happened", a cross-subject recap on Sundays, a larger On this day set (250+ events), a mastery view of what changed since last month.
 
 ## Design notes for whoever builds this
 - Subjects live in `src/quiz/types.ts` (`Subject`, `SUBJECT_INFO`); content in `src/quiz/gen/*` (generators:
@@ -87,7 +87,7 @@ first-run / celebration / forgiven day, lessons have no figures, and several acc
 
 ## Round 6: critic proposals implemented
 Per-device rotation start (freshness no longer depends on the calendar; simulate.ts checks three start dates, gate 30%); extra situations for 74
-scenario concepts; rename to Whetstone (since renamed Daily Spark), one logo across tabs, SAT card only when English is in the mix; habit layer (forgiven day, celebration,
+scenario concepts; rename to Whetstone (since renamed Daily Spark), one logo across tabs, SAT card (now a single entry under Practice on Today); habit layer (forgiven day, celebration,
 milestones, tomorrow teaser, calendar reminder, first-run); decision-style questions and Zebra-style device scenarios; regional and global
 scenarios; accuracy fixes; lesson figures (10) and 15 more worked examples; two new lessons (experiments, game theory); collapsible Learn tracks,
 "My path", split bundle; More/Less weights. Not done yet: lesson quizzes as 1 recall / 2 apply / 1 why, history and humanities lessons rewritten as

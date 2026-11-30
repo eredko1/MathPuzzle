@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Diagram } from './learn/diagram_types'
+import { geoFor } from './learn/geo'
 
 const W = 320
 const ACC = 'var(--sc, var(--accent))'
@@ -16,12 +17,14 @@ function wrap(s: string, n: number): string[] {
   if (cur) out.push(cur)
   return out
 }
-function Txt(p: { x: number; y: number; s: string; n?: number; size?: number; anchor?: 'start' | 'middle' | 'end'; bold?: boolean; fill?: string; lh?: number; vmid?: boolean }) {
+/** Smallest text size in viewBox units: figures are drawn 320 wide and shown about 300px wide on a phone, so this stays near 10.5px on screen. */
+const MIN_FS = 11.2
+function Txt(p: { x: number; y: number; s: string; n?: number; size?: number; anchor?: 'start' | 'middle' | 'end'; bold?: boolean; fill?: string; lh?: number; vmid?: boolean; italic?: boolean; halo?: boolean }) {
   const lines = wrap(p.s, p.n ?? 18)
-  const size = p.size ?? 12, lh = p.lh ?? size + 3
+  const size = Math.max(p.size ?? 12, MIN_FS), lh = p.lh ?? size + 3
   const y0 = p.vmid ? p.y - ((lines.length - 1) * lh) / 2 + size * 0.35 : p.y
   return (
-    <text x={p.x} y={y0} textAnchor={p.anchor ?? 'middle'} fontSize={size} fontWeight={p.bold ? 700 : 400} fill={p.fill ?? 'currentColor'} stroke="none">
+    <text x={p.x} y={y0} textAnchor={p.anchor ?? 'middle'} fontSize={size} fontWeight={p.bold ? 700 : 400} fontStyle={p.italic ? 'italic' : undefined} fill={p.fill ?? 'currentColor'} stroke={p.halo ? 'var(--panel)' : 'none'} strokeWidth={p.halo ? 3 : undefined} strokeLinejoin="round" paintOrder={p.halo ? 'stroke' : undefined}>
       {lines.map((l, i) => <tspan key={i} x={p.x} dy={i ? lh : 0}>{l}</tspan>)}
     </text>
   )
@@ -123,10 +126,9 @@ function Quad({ d }: { d: Extract<Diagram, { t: 'quad' }> }) {
       })}
       <Txt x={x0} y={186} s={d.x[0]} anchor="start" size={11} fill={MUTED} n={24} />
       <Txt x={x0 + 2 * cw + 4} y={186} s={d.x[1]} anchor="end" size={11} fill={MUTED} n={24} />
-            <g transform={`rotate(-90 14 ${y0 + ch + 2})`}>
-        <Txt x={14 - ch + 4} y={y0 + ch + 6} s={d.y[0]} anchor="start" size={10} fill={MUTED} n={30} />
-        <Txt x={14 + ch + 0} y={y0 + ch + 6} s={d.y[1]} anchor="end" size={10} fill={MUTED} n={30} />
-      </g>
+      {[[d.y[1], y0 + ch / 2], [d.y[0], y0 + ch + 4 + ch / 2]].map(([t, cy]) => (
+        <g key={t as string} transform={`rotate(-90 16 ${cy})`}><Txt x={16} y={cy as number} s={t as string} size={11} fill={MUTED} n={13} vmid lh={13} /></g>
+      ))}
     </svg>
   )
 }
@@ -219,8 +221,14 @@ function CurveFig({ d }: { d: Extract<Diagram, { t: 'curve' }> }) {
   const x0 = 44, x1 = 302, y0 = d.marks?.length ? 40 : 20, y1 = 148, ym = d.ymax ?? 1
   const X = (x: number) => x0 + x * (x1 - x0), Y = (y: number) => y1 - Math.max(0, Math.min(1.02, y / ym)) * (y1 - y0)
   const colors = [ACC, 'currentColor', MUTED]
+  // with several labelled curves, direct labels collide near the origin: use a legend row under the plot instead
+  const legend = d.fns.filter(f => f.label).length >= 3
+  const entries = d.fns.map((c, k) => ({ c, k })).filter(e => e.c.label)
+  const lw = (t: string) => 24 + t.length * 6.6
+  const total = entries.reduce((a, e) => a + lw(e.c.label!) + 14, -14)
+  let lx = (W - total) / 2
   return (
-    <svg viewBox={`0 0 ${W} 200`} role="img" aria-label={d.caption}>
+    <svg viewBox={`0 0 ${W} ${legend ? 226 : 200}`} role="img" aria-label={d.caption}>
       <path d={`M${x0} ${y0 - 6} V${y1} H${x1 + 6}`} fill="none" stroke={MUTED} strokeWidth={2} strokeLinecap="round" />
       {d.marks?.map(([x, l], i) => (
         <g key={i}>
@@ -233,18 +241,28 @@ function CurveFig({ d }: { d: Extract<Diagram, { t: 'curve' }> }) {
         return (
           <g key={k}>
             <path d={pts} fill="none" stroke={colors[k % 3]} strokeWidth={3} strokeLinecap="round" strokeDasharray={c.dash ? '6 5' : undefined} />
-            {c.label && <Txt x={X(c.at ?? 0.98)} y={Math.max(y0 + 8, Y(c.fn(c.at ?? 0.98)) - 7)} s={c.label} anchor="end" size={11} fill={colors[k % 3]} n={18} />}
+            {c.label && !legend && <Txt x={X(c.at ?? 0.98)} y={Math.max(y0 + 8, Y(c.fn(c.at ?? 0.98)) - 7)} s={c.label} anchor="end" size={11} fill={colors[k % 3]} n={18} halo />}
           </g>
         )
       })}
       <Txt x={(x0 + x1) / 2} y={y1 + 16} s={d.xl} size={11} fill={MUTED} n={40} />
       <g transform={`rotate(-90 12 ${(y0 + y1) / 2})`}><Txt x={12} y={(y0 + y1) / 2 + 4} s={d.yl} size={11} fill={MUTED} n={28} /></g>
+      {legend && entries.map(({ c, k }) => {
+        const x = lx
+        lx += lw(c.label!) + 14
+        return (
+          <g key={k}>
+            <line x1={x} y1={208} x2={x + 18} y2={208} stroke={colors[k % 3]} strokeWidth={3} strokeLinecap="round" strokeDasharray={c.dash ? '5 4' : undefined} />
+            <Txt x={x + 23} y={212} s={c.label!} anchor="start" size={11.5} n={30} />
+          </g>
+        )
+      })}
     </svg>
   )
 }
 
 function Tree({ d }: { d: Extract<Diagram, { t: 'tree' }> }) {
-  const n = d.kids.length, gap = 8, kw = (W - 16 - (n - 1) * gap) / n, cn = Math.max(8, Math.floor(kw / 6.8))
+  const n = d.kids.length, gap = 8, kw = (W - 16 - (n - 1) * gap) / n, cn = Math.max(8, Math.floor(kw / 7.4))
   const kh = Math.max(...d.kids.map(k => lines(k.h, cn) * 15 + 12 + (k.sub ?? []).reduce((a, s) => a + lines(s, cn) * 13 + 4, 0) + 6))
   const rootW = Math.min(240, 24 + d.root.length * 7)
   return (
@@ -302,18 +320,19 @@ function Funnel({ d }: { d: Extract<Diagram, { t: 'funnel' }> }) {
 function Hub({ d }: { d: Extract<Diagram, { t: 'hub' }> }) {
   const n = d.spokes.length, cx = W / 2, cy = 105
   return (
-    <svg viewBox={`0 0 ${W} 210`} role="img" aria-label={d.caption}>
+    <svg viewBox={`0 0 ${W} 214`} role="img" aria-label={d.caption}>
       {d.spokes.map((s, i) => {
         const a = -Math.PI / 2 + (2 * Math.PI * i) / n, x = cx + 104 * Math.cos(a), y = cy + 80 * Math.sin(a)
+        const h = Math.max(38, lines(s, 16) * 14 + 12)
         return (
           <g key={i}>
             <line x1={cx} y1={cy} x2={x} y2={y} stroke={MUTED} strokeWidth={1.8} />
-            <rect x={x - 50} y={y - 19} width={100} height={38} rx={12} {...box} />
-            <Txt x={x} y={y} s={s} n={16} size={10.5} vmid />
+            <rect x={x - 51} y={y - h / 2} width={102} height={h} rx={12} {...box} />
+            <Txt x={x} y={y} s={s} n={16} size={11.2} vmid lh={14} />
           </g>
         )
       })}
-      <circle cx={cx} cy={cy} r={34} fill={ACC} fillOpacity={0.25} stroke={ACC} strokeWidth={2} />
+      <circle cx={cx} cy={cy} r={40} fill={ACC} fillOpacity={0.25} stroke={ACC} strokeWidth={2} />
       <Txt x={cx} y={cy} s={d.center} n={10} size={11.5} bold vmid />
     </svg>
   )
@@ -333,7 +352,7 @@ function Scale({ d }: { d: Extract<Diagram, { t: 'scale' }> }) {
           <g key={i}>
             <line x1={x} y1={up ? 60 : 102} x2={x} y2={up ? 88 : 128} stroke="currentColor" strokeWidth={1.8} />
             <circle cx={x} cy={95} r={5} fill="currentColor" />
-            <Txt x={Math.min(Math.max(x, 50), W - 50)} y={up ? 44 : 146} s={l} size={10.5} n={14} bold lh={13} />
+            <Txt x={Math.min(Math.max(x, 50), W - 50)} y={up ? 56 - (lines(l, 12) - 1) * 14 : 146} s={l} size={11.2} n={12} bold lh={14} />
           </g>
         )
       })}
@@ -346,7 +365,7 @@ function Scale({ d }: { d: Extract<Diagram, { t: 'scale' }> }) {
 function Dots({ d }: { d: Extract<Diagram, { t: 'dots' }> }) {
   const [la0, la1, lo0, lo1] = d.box, mid = (la0 + la1) / 2, kx = Math.cos((mid * Math.PI) / 180)
   const fw = 296, fh = 186, s = Math.min(fw / ((lo1 - lo0) * kx), fh / (la1 - la0))
-  const ox = (W - (lo1 - lo0) * kx * s) / 2, oy = 6 + (fh - (la1 - la0) * s) / 2
+  const ox = (W - (lo1 - lo0) * kx * s) / 2, oy = 18 + (fh - (la1 - la0) * s) / 2
   const X = (lon: number) => ox + (lon - lo0) * kx * s, Y = (lat: number) => oy + (la1 - lat) * s
   const step = (la1 - la0) > 40 ? 10 : 5
   const grat: ReactNode[] = []
@@ -354,7 +373,8 @@ function Dots({ d }: { d: Extract<Diagram, { t: 'dots' }> }) {
   for (let lo = Math.ceil(lo0 / step) * step; lo <= lo1; lo += step) grat.push(<line key={`o${lo}`} y1={oy} y2={oy + (la1 - la0) * s} x1={X(lo)} x2={X(lo)} stroke={MUTED} strokeOpacity={0.3} strokeDasharray="2 5" />)
   // place each label to the right, left, above or below its dot, taking the first spot that overlaps nothing placed so far
   type R = [number, number, number, number]
-  const placed: R[] = d.pts.map(([, la, lo]) => [X(lo) - 6, Y(la) - 6, X(lo) + 6, Y(la) + 6])
+  const geo = geoFor(d.box)
+  const placed: R[] = d.pts.map(([, la, lo]): R => [X(lo) - 6, Y(la) - 6, X(lo) + 6, Y(la) + 6])
   const hit = (a: R, b: R) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]
   const inFrame = (r: R) => r[0] >= ox - 2 && r[2] <= ox + (lo1 - lo0) * kx * s + 2 && r[1] >= oy - 2 && r[3] <= oy + (la1 - la0) * s + 2
   const labels = d.pts.map(([name, la, lo]) => {
@@ -364,15 +384,50 @@ function Dots({ d }: { d: Extract<Diagram, { t: 'dots' }> }) {
       { r: [x - 7 - w, y - 6, x - 7, y + 6], tx: x - 7, ty: y + 4, anchor: 'end' },
       { r: [x - w / 2, y - 19, x + w / 2, y - 7], tx: x, ty: y - 9, anchor: 'middle' },
       { r: [x - w / 2, y + 7, x + w / 2, y + 19], tx: x, ty: y + 17, anchor: 'middle' },
+      { r: [x + 5, y + 6, x + 5 + w, y + 18], tx: x + 5, ty: y + 16, anchor: 'start' },
+      { r: [x - 5 - w, y + 6, x - 5, y + 18], tx: x - 5, ty: y + 16, anchor: 'end' },
+      { r: [x + 5, y - 18, x + 5 + w, y - 6], tx: x + 5, ty: y - 8, anchor: 'start' },
+      { r: [x - 5 - w, y - 18, x - 5, y - 6], tx: x - 5, ty: y - 8, anchor: 'end' },
     ]
     const pick = cands.find(c => inFrame(c.r) && !placed.some(p => hit(p, c.r))) ?? cands.find(c => !placed.some(p => hit(p, c.r))) ?? cands[0]
     placed.push(pick.r)
     return { name, pick, x, y }
   })
+  // sea names go last and are nudged to free water; one that finds no clear spot is left out rather than drawn over a city
+  const seaLabels = (geo?.seas ?? []).flatMap(([name, la, lo]) => {
+    const w = name.length * 6.1 + 4
+    const offs: [number, number][] = [[0, 0], [0, -14], [0, 14], [-24, 0], [24, 0], [-24, -14], [24, -14], [-24, 14], [24, 14], [0, -28], [0, 28], [-44, 0], [44, 0]]
+    for (const [dx, dy] of offs) {
+      const x = X(lo) + dx, y = Y(la) + dy
+      const r: R = [x - w / 2, y - 9, x + w / 2, y + 5]
+      if (inFrame(r) && !placed.some(p => hit(p, r))) {
+        placed.push(r)
+        return [{ name, x, y }]
+      }
+    }
+    return []
+  })
   return (
-    <svg viewBox={`0 0 ${W} ${fh + 12}`} role="img" aria-label={d.caption}>
-      <rect x={ox} y={oy} width={(lo1 - lo0) * kx * s} height={(la1 - la0) * s} rx={10} fill={ACC} fillOpacity={0.06} stroke={MUTED} strokeOpacity={0.5} />
+    <svg viewBox={`0 0 ${W} ${fh + 24}`} role="img" aria-label={d.caption}>
+      <defs>
+        <clipPath id={`dotsclip-${d.box.join('_')}`}><rect x={ox} y={oy} width={(lo1 - lo0) * kx * s} height={(la1 - la0) * s} rx={10} /></clipPath>
+      </defs>
+      <rect x={ox} y={oy} width={(lo1 - lo0) * kx * s} height={(la1 - la0) * s} rx={10} fill={ACC} fillOpacity={0.09} />
       {grat}
+      {geo && (
+        <g clipPath={`url(#dotsclip-${d.box.join('_')})`}>
+          <path
+            d={geo.land.map(r => r.reduce((a, v, i) => a + (i % 2 ? `${Y(v).toFixed(1)}` : `${i ? 'L' : 'M'}${X(v).toFixed(1)} `), '') + 'Z').join('')}
+            fill="var(--panel)" fillRule="evenodd" stroke={MUTED} strokeOpacity={0.75} strokeWidth={1} strokeLinejoin="round"
+          />
+          <path
+            d={geo.land.map(r => r.reduce((a, v, i) => a + (i % 2 ? `${Y(v).toFixed(1)}` : `${i ? 'L' : 'M'}${X(v).toFixed(1)} `), '') + 'Z').join('')}
+            fill="currentColor" fillOpacity={0.07} fillRule="evenodd" stroke="none"
+          />
+        </g>
+      )}
+      <rect x={ox} y={oy} width={(lo1 - lo0) * kx * s} height={(la1 - la0) * s} rx={10} fill="none" stroke={MUTED} strokeOpacity={0.5} />
+      {seaLabels.map(({ name, x, y }) => <Txt key={name} x={x} y={y + 3} s={name} n={30} size={11.2} italic fill={MUTED} halo />)}
       {labels.map(({ name, pick, x, y }) => (
         <g key={name}>
           <circle cx={x} cy={y} r={4.5} fill={ACC} />

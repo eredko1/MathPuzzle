@@ -1238,7 +1238,8 @@ input:focus-visible {
 .setting-hint { font-size: 0.8125rem; color: var(--muted); margin-top: 2px; }
 .start-test { margin-top: 18px; max-width: none; }
 .fineprint { font-size: 0.8125rem; color: var(--muted); text-align: center; margin: 12px 4px 0; line-height: 1.45; }
-.score-hero .fineprint { color: rgba(255, 255, 255, 0.88); font-size: 0.875rem; margin: 12px 0 0; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.22); }
+.score-hero .fineprint { color: rgba(255, 255, 255, 0.88); }
+.score-hero p.fineprint { font-size: 0.875rem; margin: 12px 0 0; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.22); }
 .resume-card {
   display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
   background: var(--fixed-bg); color: var(--fixed-text); border-radius: 16px; padding: 14px 16px; margin-top: 10px;
@@ -1783,3 +1784,23 @@ details.track > summary .track-count { margin-left: auto; }
 .p-hist { display: flex; flex-wrap: wrap; gap: 8px; }
 .p-hist span { border: 1px solid var(--panel-border); background: var(--panel); border-radius: 99px; padding: 6px 12px; font-weight: 700; }
 .p-hist small { font-weight: 400; color: var(--muted); }
+
+/* ================= today: weekly rhythm tag and the 60-second spark ================= */
+.rhythm-tag { display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.02em; color: var(--accent); background: color-mix(in srgb, var(--accent) 13%, transparent); vertical-align: 1px; }
+.card.spark-card { display: flex; flex-direction: column; align-items: stretch; gap: 10px; cursor: default; }
+.card.spark-card:hover, .card.spark-card:active { transform: none; }
+.spark-body { display: flex; flex-direction: column; gap: 10px; }
+.spark-text { margin: 0; line-height: 1.5; }
+.spark-note { margin: 0; }
+.spark-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.spark-actions .btn { flex: 1 1 auto; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.spark-actions .btn .icon { width: 18px; height: 18px; }
+.tomorrow-lesson { margin: 6px 0 10px; }
+.tomorrow-lesson strong { color: var(--text); }
+.stat strong .stat-pending { color: var(--muted); }
+
+/* figures: use the width on phones so the 320-unit drawings are shown as large as possible */
+@media (max-width: 420px) {
+  .lesson-figure { padding: 8px 4px; margin-inline: -6px; border-radius: 14px; }
+  .lesson-figure figcaption { padding: 0 6px; }
+}
