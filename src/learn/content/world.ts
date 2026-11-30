@@ -34,10 +34,10 @@ A change in **price** moves you *along* a curve. Anything else shifts the whole 
 
 Economists' core habit: *incentives matter, and everything has an opportunity cost*: the best alternative you give up.`,
     quiz: [
-      ['Supply and demand lesson', 1, 'A price ceiling set below the equilibrium price causes', 'a shortage', ['a surplus', 'higher quality', 'no effect'], 'Quantity demanded exceeds supplied.', 'Rent control is the classic example.'],
-      ['Supply and demand lesson', 1, 'If consumer incomes rise and a good is normal, demand', 'shifts right (increases)', ['shifts left', 'stays the same', 'moves along the curve to a lower price'], 'Income is a demand shifter.', 'Higher price and quantity result.'],
-      ['Supply and demand lesson', 1, 'A good with many close substitutes tends to have', 'elastic demand', ['inelastic demand', 'zero demand', 'upward-sloping demand'], 'Buyers can easily switch.', 'A small price rise cuts quantity a lot.'],
-      ['Supply and demand lesson', 1, 'The opportunity cost of a choice is', 'the value of the best alternative given up', ['its dollar price', 'its sunk cost', 'its total profit'], 'What you gave up.', 'Everything costs something forgone.'],
+      ['Supply and demand lesson', 1, 'A city freezes apartment rents below the market-clearing level. Over the following years the most likely result is', 'more people wanting apartments than landlords supply', ['a surplus of vacant apartments at the capped rent', 'better-kept buildings as landlords compete for tenants', 'no change, because rents were already fixed by lease'], 'Compare quantity demanded with quantity supplied at the capped price.', 'A price ceiling below equilibrium creates a shortage: demand rises, supply falls, and rationing happens some other way.'],
+      ['Supply and demand lesson', 1, 'Incomes rise and the good in question is a normal good. Its demand curve', 'shifts right: more is bought at every price', ['moves along the same curve to a higher price', 'shifts left as buyers trade down to substitutes', 'stays put, because only a price change moves demand'], 'Income is not the good’s own price.', 'Only the good’s own price moves you along a curve; income shifts the curve. For an inferior good the shift would go the other way.'],
+      ['Supply and demand lesson', 2, 'Which good most likely has the most elastic demand?', 'one cereal brand with five near-identical rivals', ['insulin for a diabetic patient', 'gasoline for a commuter this week', 'the only pharmacy for fifty miles'], 'Ask how easily the buyer can walk away.', 'Close substitutes make buyers sensitive to price; necessities and monopolies make them insensitive.'],
+      ['Supply and demand lesson', 3, 'A tax is placed on a good whose buyers have no substitutes but whose sellers can easily move to other products. Who bears most of the tax?', 'the buyers, because they are the less elastic side', ['the sellers, because the law collects the tax from them', 'both sides equally, whatever the elasticity', 'neither side, because the quantity traded just falls'], 'Who has the easier exit?', 'The side that can walk away avoids the tax; the side that cannot absorbs it, whoever writes the check.'],
     ],
   }),
   lesson({
@@ -61,15 +61,15 @@ Economies alternate **expansions** and **recessions**. Recession is a broad, sus
 
 ## Money, trade and growth
 - **Comparative advantage:** even if one country is better at everything, both gain by specializing in what they give up least to produce. This is the logic behind trade.
-- **Exchange rates:** a stronger currency makes imports cheaper and exports pricier.
+- **Exchange rates:** the price of one currency in another; they move with trade, interest rates and expectations (more in the trade lesson).
 - **Long-run growth** comes from capital, labor, and above all **productivity**: technology, education and institutions.
 
 **Keynes** argued demand can fall short and governments should step in; **Hayek** and **Friedman** stressed markets, prices and the limits of intervention. Both shaped today's debates.`,
     quiz: [
-      ['Macroeconomics lesson', 2, 'To fight high inflation a central bank typically', 'raises interest rates', ['lowers interest rates', 'prints more money', 'cuts taxes'], 'Cool the economy.', 'Higher rates reduce borrowing and spending.'],
-      ['Macroeconomics lesson', 2, 'The principle of comparative advantage says countries gain from trade by', 'specializing in goods with the lowest opportunity cost', ['exporting everything', 'banning imports', 'producing only what they use'], 'It is about opportunity cost, not absolute skill.', 'Both sides can gain.'],
-      ['Macroeconomics lesson', 2, 'The government deficit is', 'the shortfall in one year when spending exceeds revenue', ['the total accumulated debt', 'the trade imbalance', 'the money supply'], 'Flow versus stock.', 'The debt is the sum of past deficits (less surpluses).'],
-      ['Macroeconomics lesson', 2, 'Which long-run factor most drives rising living standards?', 'productivity growth', ['a larger money supply', 'higher tariffs', 'lower population'], 'Output per worker.', 'Technology, skills and institutions.'],
+      ['Macroeconomics lesson', 2, 'Inflation is running well above the central bank’s target. The bank most likely', 'raises interest rates to cool borrowing and spending', ['cuts rates to make loans cheaper', 'buys bonds to expand its balance sheet', 'asks the treasury to raise public spending'], 'Which lever cools an overheating economy?', 'Higher rates make credit costlier, which slows demand and price growth. The other moves stimulate.'],
+      ['Macroeconomics lesson', 2, 'A country’s GDP grows 3 percent in a year in which its population grows 4 percent. Real GDP per person', 'falls, because output per head declined', ['rises, because total output rose', 'stays flat, because the two changes cancel exactly', 'cannot be judged without knowing the inflation rate'], 'Living standards are about output per person.', 'Per-person output grows by roughly 3 minus 4, about minus 1 percent. Inflation is already removed in “real” GDP.'],
+      ['Macroeconomics lesson', 2, 'A government with 30 trillion dollars of debt runs a 1 trillion dollar deficit this year. At year end its debt is about', '31 trillion dollars, because deficits add to the stock', ['30 trillion dollars, because a deficit is only a flow', '29 trillion dollars, because deficits reduce the debt', '1 trillion dollars, because the deficit replaces the old total'], 'Flow versus stock.', 'The debt is the accumulation of past deficits less surpluses, so this year’s deficit is added.'],
+      ['Macroeconomics lesson', 3, 'In a deep recession with interest rates already near zero, a Keynesian would most likely favor', 'deficit spending to replace missing private demand', ['raising taxes at once to balance the budget', 'tightening the money supply to bring prices down', 'raising interest rates to restore business confidence'], 'Who spends when everyone else is cutting back?', 'Keynes argued that demand can fall short, and when monetary policy is exhausted the government can fill the gap.'],
     ],
   }),
 
@@ -106,10 +106,10 @@ Later amendments extended rights: the **13th** (ended slavery), **14th** (equal 
 
 Amending the Constitution is deliberately hard: two-thirds of Congress and three-fourths of the states.`,
     quiz: [
-      ['US Constitution lesson', 1, 'The power of courts to strike down laws that violate the Constitution is called', 'judicial review', ['the veto', 'impeachment', 'federalism'], 'Established in Marbury v. Madison.', 'It is an important check on Congress and the president.'],
-      ['US Constitution lesson', 1, 'Which amendment reserves powers not given to the federal government to the states or people?', 'the Tenth', ['the First', 'the Fifth', 'the Nineteenth'], 'The last in the Bill of Rights.', 'It underlies federalism.'],
-      ['US Constitution lesson', 1, 'Congress can override a presidential veto with', 'a two-thirds vote in both chambers', ['a simple majority', 'a Supreme Court order', 'a state vote'], 'A high bar.', 'It ensures broad agreement.'],
-      ['US Constitution lesson', 1, 'The Great Compromise created a Congress with', 'a House by population and a Senate with equal state representation', ['two houses by population', 'one house only', 'a Senate chosen by the president'], 'Big states and small states.', 'It resolved the 1787 dispute over representation.'],
+      ['US Constitution lesson', 1, 'The Constitution never says in so many words that courts may strike down laws. That power, judicial review, was established by', 'the Court itself, in Marbury v. Madison (1803)', ['the Tenth Amendment, ratified in 1791', 'a clause of the Judiciary Act of 1789', 'the Federalist Papers, which are binding law'], 'It was claimed, not granted.', 'Chief Justice Marshall reasoned that a court must prefer the Constitution to a conflicting statute.'],
+      ['US Constitution lesson', 1, 'The president vetoes a bill. For it to become law anyway, Congress needs', 'two-thirds of both the House and the Senate', ['a simple majority of both chambers a second time', 'two-thirds of the Senate alone, as it confirms judges', 'approval by three-fourths of the states'], 'A high bar on purpose.', 'An override needs two-thirds of each chamber, so a veto usually holds unless support is broad.'],
+      ['US Constitution lesson', 2, 'Wyoming and California each have two senators. This is best explained by', 'the 1787 compromise: equal states in the Senate, population in the House', ['the 17th Amendment, which equalized state power', 'a rule that senators represent land area', 'a rule that each state pays equal federal taxes'], 'Think of big-state versus small-state fears at the convention.', 'The Great Compromise let small states accept a House based on population by giving every state equal weight in the Senate.'],
+      ['US Constitution lesson', 3, 'A state law conflicts with a valid federal law on the same subject. Which prevails, and why?', 'the federal law, under the Supremacy Clause', ['the state law, under the Tenth Amendment', 'whichever was passed more recently', 'neither, until the Senate rules on it'], 'Article VI.', 'The Tenth Amendment reserves only powers not given to the federal government; where valid federal law applies, it is supreme.'],
     ],
   }),
   lesson({
@@ -140,10 +140,10 @@ In a **constitutional monarchy** (UK, Japan, Sweden, Spain) the monarch is a cer
 - **Hybrid** regimes hold elections that aren't fully free or fair.
 - Real democracies also depend on **rule of law**, a free press, independent courts and peaceful transfers of power, not only voting.`,
     quiz: [
-      ['Systems of government lesson', 2, 'In a parliamentary system the prime minister is', 'chosen by and accountable to the legislature', ['elected separately by the people', 'appointed by the monarch alone', 'a judge'], 'Needs the confidence of parliament.', 'A no-confidence vote can remove them.'],
-      ['Systems of government lesson', 2, 'Proportional representation tends to produce', 'multi-party systems and coalition governments', ['a strict two-party system', 'a presidency', 'a monarchy'], 'Seats follow vote share.', 'Small parties can win seats.'],
-      ['Systems of government lesson', 2, 'Which of these is a federal country?', 'Germany', ['France', 'Japan', 'Sweden'], 'Think Länder.', 'France and Japan are unitary states.'],
-      ['Systems of government lesson', 2, 'In a constitutional monarchy the monarch typically', 'serves as a ceremonial head of state', ['writes the laws', 'leads the army alone', 'chooses all judges'], 'Elected officials hold the real power.', 'Examples: the UK, Japan and Sweden.'],
+      ['Systems of government lesson', 2, 'A leader who loses the support of the legislature can be forced out within days, with no election needed. This is characteristic of', 'a parliamentary system', ['a presidential system with fixed terms', 'a unitary system, whatever the executive', 'a federal system, whatever the executive'], 'Who needs whose confidence?', 'In parliamentary systems the government must keep the legislature’s confidence; presidents serve fixed terms.'],
+      ['Systems of government lesson', 2, 'Germany and Japan both have prime ministers. Structurally, what sets Germany apart?', 'it is federal, with power shared with the Länder', ['it is a monarchy with a ceremonial king', 'it is semi-presidential with a directly elected president', 'it is unitary, with all power held in Berlin'], 'Think of the Länder.', 'Japan is unitary and has an emperor; Germany divides power between federal and state governments.'],
+      ['Systems of government lesson', 2, 'A party wins 12 percent of the national vote and receives about 12 percent of the seats. The electoral system is most likely', 'proportional representation', ['first-past-the-post in single-member districts', 'ranked-choice voting in single-member districts', 'winner-take-all by region'], 'Seats follow votes.', 'Proportional systems translate vote share into seats, which supports many parties and coalitions.'],
+      ['Systems of government lesson', 3, 'Under first-past-the-post, a new party wins 15 percent of the vote in every district but comes first nowhere. Its seat share will be', 'close to zero, which pushes voters back to the big parties', ['about 15 percent, matching its vote share', 'a few seats as compensation for its votes', 'one seat for each region it contested'], 'Only the top vote-getter in a district wins.', 'This is Duverger’s logic: votes for a likely loser look wasted, so the system tends toward two major parties.'],
     ],
   }),
 
@@ -166,7 +166,7 @@ Colonists objected to taxation without representation. The **Declaration of Inde
 Fiscal crisis, inequality and Enlightenment ideas toppled the monarchy. The **Declaration of the Rights of Man**, the Terror, and finally **Napoleon** followed. His legal code and conquests spread revolutionary ideas across Europe.
 
 ## Haitian Revolution (1791–1804)
-The only successful large-scale slave uprising: led by **Toussaint Louverture**, it created the first independent Black republic. It shook the slave-holding world.
+The only successful large-scale slave uprising: begun under **Toussaint Louverture**, who was seized by the French in 1802 and died in a French prison in 1803. **Jean-Jacques Dessalines** finished the war and declared independence on 1 January 1804, creating the first independent Black republic. It shook the slave-holding world.
 
 ## Latin American independence (1810s–1820s)
 With Spain weakened by Napoleon, leaders such as **Simón Bolívar** and **José de San Martín** won independence across South America.
@@ -176,68 +176,70 @@ With Spain weakened by Napoleon, leaders such as **Simón Bolívar** and **José
 ## Legacy
 Constitutions, citizen rights, nationalism, and the later abolition of slavery all grew from this era, and so did the backlash and the tensions we still argue about.`,
     quiz: [
-      ['Revolutions lesson', 2, 'Which thinker argued that government rests on the consent of the governed and people may overthrow tyranny?', 'John Locke', ['Thomas Hobbes', 'Niccolò Machiavelli', 'Karl Marx'], 'Life, liberty, property.', 'His ideas shaped the Declaration of Independence.'],
-      ['Revolutions lesson', 2, 'The Haitian Revolution was led by', 'Toussaint Louverture', ['Simón Bolívar', 'Napoleon', 'José de San Martín'], 'Formerly enslaved leader.', 'It produced the first independent Black republic in 1804.'],
-      ['Revolutions lesson', 2, 'The French Revolution of 1789 ended with the rise of', 'Napoleon Bonaparte', ['Louis XVI', 'Robespierre as king', 'Charlemagne'], 'The general who became emperor.', 'His code and wars spread revolutionary ideas.'],
-      ['Revolutions lesson', 2, 'Montesquieu influenced the US Constitution with his idea of', 'separating the powers of government', ['absolute monarchy', 'a planned economy', 'divine right'], 'Executive, legislative, judicial.', 'The framers built it into their design.'],
+      ['Revolutions lesson', 2, 'A thinker argues that governments rule only by consent and that people may overthrow one that violates their natural rights. His ideas echo in the Declaration of Independence. He is', 'John Locke', ['Thomas Hobbes', 'Voltaire', 'Montesquieu'], 'Life, liberty, property.', 'Hobbes defended a powerful sovereign, Voltaire attacked intolerance and Montesquieu separated powers; Locke supplied the consent-and-resistance argument.'],
+      ['Revolutions lesson', 2, 'Haiti declared independence on 1 January 1804 under', 'Jean-Jacques Dessalines, after Toussaint was captured', ['Toussaint Louverture, who led the revolt to final victory', 'Napoleon Bonaparte, who granted the colony freedom', 'Simón Bolívar, who arrived from Venezuela'], 'Toussaint died in a French prison in 1803.', 'Napoleon sent troops to restore slavery; Dessalines led the fighting that expelled them and proclaimed the republic.'],
+      ['Revolutions lesson', 2, 'Spanish American independence movements took off after 1808 largely because', 'Napoleon’s takeover of Spain left the crown weak and its authority contested', ['Napoleon offered the colonies independence in exchange for trade', 'Spain moved its capital to Mexico City', 'Spanish troops left to fight in Haiti'], 'Who was the legitimate ruler?', 'With the king captive, colonial elites formed their own juntas, and Bolívar and San Martín turned them into independence wars.'],
+      ['Revolutions lesson', 3, 'Why did Napoleon rise out of the French Revolution?', 'chaos and war created a demand for order that a victorious general could supply', ['the 1791 Constitution made the army head of state', 'royalists restored Louis XVI and named Napoleon regent', 'the Enlightenment had argued for strong emperors'], 'The lesson’s pattern: revolutions often bring dictatorship or war before stability.', 'After the Terror and years of instability, Napoleon’s 1799 coup promised stability, and his code and conquests spread revolutionary ideas.'],
     ],
   }),
   lesson({
     id: 'hist-20th', subject: 'history', title: 'The twentieth century in outline', level: 2, minutes: 5,
-    summary: 'Two world wars, the Cold War, decolonization, and the rise of a global economy.',
-    body: `**Before 1914:** empires, alliances and industrial arms races set the stage.
+    summary: 'One chain reaction: WWI, Versailles, the Depression, WWII, the Cold War and decolonization, each planting the next.',
+    body: `The twentieth century reads best as one long chain reaction. Each "solution" to one crisis planted the next.
 
-## World War I (1914–1918)
-Triggered by the assassination of Archduke Franz Ferdinand in Sarajevo, alliance obligations turned a regional crisis into a continental one. Trenches, machine guns and artillery produced mass casualties. The **Treaty of Versailles** punished Germany; the Russian Revolution (1917) created the first communist state.
+## 1914 to 1919: a war and a bad peace
+A shooting in Sarajevo met locked alliances (the separate lesson on WWI causes has the details). Four years of trench war killed roughly nine to ten million soldiers and toppled the German, Austro-Hungarian, Russian and Ottoman empires. The **Treaty of Versailles** (1919) made Germany accept blame and pay reparations. The economist John Maynard Keynes quit the British delegation and wrote that the peace would breed ruin; the French marshal Foch reportedly called it "an armistice for twenty years." Meanwhile the 1917 revolution created the first communist state, the seed of the later Cold War.
 
-## Between the wars
-The **Great Depression** (1929 onward) devastated economies and helped extremists rise: **fascism** in Italy and **Nazism** in Germany.
+## The 1920s and 1930s: the peace comes apart
+Postwar turmoil and fear of revolution brought **Mussolini** to power in Italy in **1922**. In Germany, the 1923 hyperinflation wiped out savings: a loaf of bread cost hundreds of billions of marks. Then the **Great Depression** (1929 onward) hit a Germany that lived on American loans. Unemployment reached roughly one worker in three, and in 1933 **Hitler** became chancellor. So: Italian fascism came from postwar turmoil; the Depression is what helped the Nazis.
 
-## World War II (1939–1945)
-Began with Germany's invasion of Poland. It was global, killed about 70 million people, and included the **Holocaust**, the systematic murder of six million Jews and millions of others. It ended after the atomic bombings of Hiroshima and Nagasaki.
+## 1939 to 1945: the second war and a new order
+Germany invaded Poland in 1939. The war killed some 70 million people, including six million Jews murdered in the **Holocaust**, and ended after the atomic bombs of August 1945. The victors had learned from Versailles: instead of punishing the defeated they rebuilt them (the **Marshall Plan**), and they built institutions, the **UN**, the **IMF** and the **World Bank**, to keep trade and diplomacy alive.
 
-## The Cold War (1947–1991)
-The US and the Soviet Union, each with nuclear weapons, competed without ever fighting directly: containment, the **Marshall Plan**, NATO versus the Warsaw Pact, the Berlin Wall, Korea, Vietnam, the Cuban Missile Crisis and the space race.
+! The thread: WWI left a grievance and a weak peace, the Depression armed the extremists, WWII followed, and the victors' rivalry became the next conflict.
 
-! The postwar order built institutions we still use: the **United Nations**, the IMF and World Bank, and later the European Union.
+## 1947 to 1991: the Cold War
+The US and USSR emerged as superpowers. Nuclear weapons made direct war unthinkable, so rivalry moved to proxy wars (Korea, Vietnam, Afghanistan) and technology races. Sputnik (1957) alarmed America into funding science, and a Pentagon agency's research network became the ancestor of the internet. The Berlin Wall fell in 1989 and the USSR dissolved in 1991.
 
 ## Decolonization
-After 1945 India (1947), most of Africa and much of Asia gained independence from European empires, often with partition, conflict and difficult state-building.
+Britain and France emerged from WWII broke, and both superpowers officially opposed old empires. India became independent in 1947; most of Africa followed between 1957 (Ghana) and the mid-1970s. Colonial borders, drawn with little local input, still shape politics there.
 
-## The end of the century
-The Berlin Wall fell in 1989 and the USSR dissolved in 1991. China's **economic opening** from 1978 lifted hundreds of millions out of poverty. Globalization, containerized shipping, and then the internet, tied the world together as never before.`,
+## 1978 onward: opening up
+Deng Xiaoping's reforms opened China from 1978. Containerized shipping, which Malcom McLean pioneered in 1956, made moving goods cheap, and the end of the Cold War made the world one market. Today's supply chains, and their fragility, are the echo.`,
     quiz: [
-      ['20th century lesson', 2, 'The event that sparked World War I was the assassination of', 'Archduke Franz Ferdinand', ['Tsar Nicholas II', 'Kaiser Wilhelm', 'Winston Churchill'], 'Sarajevo, 1914.', 'Alliances then dragged the great powers in.'],
-      ['20th century lesson', 2, 'The Cold War rivalry was between', 'the United States and the Soviet Union', ['Britain and France', 'China and Japan', 'Germany and Italy'], 'Two nuclear superpowers.', 'It never became direct war between them.'],
-      ['20th century lesson', 2, 'The Marshall Plan was', 'US aid to rebuild Western Europe after WWII', ['a Soviet military alliance', 'a treaty ending WWI', 'a plan for the moon landing'], 'Rebuild to resist communism.', 'It helped European recovery and ties.'],
-      ['20th century lesson', 2, 'The Soviet Union dissolved in', '1991', ['1945', '1961', '1979'], 'Soon after the Berlin Wall fell.', 'The Cold War ended with it.'],
+      ['20th century lesson', 2, 'Mussolini took power in 1922, seven years before the Great Depression. The Depression best explains', 'the Nazi seizure of power in Germany in 1933', ['the rise of Italian fascism', 'the outbreak of World War I', 'the Russian Revolution of 1917'], 'Check the dates.', 'Italian fascism grew out of postwar turmoil; mass unemployment and the collapse of American loans helped the Nazis.'],
+      ['20th century lesson', 2, 'After World War II the US rebuilt Western Europe and Japan instead of punishing them. This was largely a reaction to', 'the failure of Versailles and fear of Soviet influence', ['the collapse of the League of Nations in 1920', 'a UN Security Council resolution in 1945', 'the Cuban Missile Crisis of 1962'], 'What had happened after the last peace?', 'The Marshall Plan aimed to avoid another resentful, impoverished Europe and to keep it out of Soviet hands.'],
+      ['20th century lesson', 2, 'Nuclear weapons made direct war between the US and USSR too dangerous, so the Cold War mostly played out as', 'proxy wars and technology races, such as Korea, Vietnam and Sputnik', ['declared naval wars between the two navies', 'open trade between the two blocs', 'a decades-long formal alliance against Germany'], 'Mutually assured destruction.', 'The superpowers fought through allies and competed in space and science rather than face one another.'],
+      ['20th century lesson', 3, 'Why did decolonization accelerate after 1945?', 'European states were bankrupt and the new superpowers opposed old empires', ['empires were transferred to the United Nations', 'the Depression had ended colonial trade', 'Germany had already liberated most colonies'], 'Who could still afford an empire?', 'Britain and France were drained by two wars, and both Washington and Moscow supported independence movements.'],
     ],
   }),
   lesson({
     id: 'hist-ancient', subject: 'history', title: 'Ancient foundations: Greece, Rome and beyond', level: 1, minutes: 4,
-    summary: 'Democracy, republic, empire, and the river-valley civilizations they built on.',
-    body: `Civilization began in the great river valleys: **Mesopotamia** (writing, law codes), **Egypt**, the **Indus Valley** and **China's Yellow River**, where farming surpluses supported cities, writing and rulers.
+    summary: 'Why writing, law, democracy, republic and empire appeared where they did, and what each handed down.',
+    body: `Ancient history is a chain of causes. Geography and farming created surpluses; surpluses created states; states needed tools, and the tools outlived them.
 
-## Greece
-- City-states (*poleis*) like **Athens** and **Sparta**. Athens developed **direct democracy** around 500 BCE: male citizens voted on laws themselves (women, slaves and foreigners were excluded).
-- Philosophy (Socrates, Plato, Aristotle), drama, history (Herodotus, Thucydides), geometry (Euclid) and the Olympics.
-- **Alexander the Great** spread Greek culture from Egypt to India: the **Hellenistic** world.
+## Rivers, surplus and the first paperwork
+The first cities rose in river valleys (**Mesopotamia**, **Egypt**, the **Indus**, the **Yellow River**) because silt and water produced more grain than farmers could eat. A surplus has to be counted, stored and taxed, and that is why the earliest writing, in Sumerian Uruk, is mostly accounts of grain and livestock, not poetry. **Hammurabi's** law code (about 1750 BCE) followed: once strangers trade, you need rules that outlast the king's mood.
 
-## Rome
-- A **republic** from 509 BCE, with elected consuls, a Senate and written law (the Twelve Tables). It turned into an **empire** under **Augustus** (27 BCE).
-- **Pax Romana**: about two centuries of relative peace and trade. Roads, aqueducts, Latin, and Roman law shaped Europe's legal tradition.
-- Rome's Western half fell in **476 CE**; the Eastern half (Byzantium) lasted until 1453.
+## Greece: fragmentation as a laboratory
+Mountains and sea split Greece into competing city-states (*poleis*). Rivalry bred experiment. After reforms in 508 BCE, **Athens** developed direct democracy: male citizens voted on laws themselves, while women, slaves and foreigners were excluded. The Persian invasions (Marathon, 490; Salamis, 480) gave the Greeks a common identity, and the Peloponnesian War showed democracy's weakness under pressure. Athens also tried Socrates and put him to death in 399 BCE. **Alexander the Great** then spread Greek culture to India: the Hellenistic world, with libraries such as Alexandria.
+
+## Rome: from republic to empire
+Rome's republic split power on purpose: two consuls elected yearly, a Senate, written law (the Twelve Tables). That design strained as conquest made generals richer than the state. Julius Caesar crossed the Rubicon in 49 BCE, civil wars followed, and **Augustus** became the first emperor in 27 BCE. The result was the **Pax Romana**: roads, aqueducts, concrete, a common law and Latin. The Western half fell in 476 CE; the Eastern (Byzantium) lasted until 1453.
 
 ! Greece gave the West its questions; Rome gave it its institutions, law and engineering.
 
-## Elsewhere at the same time
-- **Persia** built a vast, tolerant empire. **India's Maurya** empire under Ashoka spread Buddhism. **Han China** created a bureaucratic state and the Silk Road trade to Rome.
-- **Axial Age** (about 800–200 BCE): Confucius, Laozi, Buddha, the Hebrew prophets and Greek philosophers all appeared within a few centuries, shaping how billions still think.`,
+## Elsewhere, at the same time
+**Persia** ran a vast, tolerant empire. **Han China** built a bureaucratic state and the **Silk Road** to Rome, and paper came from Han China. The **Axial Age** (about 800 to 200 BCE) produced Confucius, the Buddha, the Hebrew prophets and the Greek philosophers within a few centuries.
+
+## Echoes
+- "Idiot" comes from the Greek *idiotes*, a private person who stayed out of public life.
+- The US Senate, "republic" and much of the legal vocabulary of the West come from Rome; the founders studied Rome's collapse as a warning.`,
     quiz: [
-      ['Ancient history lesson', 1, 'Athenian democracy was', 'direct: citizens voted on laws themselves', ['representative', 'a monarchy', 'hereditary'], 'Not all residents counted as citizens.', 'Women, slaves and foreigners were excluded.'],
-      ['Ancient history lesson', 1, 'Rome shifted from republic to empire under', 'Augustus', ['Alexander', 'Hannibal', 'Constantine only'], 'The first emperor.', 'He took power after the civil wars.'],
-      ['Ancient history lesson', 1, 'Which civilization is credited with early law codes and writing in the “land between the rivers”?', 'Mesopotamia', ['Greece', 'Rome', 'Persia'], 'Tigris and Euphrates.', 'Cuneiform and Hammurabi’s code come from there.'],
-      ['Ancient history lesson', 1, 'The Pax Romana was', 'a long era of relative peace and trade within the empire', ['a treaty with Persia', 'a Roman religion', 'a civil war'], 'About 200 years.', 'It followed Augustus.'],
+      ['Ancient history lesson', 1, 'Why did the earliest writing appear in Mesopotamia?', 'farming surpluses had to be counted and recorded', ['kings wanted to publish poetry for the public', 'sailors needed charts to cross the Mediterranean', 'priests needed to copy philosophy'], 'The first tablets are about grain.', 'Early cuneiform records mostly list grain, livestock and rations: writing began as accounting.'],
+      ['Ancient history lesson', 1, 'Athenian democracy was direct. Which description is right?', 'citizens voted on laws themselves, but women, slaves and foreigners could not', ['citizens elected representatives to pass the laws', 'a council of hereditary nobles voted for everyone', 'one elected ruler governed for life with advisers'], 'Who counted as a citizen?', 'Citizens attended the assembly in person; only a minority of residents were citizens.'],
+      ['Ancient history lesson', 2, 'Rome’s republic gave way to an empire under Augustus. What best explains the shift?', 'a city-state’s institutions strained under a huge empire and powerful generals', ['the Senate voted itself out of existence to avoid taxes', 'a foreign invasion forced Rome to adopt a monarchy', 'Greek philosophers persuaded Rome to abolish elections'], 'Think of Caesar and the Rubicon.', 'Conquest made commanders loyal to their armies, and civil wars ended with one man holding power.'],
+      ['Ancient history lesson', 3, 'In Athens an *idiotes* was a private person uninvolved in public affairs. Given Athenian civic values, the word probably carried', 'a note of criticism, because citizens were expected to take part', ['praise, because privacy was the highest virtue', 'no judgment, since it was a legal category only', 'a reference to foreigners without citizenship'], 'What did a democracy demand of its citizens?', 'In a direct democracy, staying out of public life looked like shirking a duty, which is how the word drifted toward our “idiot.”'],
     ],
   }),
 
@@ -267,10 +269,10 @@ The story of **Odysseus**' ten-year journey home from Troy to **Ithaca**, where 
 - **Hubris** and fate: gods shape events but humans own their choices.
 - The "epic simile," the in medias res opening, and the long journey structure all became templates for storytelling, from Virgil's *Aeneid* to Joyce's *Ulysses* to modern film.`,
     quiz: [
-      ['Homer lesson', 1, 'The Iliad opens with the wrath of', 'Achilles', ['Odysseus', 'Hector', 'Paris'], 'The first line of the poem.', 'His anger drives the plot.'],
-      ['Homer lesson', 1, 'In the Odyssey, Odysseus is trying to return to', 'Ithaca', ['Troy', 'Sparta', 'Athens'], 'His home island.', 'Penelope waits there.'],
-      ['Homer lesson', 1, 'Xenia in Homer refers to', 'the sacred duty of hospitality to strangers', ['heroic combat', 'fate', 'a type of poem'], 'Hosts and guests.', 'Violating it brings divine punishment.'],
-      ['Homer lesson', 1, 'Odysseus is best known for his', 'cunning intelligence', ['brute strength', 'beauty', 'archery only'], 'The Trojan Horse.', 'He is “of many ways” (polytropos).'],
+      ['Homer lesson', 1, 'The Iliad is not the story of the whole Trojan War. It covers', 'a few weeks in the tenth year, centered on Achilles’ rage', ['the first year of the war, centered on Helen’s abduction', 'Odysseus’ ten-year voyage home to Ithaca', 'the building of the wooden horse and the fall of Troy'], 'The first line names its subject.', 'The poem ends with Hector’s funeral; the horse and the fall of Troy come from other tellings.'],
+      ['Homer lesson', 1, 'Odysseus’ idea of the Trojan Horse shows the quality Greeks called', 'metis, cunning intelligence', ['kleos, fame won in battle', 'xenia, generosity to guests', 'hubris, defiance of the gods'], 'Brains over brawn.', 'Where Achilles is strength and fury, Odysseus survives by cleverness and disguise.'],
+      ['Homer lesson', 2, 'In the Odyssey, the suitors who abuse Odysseus’ household as guests are punished. This reflects the Greek value of', 'xenia, the sacred duty of hospitality to strangers', ['kleos, undying fame', 'hamartia, a tragic flaw', 'nostos, the voyage home'], 'Guest and host owe each other.', 'Zeus protected strangers, so abusing a guest or host brought divine punishment.'],
+      ['Homer lesson', 3, 'At the end of the Iliad, Achilles returns Hector’s body to Priam. What does the scene say about war?', 'enemies can share grief, and glory does not erase mortality', ['victory justifies any treatment of the enemy dead', 'the gods punish every warrior who kills', 'friendship between Greeks and Trojans ended the war'], 'Two men weep for different losses.', 'The poem’s climax is compassion, not triumph: Achilles sees his own father in Priam.'],
     ],
   }),
   lesson({
@@ -299,10 +301,10 @@ Plato's student, and teacher of Alexander. He studied nearly everything: logic, 
 
 ! Almost every later field — science, logic, law, ethics, political theory — started as a branch of this conversation.`,
     quiz: [
-      ['Greek philosophy lesson', 2, 'The Allegory of the Cave is from the work of', 'Plato', ['Aristotle', 'Epicurus', 'Homer'], 'Prisoners and shadows.', 'It appears in the Republic.'],
-      ['Greek philosophy lesson', 2, 'Aristotle’s idea of virtue as the “mean” means that', 'virtue lies between two extremes of excess and deficiency', ['virtue is always the maximum', 'virtue is just obedience', 'virtue cannot be learned'], 'Courage between cowardice and recklessness.', 'It is a habit developed with practice.'],
-      ['Greek philosophy lesson', 2, 'The Socratic method relies on', 'asking probing questions to test beliefs', ['memorizing lectures', 'writing treatises', 'experiments'], 'Socrates wrote nothing.', 'It exposes hidden assumptions.'],
-      ['Greek philosophy lesson', 2, 'Stoicism teaches that we should', 'focus on what is in our control and accept the rest', ['pursue pleasure above all', 'doubt everything', 'obey the state'], 'Marcus Aurelius and Epictetus.', 'Inner freedom comes from judgment, not circumstance.'],
+      ['Greek philosophy lesson', 2, 'Prisoners chained in a cave see only shadows and take them for reality. Plato used this to argue that', 'the senses show us shadows of unchanging Forms', ['knowledge comes only from observation and experiment', 'pleasure is the highest good', 'we should suspend judgment about everything'], 'Which philosopher doubted the physical world?', 'The cave contrasts the changing world with the eternal Forms; Aristotle, Epicurus and the Skeptics disagreed in different ways.'],
+      ['Greek philosophy lesson', 2, 'Aristotle puts courage between cowardice and recklessness. Applying his idea, generosity is', 'a mean between stinginess and waste, found by practice and judgment', ['best at the maximum, since more virtue is always better', 'whatever the law requires, no more and no less', 'a private feeling that cannot be right or wrong'], 'Virtue as the mean between extremes.', 'For Aristotle virtues are habits that hit the right amount for the situation, not the maximum.'],
+      ['Greek philosophy lesson', 2, 'Socrates’ habit of questioning people about their beliefs aimed to', 'expose contradictions and false certainty', ['teach fixed doctrines by lecture', 'win public office by debate', 'prove that the gods exist'], 'He wrote nothing.', 'The Socratic method uses questions to test beliefs and reveal what people do not really know.'],
+      ['Greek philosophy lesson', 3, 'Your project is cancelled in a reorg you could not influence. The Stoic response is to', 'focus on your own judgments and next actions, and accept the rest', ['resist until the decision reverses, since virtue is persistence', 'doubt that the reorg really happened', 'seek pleasure to compensate for the loss'], 'Control what you can.', 'Stoics divide the world into what is up to us (judgments, actions) and what is not (outcomes, other people).'],
     ],
   }),
   lesson({
@@ -332,10 +334,10 @@ A dialogue inside the epic *Mahabharata*. The warrior **Arjuna** hesitates befor
 ## Why it matters today
 Business etiquette, family expectations, and notions of harmony across East Asia and South Asia echo these traditions. Understanding them is a shortcut to understanding the people.`,
     quiz: [
-      ['Eastern traditions lesson', 2, 'The Analects are the sayings of', 'Confucius', ['Laozi', 'the Buddha', 'Krishna'], 'Ren, li and filial piety.', 'They emphasize virtue and ritual.'],
-      ['Eastern traditions lesson', 2, 'The Daoist idea of wu wei means', 'acting in harmony with nature without force', ['strict ritual', 'obedience to rulers', 'seeking wealth'], 'Water wears away stone.', 'Effortless action.'],
-      ['Eastern traditions lesson', 2, 'The Four Noble Truths of Buddhism begin with the observation that', 'life involves suffering (dukkha)', ['life is an illusion only', 'the gods rule us', 'wealth brings peace'], 'Followed by its cause and cure.', 'The Eightfold Path is the way out.'],
-      ['Eastern traditions lesson', 2, 'In the Bhagavad Gita, Krishna advises Arjuna to', 'do his duty without clinging to the results', ['abandon the battle', 'seek fame', 'avoid all action'], 'Karma yoga.', 'Dharma and detachment.'],
+      ['Eastern traditions lesson', 2, 'A society held together by ritual, filial piety and a ruler who leads by moral example reflects', 'Confucian ethics', ['Daoist naturalism', 'Buddhist non-self', 'the Gita’s karma yoga'], 'Ren, li and xiao.', 'Confucius wanted harmony built on virtue and proper conduct rather than force.'],
+      ['Eastern traditions lesson', 2, 'A manager removes obstacles and lets the team find its own way, like water finding its course. This echoes', 'wu wei, acting in harmony without forcing', ['li, strict observance of ritual', 'dukkha, the truth that life involves suffering', 'dharma, a duty fixed by birth'], 'Water wears away stone.', 'Wu wei is effortless action that works with the grain of things.'],
+      ['Eastern traditions lesson', 2, 'Which statement about the Four Noble Truths is right?', 'suffering arises from craving, and the Eightfold Path leads to its end', ['suffering is an illusion, so no path is needed', 'suffering is punishment from the gods, ended by sacrifice', 'craving is good, since it motivates the path'], 'Diagnosis, cause, cure.', 'The Buddha treats suffering as real, traces it to craving, and prescribes a practical path.'],
+      ['Eastern traditions lesson', 3, 'Arjuna hesitates to fight his own kin. Applied to a leader facing a hard but necessary decision, Krishna’s advice is to', 'do the duty well and let go of attachment to the outcome', ['avoid acting until the result is certain', 'choose whichever option maximizes personal reward', 'abandon the duty, since kin come first'], 'Karma yoga.', 'Act fully, without clinging to results; paralysis is a failure of duty too.'],
     ],
   }),
 
@@ -364,12 +366,16 @@ In many places (China's *guanxi*, the Gulf's *wasta*, Latin America's *personali
 ## Feedback and disagreement
 Direct feedback is respectful in the Netherlands and Germany; in Japan or Thailand, open criticism can cause loss of face. Saving **face** matters across much of Asia.
 
+## Oh yeah
+- The same sentence can be rude or respectful: in low-context cultures a vague answer feels evasive; in high-context ones a flat "no" feels like an attack.
+- Hofstede's dimensions came from surveys of **IBM employees** in dozens of countries (1960s and 70s). They describe population tendencies, not any one colleague.
+
 ! Rule of thumb for travel and global teams: **observe first, ask second, adapt gradually**, and assume good intent when something seems rude.`,
     quiz: [
-      ['Culture lesson', 2, 'In a high-context culture, important meaning is often', 'conveyed by context and what is left unsaid', ['stated explicitly and bluntly', 'put only in contracts', 'avoided completely'], 'Read between the lines.', 'Japan is a classic example.'],
-      ['Culture lesson', 2, 'Power distance describes how much people accept', 'unequal distribution of power', ['inequality of wealth only', 'distance between cities', 'differences in language'], 'Hofstede dimension.', 'High in many hierarchical cultures.'],
-      ['Culture lesson', 2, 'A polychronic culture tends to treat time as', 'flexible, with relationships taking priority over schedules', ['strictly linear', 'unimportant', 'a one-task-at-a-time resource'], 'Contrast with Germany.', 'Meetings may run late for people reasons.'],
-      ['Culture lesson', 2, 'In many cultures with strong relationship norms (e.g. guanxi), business typically begins with', 'building personal trust first', ['signing the contract', 'a price quote', 'a legal review'], 'People before paperwork.', 'Relationships open the door to deals.'],
+      ['Culture lesson', 2, 'A Japanese partner says "that would be difficult." In a high-context culture this most likely means', 'a polite no that avoids open refusal', ['a genuine request for more technical detail', 'a hint that a small discount would close the deal', 'an invitation to repeat the offer more firmly'], 'Listen for what is not said.', 'High-context speakers protect relationships by signaling refusal indirectly.'],
+      ['Culture lesson', 2, 'Hofstede’s power-distance dimension measures', 'how readily people accept that power is unequally distributed', ['how far apart managers and staff sit in the office', 'the income gap between the richest and poorest', 'how much people trust strangers'], 'It is about attitudes toward authority.', 'High power distance means hierarchy is expected and rarely challenged.'],
+      ['Culture lesson', 2, 'A German manager attends a Brazilian meeting that starts 30 minutes late and opens with long side conversations. The best reading is', 'a polychronic norm where relationships come before the agenda', ['deliberate disrespect, so she should leave', 'poor management that should be escalated', 'a sign the deal has already been cancelled'], 'Monochronic versus polychronic.', 'In polychronic cultures building rapport is the real work; the schedule is flexible.'],
+      ['Culture lesson', 3, 'Hofstede’s scores came from IBM employee surveys. What does that imply for using them on one colleague?', 'treat them as tendencies for a population, not predictions about a person', ['they are exact for everyone who buys IBM products', 'they are valid only inside IBM and nowhere else', 'they prove that cultural stereotypes are accurate'], 'Averages hide individuals.', 'Cultural dimensions are statistical tendencies; individuals vary widely within every country.'],
     ],
   }),
   lesson({
@@ -399,15 +405,19 @@ About 90% of world trade goes by sea; a handful of narrow passages matter hugely
 ! When a chokepoint closes or is threatened, prices and politics shift worldwide.
 
 ## Climate and resources
-Climate and energy shape settlement: the Sahel's drought belt, oil under the Gulf, and the rare-earth minerals of China, Congo and Chile steer alliances and conflicts.
+Climate and energy shape settlement: the Sahel's drought belt, oil under the Gulf, and minerals such as rare earths (mined and processed mostly in China), cobalt (Congo) and lithium and copper (Chile) steer alliances and conflicts.
 
-## Time zones, borders, and languages
+## Oh yeah
+- In March 2021 one grounded container ship, the Ever Given, blocked the Suez Canal for about six days. Roughly an eighth of world trade uses the canal, so the ripple reached shelves across Europe.
+- Much of Russia's coastline freezes for months, which is why warm-water ports (Sevastopol, access through the Bosporus) have mattered to Russian strategy for centuries.
+
+## Borders and languages
 Many borders follow rivers and mountains; others were drawn by colonial powers across ethnic lines, which is a source of continuing tension in parts of Africa and the Middle East. Learn a map, and the news starts to make sense.`,
     quiz: [
-      ['Geography lesson', 1, 'Which narrow strait at the mouth of the Persian Gulf carries a large share of the world’s seaborne oil?', 'Strait of Hormuz', ['Strait of Gibraltar', 'Bering Strait', 'Strait of Dover'], 'Between Iran and Oman.', 'The Persian Gulf’s outlet.'],
-      ['Geography lesson', 1, 'The Panama Canal connects', 'the Atlantic and Pacific oceans', ['the Mediterranean and Red Seas', 'the Black and Caspian Seas', 'the Baltic and North Seas'], 'Central America.', 'It shortens routes between coasts.'],
-      ['Geography lesson', 1, 'Early civilizations clustered along rivers mainly because rivers supplied', 'water, fertile silt and transport', ['mountains', 'defense from the sea', 'iron ore'], 'Think of the Nile.', 'Farming surpluses support cities.'],
-      ['Geography lesson', 1, 'The Strait of Malacca is important because it', 'links the Indian Ocean to the Pacific for East Asian trade', ['borders the Arctic', 'connects the Mediterranean and the Atlantic', 'lies in the Caribbean'], 'Singapore sits at its end.', 'A huge fraction of Asia’s trade passes through it.'],
+      ['Geography lesson', 1, 'About 90 percent of world trade moves by sea. Which chokepoint, between Iran and Oman, matters most for oil?', 'the Strait of Hormuz', ['the Strait of Gibraltar', 'the Bosporus', 'the Bab-el-Mandeb'], 'The outlet of the Persian Gulf.', 'A large share of seaborne oil exits the Gulf through Hormuz.'],
+      ['Geography lesson', 1, 'A single grounded ship blocked the Suez Canal for six days in 2021. Why did it disrupt global supply?', 'the canal is a shortcut for a large share of Asia–Europe trade', ['it is the only route between the Atlantic and Pacific', 'it supplies most of the world’s grain', 'it is the only way into the Persian Gulf'], 'Imagine the alternative route.', 'Without Suez, ships go around Africa, adding roughly ten days or more.'],
+      ['Geography lesson', 2, 'Landlocked countries such as Bolivia and Ethiopia tend to face higher trade costs mainly because', 'goods must cross a neighbor’s territory and ports to reach the sea', ['their citizens prefer inland trade', 'ships cannot carry goods made inland', 'mountains block every road in landlocked states'], 'Who controls the exit?', 'They depend on a neighbor’s roads, ports and politics, which adds cost and risk.'],
+      ['Geography lesson', 3, 'Russia has the largest area on Earth but much of its coast freezes for months. A lasting strategic priority follows:', 'securing warm-water ports and control over exits like the Bosporus', ['securing access to the Panama Canal for Pacific trade', 'moving its cities to the Arctic coast to shorten routes', 'abandoning naval trade and relying on rivers alone'], 'Ports that stay open all year.', 'Warm-water access explains Russia’s long interest in the Black Sea and its straits.'],
     ],
   }),
 ]
