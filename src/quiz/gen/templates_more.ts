@@ -1,3 +1,7 @@
+import { MORE_TEMPLATES } from './templates_extra'
+import { PRO_TEMPLATES } from './templates_pro'
+import { THIRD_TEMPLATES } from './templates_third'
+
 // Extra situations per scenario concept, keyed `${set topic}|${concept name}`, so one idea comes with several different stories.
 export const EXTRA_TEMPLATES: Record<string, string[]> = {
   // ---------------------------------------------------------------- travel and etiquette
@@ -90,3 +94,6 @@ export const EXTRA_TEMPLATES: Record<string, string[]> = {
   'Device & edge scenarios|Sticky-client roaming': ['A picker walking down a long aisle finds the handheld still clinging to a weak access point at the far end, causing slow screens and dropped sessions.', 'Devices in a warehouse drop their connection when carried from one wing to another because they won’t switch to the nearer access point.'],
   'Device & edge scenarios|Total cost of ownership of rugged devices': ['A consumer tablet costs half as much as a rugged one, but by year three the cracked screens, repairs and downtime make it the more expensive choice.', 'A procurement team compares prices including repair rates, battery life and replacement cycles rather than the purchase price alone.'],
 }
+
+// fold in the second wave of stories (a concept keeps every situation it already had)
+for (const more of [MORE_TEMPLATES, PRO_TEMPLATES, THIRD_TEMPLATES]) for (const [k, v] of Object.entries(more)) EXTRA_TEMPLATES[k] = [...(EXTRA_TEMPLATES[k] ?? []), ...v]

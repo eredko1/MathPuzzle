@@ -2,7 +2,6 @@
 // The SAT is the first test kind; the same shapes are meant to host others (e.g. an IQ-style test).
 import { SAT_MATH_DOMAIN, satMath } from './sat/math'
 import { SAT_RW_BANK, SAT_RW_DOMAIN, satTransitions } from './sat/rw'
-import { english2 } from './gen/english2'
 import type { BankItem, Gen, Level, Question } from './types'
 import { build, rngFor, shuffle, type Rng } from './util'
 
@@ -24,7 +23,8 @@ export const timeLimitFor = (items: TestItem[]) => items.reduce((s, it) => s + S
 // ---------------------------------------------------------------- building
 
 const MATH_GENS: Gen[] = satMath
-const RW_GENS: Gen[] = [...satTransitions, ...english2.filter(g => g.topic === 'Subject–verb agreement' || g.topic === 'Irregular verbs')]
+// Subject–verb agreement and Irregular verbs come from curated SAT-style bank items (the generic generators made nonsense sentences)
+const RW_GENS: Gen[] = [...satTransitions]
 const RW_BANK: BankItem[] = SAT_RW_BANK
 
 /** How many easy / medium / hard questions a section of k questions gets. */
@@ -76,7 +76,8 @@ function pickSection(section: SatSection, k: number, rng: Rng, used: Set<string>
   const doms = shuffle(rng, domainPlan(section, k, rng))
   tiers.forEach((tier, slot) => {
     const domain = doms[slot]
-    const fresh = (c: Cand) => !(c.item && (used.has(`p:${c.item.q}`) || avoid?.(c.item.q)))
+    // the same key Quiz.tsx stores for a seen question: prompt‖correct answer
+    const fresh = (c: Cand) => !(c.item && (used.has(`p:${c.item.q}`) || avoid?.(`${c.item.q}‖${c.item.a}`)))
     const unused = (c: Cand) => !(c.item && used.has(`p:${c.item.q}`))
     // the right domain at this difficulty; if that is empty, the nearest difficulty in the same domain; last resort: anything
     let pool: Cand[] = []
@@ -99,6 +100,8 @@ function pickSection(section: SatSection, k: number, rng: Rng, used: Set<string>
       let spec = chosen.gen!.make(rng)
       for (let i = 0; i < 12 && (used.has(`p:${spec.prompt}`) || avoid?.(`${spec.prompt}‖${spec.correct}`)); i++) spec = chosen.gen!.make(rng)
       used.add(`p:${spec.prompt}`)
+      // safety net: never show float-noise distractors such as 4.428571428571429 (they give away the integer key)
+      spec = { ...spec, wrong: spec.wrong.filter(w => !/\d\.\d{4,}/.test(w)) }
       q = build(rng, section === 'math' ? 'math' : 'english', tier, spec)
     }
     out.push({ q, section, tier, domain: chosen.domain })
@@ -156,9 +159,9 @@ export function normCdf(z: number) {
   return z > 0 ? 1 - p : p
 }
 /**
- * Approximate percentile among SAT test-takers for a total score. Anchors are rounded values in line with College Board's
- * published "SAT user" percentiles (e.g. about 75th at 1200 and 97th at 1500); between anchors we interpolate. The official table
- * is updated each year, so treat this as approximate.
+ * Approximate percentile among SAT test-takers for a total score. Anchors are rounded and only loosely checked: about 75th at 1200 and
+ * roughly top 10% at 1350 match published tables, but the other anchors (e.g. 97th at 1500, 41st at 1000) could not be verified against the current
+ * College Board table. Between anchors we interpolate. The official table is updated each year, so treat this as approximate.
  */
 const TOTAL_ANCHORS: [number, number][] = [[400, 1], [600, 2], [700, 6], [800, 14], [900, 27], [1000, 41], [1100, 60], [1200, 75], [1300, 89], [1400, 95], [1500, 97], [1550, 99], [1600, 99]]
 /** Section (200–800) anchors, the same idea. */
@@ -241,7 +244,7 @@ export function scoreSat(items: TestItem[], answers: (number | null)[]): SatResu
 
 function notesFor(n: number, correct: number, spread: number): string[] {
   const notes = [
-    `With only ${n} questions this is a rough estimate (likely within about ±${Math.round(spread / 10) * 10} points). The official SAT uses 98 questions in an adaptive format, and our question difficulties are assumed, not calibrated on real test-takers. Percentiles are approximate and for SAT test-takers; College Board publishes the official, yearly table.`,
+    `With only ${n} questions this is a rough estimate (likely within about ±${Math.round(spread / 10) * 10} points). The official SAT uses 98 questions in two adaptive modules, includes graphs and fill-in math answers that this text-only practice test does not, and our question difficulties are assumed, not calibrated on real test-takers. Percentiles are approximate and for SAT test-takers; College Board publishes the official, yearly table.`,
   ]
   if (correct / n <= 0.3) notes.push('Results this low can’t be told apart from guessing with so few questions, so treat the low end of the range as most likely.')
   if (correct === n) notes.push('A perfect score on a short test can’t prove a perfect SAT score; there simply aren’t enough questions to separate the very top.')

@@ -34,7 +34,7 @@ export const bio: Gen[] = [
       correct: FR(n, d),
       wrong: [FR(1, 4), FR(1, 2), FR(3, 4), FR(1, 1), FR(0, 1)],
       hint: 'Draw a Punnett square: each parent contributes one allele.',
-      explanation: `Counting Punnett-square outcomes gives ${fTex(F(n, d))} for the ${ph} phenotype.`,
+      explanation: `Counting Punnett-square outcomes gives ${M(fTex(F(n, d)))} for the ${ph} phenotype.`,
     }
   }),
   g(1, 'DNA base pairing', rng => {
@@ -179,7 +179,7 @@ export const bio: Gen[] = [
       }
     })
     const aa = codons.map(c => AA_NAME[translate(c.replace(/U/g, 'T'))])
-    const wrongs = Array.from({ length: 6 }, () =>
+    const wrongs = Array.from({ length: 24 }, () =>
       codons.map(c => {
         const mut = c.split('')
         mut[randInt(rng, 0, 2)] = pick(rng, 'ACGU'.split(''))

@@ -112,24 +112,58 @@ export function numInt(f: (x: number) => number, a: number, b: number, n = 2000)
 
 // ---------- question builder ----------
 
+/** Numeric value of an option such as `$-3.5$`, `12 m/s`, `40%` or `\frac{3}{4}`, plus its non-numeric remainder (units) so options compare like with like. */
+function numericOf(opt: string): { v: number; rest: string } | null {
+  const t = opt.replace(/[`$]/g, '').replace(/−/g, '-').replace(/\\,|,(?=\d{3})/g, '').trim()
+  let m = /^(-?)\\frac\{(\d+)\}\{(\d+)\}(.*)$/.exec(t)
+  if (m) return { v: (m[1] ? -1 : 1) * (Number(m[2]) / Number(m[3])), rest: m[4] }
+  m = /^(-?\d+(?:\.\d+)?)(?:\\times10\^\{(-?\d+)\})?(.*)$/.exec(t)
+  if (m) return { v: Number(m[1]) * 10 ** Number(m[2] ?? 0), rest: m[3] }
+  return null
+}
+
+/**
+ * Generators list their distractors as slips around the key (c±1, 2c, c/2 ...), which leaves the key in the middle of the
+ * sorted options far more often than chance. For purely numeric choices, pick the three distractors so the key lands at a
+ * uniformly random rank (lowest, second, third or highest) whenever the candidate list allows it.
+ */
+function balanceNumeric(rng: Rng, correct: string, cands: string[]): string[] | null {
+  const c = numericOf(correct)
+  if (!c) return null
+  const lower: string[] = [], upper: string[] = []
+  const seenV = new Set<number>([c.v])
+  for (const w of cands) {
+    const n = numericOf(w)
+    if (!n || n.rest !== c.rest || seenV.has(n.v)) continue
+    seenV.add(n.v)
+    ;(n.v < c.v ? lower : upper).push(w)
+  }
+  const feasible = [0, 1, 2, 3].filter(t => t <= lower.length && 3 - t <= upper.length)
+  if (!feasible.length) return null
+  const t = feasible[Math.floor(rng() * feasible.length)]
+  return [...lower.slice(0, t), ...upper.slice(0, 3 - t)]
+}
+
 /** Build a Question from a spec, shuffling choices deterministically. */
 export function build(rng: Rng, subject: Subject, level: Level, s: Spec): Question {
   const seen = new Set([s.correct])
-  const wrong: string[] = []
+  let wrong: string[] = []
   for (const w of s.wrong) {
     if (!seen.has(w)) {
       seen.add(w)
       wrong.push(w)
     }
-    if (wrong.length === 3) break
   }
+  const slate = wrong.slice(0, 3)
+  // invented look-alikes only for bare numbers; options with symbols or units (1π, 35x, 12 m/s) keep the generator's own distractors
+  const bare = /^[`$]?-?\d+(\.\d+)?[`$]?$/.test(s.correct.replace(/−/g, '-'))
+  const balanced = balanceNumeric(rng, s.correct, bare ? [...wrong, ...mutate(rng, s.correct)] : wrong)
+  wrong = balanced ?? slate
   if (wrong.length < 3) for (const w of mutate(rng, s.correct)) {
-    if (!seen.has(w)) {
-      seen.add(w)
-      wrong.push(w)
-    }
+    if (!wrong.includes(w) && w !== s.correct) wrong.push(w)
     if (wrong.length === 3) break
   }
+  wrong = wrong.slice(0, 3)
   if (wrong.length < 3) throw new Error(`not enough distinct distractors for ${s.topic}: ${s.prompt}`)
   const order = shuffle(rng, [s.correct, ...wrong])
   return {

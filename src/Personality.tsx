@@ -21,9 +21,12 @@ export default function Personality(props: { onBack: () => void }) {
 
   const finish = () => {
     const sc = scorePersonality(answers)
-    const nh = [...history, { date: todayString(), sums: sc.sums, type: sc.type }]
-    setHistory(nh)
-    savePersonality(nh)
+    if (!sc.allTied) {
+      // a fully neutral result carries no information, so it is not stored as a "type"
+      const nh = [...history, { date: todayString(), sums: sc.sums, type: sc.display }]
+      setHistory(nh)
+      savePersonality(nh)
+    }
     setScore(sc)
     setStage('result')
   }
@@ -50,6 +53,7 @@ export default function Personality(props: { onBack: () => void }) {
           <ul className="think-points">
             <li><strong>Answer how you usually are,</strong> not how you would like to be. There are no right answers and no good or bad types.</li>
             <li><strong>You get four spectrums, not four boxes.</strong> Most people sit nearer the middle on at least one, and we show you where.</li>
+            <li><strong>Six statements per spectrum is a rough sketch,</strong> not a measurement. Retaking on another day can move a letter.</li>
             <li><strong>It is an independent quiz,</strong> not the official Myers-Briggs Type Indicator®, which is a trademarked, copyrighted instrument. It uses the familiar 16-code idea with our own questions.</li>
           </ul>
           <button className="btn primary big" onClick={() => { setAnswers({}); setPage(0); setStage('run') }}>{last ? 'Take it again' : 'Start'}</button>
@@ -65,6 +69,21 @@ export default function Personality(props: { onBack: () => void }) {
     )
   }
 
+  if (stage === 'result' && score && score.allTied) {
+    return (
+      <div className="page think">
+        <Head sub="Result" />
+        <section className="card p-result">
+          <div className="p-nick">No pattern to describe</div>
+          <p>Your answers were neutral, or they balanced out across opposite statements (for example, agreeing with everything), so every spectrum landed exactly on the line. That is a result in itself, but there is no type to show.</p>
+          <p>If you would like a result, retake it and go with your first instinct on each statement, even when it is only a slight lean.</p>
+        </section>
+        <button className="btn primary big" onClick={() => { setAnswers({}); setPage(0); setScore(null); setStage('run') }}>Retake</button>
+        <button className="btn soft big" onClick={props.onBack}>Done</button>
+      </div>
+    )
+  }
+
   if (stage === 'result' && score) {
     const info = TYPES[score.type]
     const prev = history[history.length - 2]
@@ -72,10 +91,11 @@ export default function Personality(props: { onBack: () => void }) {
       <div className="page think">
         <Head sub={longDate(history[history.length - 1].date)} />
         <section className="card p-result">
-          <div className="p-type">{score.type}</div>
+          <div className="p-type" aria-label={score.onLine.length ? `${score.display}` : score.type}>{score.display}</div>
           <div className="p-nick">{info.nick}</div>
+          <p className="think-fine">Four-letter types are a rough sketch. The categories are fuzzy, and many people get a different type when they retake.{score.onLine.length ? ` You landed exactly on the line for ${score.onLine.map(a => AXES.find(x => x.axis === a)!.firstName + ' / ' + AXES.find(x => x.axis === a)!.secondName).join(' and ')}, so the description below uses the second letter of each tied pair; read the other version too.` : ''}</p>
           <p>{info.about}</p>
-          {prev && prev.type !== score.type && <p className="think-delta">Last time you got {prev.type}. Small shifts are normal: people near the middle of a spectrum often flip a letter when they retake a quiz like this.</p>}
+          {prev && prev.type !== score.display && <p className="think-delta">Last time you got {prev.type}. Small shifts are normal: people near the middle of a spectrum often flip a letter when they retake a quiz like this.</p>}
         </section>
         <section className="p-axes" aria-label="Your four preferences">
           {AXES.map(a => {
@@ -88,7 +108,7 @@ export default function Personality(props: { onBack: () => void }) {
                   <span className={sum > 0 ? 'on' : ''}>{a.firstName}</span>
                   <span className={sum < 0 ? 'on' : ''}>{a.secondName}</span>
                 </div>
-                <div className="p-track" role="img" aria-label={`${strengthWord(sum)} toward ${sum > 0 ? a.firstName : a.secondName}`}>
+                <div className="p-track" role="img" aria-label={sum === 0 ? `Right on the line between ${a.firstName} and ${a.secondName}` : `${strengthWord(sum)} toward ${sum > 0 ? a.firstName : a.secondName}`}>
                   <i className="p-mid" />
                   <b style={{ left: `${100 - pct}%` }} />
                 </div>
@@ -106,7 +126,7 @@ export default function Personality(props: { onBack: () => void }) {
           <p>{info.work}</p>
         </section>
         <p className="think-fine">
-          Treat this as a mirror to think with, not a label. Research on four-letter type systems finds that the categories are fuzzy, that a good share of people get a different type when they retake, and that they say little about how well you will do any job. The Big Five (openness, conscientiousness, extraversion, agreeableness, emotional stability) has much stronger evidence behind it.
+          Treat this as a mirror to think with, not a label. Research on four-letter type systems finds that a good share of people get a different type when they retake, and that the types say little about how well you will do any job. The Big Five (openness, conscientiousness, extraversion, agreeableness, emotional stability) has much stronger evidence behind it.
         </p>
         <button className="btn primary big" onClick={props.onBack}>Done</button>
       </div>
@@ -124,19 +144,44 @@ export default function Personality(props: { onBack: () => void }) {
           <fieldset key={it.id} className="p-item">
             <legend>{it.text}</legend>
             <div className="p-scale" role="radiogroup" aria-label={it.text}>
-              {SCALE.map((label, i) => (
-                <button key={label} role="radio" aria-checked={answers[it.id] === i + 1} aria-label={label} className={answers[it.id] === i + 1 ? 'on' : ''} onClick={() => setAnswers(a => ({ ...a, [it.id]: i + 1 }))}>
-                  <span />
-                </button>
-              ))}
+              {SCALE.map((label, i) => {
+                const cur = answers[it.id]
+                const set = (v: number) => setAnswers(a => ({ ...a, [it.id]: v }))
+                return (
+                  <button
+                    key={label}
+                    role="radio"
+                    aria-checked={cur === i + 1}
+                    aria-label={label}
+                    tabIndex={cur === i + 1 || (cur === undefined && i === 2) ? 0 : -1}
+                    className={cur === i + 1 ? 'on' : ''}
+                    onClick={() => set(i + 1)}
+                    onKeyDown={e => {
+                      const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : e.key === 'Home' ? -9 : e.key === 'End' ? 9 : 0
+                      if (!step || e.ctrlKey || e.metaKey || e.altKey) return
+                      e.preventDefault()
+                      const n = Math.min(5, Math.max(1, Math.abs(step) > 1 ? (step < 0 ? 1 : 5) : i + 1 + step))
+                      set(n)
+                      ;(e.currentTarget.parentElement?.children[n - 1] as HTMLElement | undefined)?.focus()
+                    }}
+                  >
+                    <span />
+                  </button>
+                )
+              })}
             </div>
-            <div className="p-ends"><small>Disagree</small><small>Agree</small></div>
+            <div className="p-ends"><small>Disagree</small><small>Neutral</small><small>Agree</small></div>
           </fieldset>
         ))}
       </div>
       <button className="btn primary big" disabled={!complete} onClick={() => (page + 1 < pages ? (setPage(page + 1), window.scrollTo(0, 0)) : finish())}>
         {page + 1 < pages ? 'Next' : 'See my result'}
       </button>
+      {page > 0 && (
+        <button className="btn soft big" onClick={() => (setPage(page - 1), window.scrollTo(0, 0))}>
+          Previous
+        </button>
+      )}
     </div>
   )
 }

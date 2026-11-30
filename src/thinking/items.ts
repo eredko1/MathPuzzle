@@ -24,7 +24,7 @@ export const DOMAIN_INFO: Record<Domain, { name: string; blurb: string; strong: 
   patterns: {
     name: 'Patterns',
     blurb: 'Spotting the rule hiding in a sequence',
-    strong: 'You find the rule behind a sequence quickly.',
+    strong: 'You found the rule in all three sequences.',
     subject: 'math',
     tips: [
       'Write the gaps between terms, then the gaps between the gaps. Most sequences give way by the second layer.',
@@ -35,7 +35,7 @@ export const DOMAIN_INFO: Record<Domain, { name: string; blurb: string; strong: 
   logic: {
     name: 'Logic',
     blurb: 'Reasoning from statements to what must be true',
-    strong: 'You reason carefully from what is given to what must follow.',
+    strong: 'You reasoned correctly from what was given to what must follow, three times.',
     subject: 'cs',
     topic: 'Boolean logic',
     tips: [
@@ -47,7 +47,7 @@ export const DOMAIN_INFO: Record<Domain, { name: string; blurb: string; strong: 
   verbal: {
     name: 'Words',
     blurb: 'Seeing relationships between ideas',
-    strong: 'You see how ideas relate, which is the root of good analogies and writing.',
+    strong: 'You saw how the ideas relate in all three, which is the root of good analogies and writing.',
     subject: 'english',
     tips: [
       'Name the relationship in a short sentence first (“a seed becomes a tree”) before looking at the options.',
@@ -58,7 +58,7 @@ export const DOMAIN_INFO: Record<Domain, { name: string; blurb: string; strong: 
   spatial: {
     name: 'Spatial',
     blurb: 'Rotating and completing shapes in your mind',
-    strong: 'You manipulate shapes and spot visual rules with ease.',
+    strong: 'You got all three shape and pattern puzzles right.',
     subject: 'math',
     topic: 'Geometry',
     tips: [
@@ -70,17 +70,17 @@ export const DOMAIN_INFO: Record<Domain, { name: string; blurb: string; strong: 
   memory: {
     name: 'Memory',
     blurb: 'Holding and reworking information in mind',
-    strong: 'You hold information in mind and rework it without losing the thread.',
+    strong: 'You held the information in mind and reworked it correctly all three times.',
     tips: [
       'Chunk what you hear: say 5-8-2-9-4 as “58, 29, 4”, because groups are easier to hold than single items.',
       'Rehearse out loud or silently while the information is still showing, then rework it.',
-      'Sleep and focus matter more for working memory than for almost any other skill. A tired result isn’t your ceiling.',
+      'Sleep and focus affect working memory a lot, so a tired result isn’t your ceiling.',
     ],
   },
   numbers: {
     name: 'Numbers',
     blurb: 'Quick quantitative reasoning',
-    strong: 'You reason about quantities fluently without reaching for a calculator.',
+    strong: 'You worked out all three quantity puzzles without a calculator.',
     subject: 'math',
     tips: [
       'Convert words to a tiny equation before you compute. “Rises by 20%” is × 1.2.',
@@ -93,8 +93,8 @@ export const DOMAIN_INFO: Record<Domain, { name: string; blurb: string; strong: 
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
 
 /** Wrong options: distinct from the answer and each other; padded so there are always three. */
-function distract(correct: number, cands: number[], fmt: (n: number) => string = String): string[] {
-  const seen = new Set<number>([correct])
+function distract(correct: number, cands: number[], fmt: (n: number) => string = String, ban: number[] = []): string[] {
+  const seen = new Set<number>([correct, ...ban])
   const out: number[] = []
   for (const c of cands) if (Number.isFinite(c) && c >= 0 && !seen.has(c)) (seen.add(c), out.push(c))
   for (let k = 1; out.length < 3; k++) for (const c of [correct + k, correct - k]) if (out.length < 3 && c >= 0 && !seen.has(c)) (seen.add(c), out.push(c))
@@ -106,6 +106,12 @@ function assemble(rng: Rng, domain: Domain, prompt: string, correct: string, wro
   return { domain, prompt, choices, answer: choices.indexOf(correct), explain, check: ok }
 }
 const diffs = (a: number[]) => a.slice(1).map((x, i) => x - a[i])
+/** The next term if the shown terms were the start of a polynomial of degree <= n-1 (Newton differences): the classic "second defensible answer" (1,2,4,8,16 -> 31). */
+function extrapolate(a: number[]): number {
+  let last = a.slice(), sum = 0
+  while (last.length) (sum += last[last.length - 1], (last = diffs(last)))
+  return sum
+}
 const constant = (a: number[]) => a.every(x => x === a[0])
 
 // ------------------------------------------------------------------ patterns
@@ -119,7 +125,7 @@ function patternEasy(rng: Rng): ThinkItem {
   const a = randInt(rng, 1, 4), r = pick(rng, [2, 3])
   const seq = Array.from({ length: 6 }, (_, i) => a * r ** i)
   const ans = seq[5]
-  return assemble(rng, 'patterns', `What comes next?\n${seq.slice(0, 5).join(', ')}, ?`, String(ans), distract(ans, [2 * seq[4] - seq[3], ans + 1, ans - 1], String), `Each term is ${r} times the one before it, so the next is ${seq[4]} × ${r} = ${ans}.`, () => seq.slice(1).every((x, i) => x === seq[i] * r))
+  return assemble(rng, 'patterns', `What comes next?\n${seq.slice(0, 5).join(', ')}, ?`, String(ans), distract(ans, [2 * seq[4] - seq[3], ans + 1, ans - 1, ans + 2], String, [extrapolate(seq.slice(0, 5))]), `Each term is ${r} times the one before it, so the next is ${seq[4]} × ${r} = ${ans}.`, () => seq.slice(1).every((x, i) => x === seq[i] * r))
 }
 
 function patternMid(rng: Rng): ThinkItem {
@@ -199,13 +205,17 @@ const certain = (obs: (p: boolean, q: boolean) => boolean, concl: (p: boolean, q
 
 function logicIf(rng: Rng): ThinkItem {
   const s = pick(rng, IFS)
-  const form = pick(rng, ['mt', 'ac', 'da'] as const)
+  const form = pick(rng, ['mp', 'mt', 'ac', 'da'] as const)
   const rule = `Assume this rule always holds: if ${s.p}, then ${s.q}.`
+  const none = (x: string) => `Nothing certain follows about whether ${x}.`
+  const ask = (obs: string) => `${rule}\nObservation: ${obs}.\nWhich conclusion is certain?`
+  if (form === 'mp')
+    return assemble(rng, 'logic', ask(s.p), cap(s.q) + '.', [cap(s.nq) + '.', cap(s.np) + '.', none(s.q)], `The rule says that whenever ${s.p}, ${s.q}. We are told ${s.p}, so ${s.q}.`, () => certain(p => p, (_p, q) => q) && !certain(p => p, (_p, q) => !q) && !certain(p => p, p => !p))
   if (form === 'mt')
-    return assemble(rng, 'logic', `${rule}\nObservation: ${s.nq}.\nWhich conclusion is certain?`, cap(s.np) + '.', [cap(s.p) + '.', cap(s.q) + '.', 'Nothing certain follows.'], `If ${s.p} always led to ${s.q}, then seeing ${s.nq} rules out ${s.p}. (If the cause had happened, the effect would be there.)`, () => certain((_p, q) => !q, (p) => !p) && !certain((_p, q) => !q, p => p) && !certain((_p, q) => !q, (_p, q) => q))
+    return assemble(rng, 'logic', ask(s.nq), cap(s.np) + '.', [cap(s.p) + '.', cap(s.q) + '.', none(s.p)], `Suppose ${s.p}. Then the rule would give ${s.q}, which contradicts what we observed. So ${s.np}.`, () => certain((_p, q) => !q, p => !p) && !certain((_p, q) => !q, p => p) && !certain((_p, q) => !q, (_p, q) => q))
   if (form === 'ac')
-    return assemble(rng, 'logic', `${rule}\nObservation: ${s.q}.\nWhich conclusion is certain?`, 'Nothing certain follows about the cause.', [cap(s.p) + '.', cap(s.np) + '.', 'The rule must be wrong.'], `The rule says what ${s.p} leads to, not that it is the only way to get “${s.q}”. Something else could produce the same result.`, () => !certain((_p, q) => q, p => p) && !certain((_p, q) => q, p => !p))
-  return assemble(rng, 'logic', `${rule}\nObservation: ${s.np}.\nWhich conclusion is certain?`, 'Nothing certain follows about the effect.', [cap(s.q) + '.', cap(s.nq) + '.', 'The rule must be wrong.'], `The rule only speaks about the case where ${s.p}. When it is not, the effect might still happen for another reason.`, () => !certain(p => !p, (_p, q) => q) && !certain(p => !p, (_p, q) => !q))
+    return assemble(rng, 'logic', ask(s.q), none(s.p), [cap(s.p) + '.', cap(s.np) + '.', 'The rule must be wrong.'], `The rule says that whenever ${s.p}, ${s.q}. It does not say that this is the only way to get that result, so something else could have produced it.`, () => !certain((_p, q) => q, p => p) && !certain((_p, q) => q, p => !p))
+  return assemble(rng, 'logic', ask(s.np), none(s.q), [cap(s.q) + '.', cap(s.nq) + '.', 'The rule must be wrong.'], `The rule only speaks about the case where ${s.p}. When that is not the case, ${s.q} might still happen for some other reason, or might not.`, () => !certain(p => !p, (_p, q) => q) && !certain(p => !p, (_p, q) => !q))
 }
 
 type Mood = 'all' | 'no' | 'some' | 'somenot'
@@ -243,15 +253,30 @@ function logicSyllogism(rng: Rng): ThinkItem {
 }
 
 // ------------------------------------------------------------------ words
-const ANALOGY_EASY: [string, string, string[], string][] = [
+type VRow = [string, string, string[], string]
+const ANALOGY_EASY: VRow[] = [
   ['Hot is to cold as tall is to…', 'short', ['wide', 'high', 'big'], 'Each pair are opposites.'],
   ['Pilot is to cockpit as surgeon is to…', 'operating room', ['scalpel', 'patient', 'stethoscope'], 'A pilot works in a cockpit; a surgeon works in an operating room (the place where the job happens).'],
   ['Chapter is to book as scene is to…', 'play', ['actor', 'stage', 'audience'], 'A chapter is a part of a book; a scene is a part of a play.'],
   ['Seed is to tree as egg is to…', 'bird', ['nest', 'shell', 'feather'], 'The first is what the second grows from.'],
   ['Whisper is to shout as stroll is to…', 'sprint', ['rest', 'walk', 'hike'], 'Each pair runs from gentle to intense versions of the same action.'],
   ['Sonnet is to poem as sedan is to…', 'car', ['engine', 'road', 'driver'], 'A sonnet is a kind of poem; a sedan is a kind of car.'],
+  ['Puppy is to dog as kitten is to…', 'cat', ['mouse', 'tiger', 'leash'], 'The young of an animal and the adult it becomes.'],
+  ['Knife is to cut as pen is to…', 'write', ['paper', 'ink', 'read'], 'A tool and the action it is used for.'],
+  ['Ice is to water as water is to…', 'steam', ['soup', 'thirst', 'river'], 'Each melts or boils into the next state of matter.'],
+  ['Doctor is to hospital as teacher is to…', 'school', ['student', 'chalk', 'lesson'], 'A professional and the place they work.'],
+  ['Early is to late as before is to…', 'after', ['during', 'soon', 'never'], 'Each pair are opposites.'],
+  ['Day is to night as summer is to…', 'winter', ['spring', 'heat', 'sun'], 'Each pair are opposites.'],
+  ['Wheel is to car as wing is to…', 'airplane', ['feather', 'runway', 'pilot'], 'A part and the machine it belongs to.'],
+  ['Shoe is to foot as glove is to…', 'hand', ['winter', 'wool', 'sleeve'], 'A piece of clothing and the body part it covers.'],
+  ['Library is to books as museum is to…', 'artifacts', ['tickets', 'guards', 'curators'], 'A place and the collection it keeps.'],
+  ['Fast is to slow as loud is to…', 'quiet', ['noisy', 'sound', 'music'], 'Each pair are opposites; “noisy” is a synonym for loud, not an opposite.'],
+  ['Author is to novel as composer is to…', 'symphony', ['orchestra', 'conductor', 'audience'], 'A creator and the work they create.'],
+  ['Thirsty is to drink as tired is to…', 'sleep', ['bed', 'yawn', 'night'], 'A need and the action that satisfies it.'],
+  ['Tadpole is to frog as caterpillar is to…', 'butterfly', ['worm', 'leaf', 'spider'], 'A young form and the adult it turns into.'],
+  ['Employer is to employee as teacher is to…', 'student', ['school', 'classroom', 'principal'], 'The person who directs and the person who is directed.'],
 ]
-const ANALOGY_HARD: [string, string, string[], string][] = [
+const ANALOGY_HARD: VRow[] = [
   ['Thermometer is to temperature as scale is to…', 'weight', ['height', 'distance', 'speed'], 'An instrument and the quantity it measures.'],
   ['Brake is to stop as accelerator is to…', 'speed up', ['steer', 'park', 'reverse'], 'A control and the action it causes.'],
   ['Spark is to fire as virus is to…', 'illness', ['medicine', 'laboratory', 'hospital'], 'A cause and its effect.'],
@@ -259,31 +284,83 @@ const ANALOGY_HARD: [string, string, string[], string][] = [
   ['Prism is to splitting light as lens is to…', 'focusing light', ['creating light', 'storing light', 'blocking light'], 'A device and what it does to light.'],
   ['Overture is to finale as prologue is to…', 'epilogue', ['orchestra', 'composer', 'rehearsal'], 'The opening and the matching closing of a performance or story.'],
   ['Axiom is to theorem as premise is to…', 'conclusion', ['fallacy', 'evidence', 'debate'], 'The starting point and what is derived from it.'],
+  ['Odometer is to distance as stopwatch is to…', 'duration', ['speed', 'weight', 'battery'], 'An instrument and the quantity it measures.'],
+  ['Sketch is to painting as draft is to…', 'final text', ['pencil', 'library', 'reader'], 'An early rough version and the finished work it leads to.'],
+  ['Cacophony is to harmony as chaos is to…', 'order', ['storm', 'noise', 'crowd'], 'Each pair are opposites.'],
+  ['Benevolent is to kind as malevolent is to…', 'cruel', ['generous', 'weak', 'clever'], 'Each pair are synonyms, one positive and one negative.'],
+  ['Barometer is to air pressure as anemometer is to…', 'wind speed', ['rainfall', 'temperature', 'humidity'], 'An instrument and the quantity it measures.'],
+  ['Telescope is to the very far as microscope is to…', 'the very small', ['the very bright', 'the very old', 'the very fast'], 'Each instrument brings what is out of normal sight into view.'],
+  ['Chisel is to sculptor as scalpel is to…', 'surgeon', ['marble', 'hospital', 'bandage'], 'A tool and the professional who uses it.'],
+  ['Pilot is to airplane as conductor is to…', 'orchestra', ['baton', 'concert', 'audience'], 'The person who directs and what they direct.'],
+  ['Creditor is to debtor as landlord is to…', 'tenant', ['owner', 'mortgage', 'deposit'], 'One party is owed something by the other.'],
+  ['Seed money is to startup as fuel is to…', 'engine', ['driver', 'road', 'garage'], 'What gets something running and the thing it runs.'],
+  ['Firewall is to network as lock is to…', 'door', ['key', 'thief', 'alarm'], 'A protective barrier and the thing it guards the entrance of.'],
+  ['Blueprint is to building as source code is to…', 'software', ['screen', 'keyboard', 'hardware'], 'The plan and the thing built from it.'],
+  ['Dictionary is to words as atlas is to…', 'maps', ['travelers', 'countries', 'pages'], 'A reference book and the kind of thing it collects.'],
+  ['Gram is to kilogram as millimeter is to…', 'meter', ['liter', 'second', 'centimeter'], 'Each pair differs by a factor of one thousand.'],
+  ['Eulogy is to praise as satire is to…', 'mockery', ['mourning', 'history', 'flattery'], 'A form of writing and the attitude it expresses.'],
+  ['Rehearsal is to performance as pilot study is to…', 'full study', ['funding', 'participant', 'journal'], 'A trial run and the real thing it prepares for.'],
+  ['Compass is to direction as clock is to…', 'time', ['hand', 'dial', 'battery'], 'An instrument and what it tells you.'],
+  ['Foreword is to book as overture is to…', 'opera', ['singer', 'theater', 'ticket'], 'An introduction and the larger work it opens.'],
 ]
-const ODD_ONE: [string, string, string[], string][] = [
-  ['Which does not belong?\nTriangle, square, circle, hexagon', 'Circle', ['Triangle', 'Square', 'Hexagon'], 'The other three have straight sides.'],
+const ODD_ONE: VRow[] = [
+  ['Which does not belong?\nTriangle, square, pentagon, circle', 'Circle', ['Triangle', 'Square', 'Pentagon'], 'The other three have straight sides; a circle has none.'],
   ['Which does not belong?\nCopper, iron, diamond, tin', 'Diamond', ['Copper', 'Iron', 'Tin'], 'The other three are metals.'],
-  ['Which does not belong?\nWhale, bat, dolphin, shark', 'Shark', ['Whale', 'Bat', 'Dolphin'], 'The other three are mammals; a shark is a fish.'],
+  ['Which does not belong?\nHorse, cow, shark, goat', 'Shark', ['Horse', 'Cow', 'Goat'], 'The other three are land mammals; a shark is a fish.'],
   ['Which does not belong?\nTuesday, March, Friday, Sunday', 'March', ['Tuesday', 'Friday', 'Sunday'], 'The other three are days of the week.'],
   ['Which does not belong?\nViolin, cello, flute, viola', 'Flute', ['Violin', 'Cello', 'Viola'], 'The other three are stringed instruments.'],
   ['Which does not belong?\nPhotosynthesis, respiration, fermentation, erosion', 'Erosion', ['Photosynthesis', 'Respiration', 'Fermentation'], 'The other three are processes in living things; erosion is geological.'],
-  ['Which does not belong?\nIambic, trochee, dactyl, sonnet', 'Sonnet', ['Iambic', 'Trochee', 'Dactyl'], 'The other three are rhythmic patterns (feet); a sonnet is a poem form.'],
+  ['Which does not belong?\nIamb, trochee, dactyl, sonnet', 'Sonnet', ['Iamb', 'Trochee', 'Dactyl'], 'The other three are rhythmic patterns (feet); a sonnet is a poem form.'],
+  ['Which does not belong?\nOak, maple, rose, pine', 'Rose', ['Oak', 'Maple', 'Pine'], 'The other three are trees; a rose is a shrub.'],
+  ['Which does not belong?\nMercury, Venus, Moon, Mars', 'Moon', ['Mercury', 'Venus', 'Mars'], 'The other three are planets; the Moon is a moon.'],
+  ['Which does not belong?\nNitrogen, oxygen, helium, granite', 'Granite', ['Nitrogen', 'Oxygen', 'Helium'], 'The other three are elements that are gases; granite is a rock.'],
+  ['Which does not belong?\nKilometer, kilogram, mile, centimeter', 'Kilogram', ['Kilometer', 'Mile', 'Centimeter'], 'The other three measure length; a kilogram measures mass.'],
+  ['Which does not belong?\nPython, Java, Linux, Rust', 'Linux', ['Python', 'Java', 'Rust'], 'The other three are programming languages; Linux is an operating system.'],
+  ['Which does not belong?\nSalmon, trout, dolphin, tuna', 'Dolphin', ['Salmon', 'Trout', 'Tuna'], 'The other three are fish; a dolphin is a mammal.'],
+  ['Which does not belong?\nCube, sphere, square, cone', 'Square', ['Cube', 'Sphere', 'Cone'], 'The other three are solid, three-dimensional shapes; a square is flat.'],
+  ['Which does not belong?\nDollar, euro, yen, ounce', 'Ounce', ['Dollar', 'Euro', 'Yen'], 'The other three are currencies; an ounce is a unit of weight.'],
+  ['Which does not belong?\nHammer, saw, screwdriver, nail', 'Nail', ['Hammer', 'Saw', 'Screwdriver'], 'The other three are tools; a nail is a fastener that tools act on.'],
+  ['Which does not belong?\nLake, river, pond, desert', 'Desert', ['Lake', 'River', 'Pond'], 'The other three are bodies of water.'],
+  ['Which does not belong?\nSodium, calcium, potassium, chlorine', 'Chlorine', ['Sodium', 'Calcium', 'Potassium'], 'The other three are metals; chlorine is a non-metal gas.'],
+  ['Which does not belong?\nIsosceles, scalene, equilateral, parallelogram', 'Parallelogram', ['Isosceles', 'Scalene', 'Equilateral'], 'The other three are kinds of triangle.'],
+  ['Which does not belong?\nVerb, noun, adjective, comma', 'Comma', ['Verb', 'Noun', 'Adjective'], 'The other three are parts of speech; a comma is punctuation.'],
+  ['Which does not belong?\nMean, median, mode, variance', 'Variance', ['Mean', 'Median', 'Mode'], 'The other three describe the center of data; variance describes its spread.'],
+  ['Which does not belong?\nResistor, capacitor, inductor, voltage', 'Voltage', ['Resistor', 'Capacitor', 'Inductor'], 'The other three are circuit components; voltage is a quantity.'],
+  ['Which does not belong?\nRevenue, margin, cash flow, sprint', 'Sprint', ['Revenue', 'Margin', 'Cash flow'], 'The other three are financial measures; a sprint is a unit of agile work.'],
+  ['Which does not belong?\n3, 5, 7, 9', '9', ['3', '5', '7'], 'The other three are prime numbers; 9 = 3 × 3.'],
+  ['Which does not belong?\n16, 25, 36, 48', '48', ['16', '25', '36'], 'The other three are perfect squares (4², 5², 6²).'],
+  ['Which does not belong?\nBeethoven, Mozart, Bach, Picasso', 'Picasso', ['Beethoven', 'Mozart', 'Bach'], 'The other three are composers; Picasso was a painter.'],
 ]
-const verbal = (rng: Rng, row: [string, string, string[], string]) => {
+/** Exposed so the verify script can check every row, not only the ones a given seed happens to draw. */
+export const VERBAL_BANK = { easy: ANALOGY_EASY, hard: ANALOGY_HARD, odd: ODD_ONE }
+/** Correct answer should not stand out by length: within a factor of 2 of the average wrong option. */
+export const lengthBalanced = ([, correct, wrong]: VRow) => {
+  const avg = wrong.reduce((a, w) => a + w.length, 0) / wrong.length
+  return correct.length / avg >= 0.5 && correct.length / avg <= 2
+}
+const verbal = (rng: Rng, row: VRow) => {
   const [prompt, correct, wrong, why] = row
-  return assemble(rng, 'verbal', prompt, correct, wrong, why, () => !wrong.includes(correct) && new Set(wrong).size === 3)
+  return assemble(rng, 'verbal', prompt, correct, wrong, why, () => !wrong.includes(correct) && new Set(wrong).size === 3 && lengthBalanced(row))
 }
 
 // ------------------------------------------------------------------ numbers
+const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`
 function numbersEasy(rng: Rng): ThinkItem {
-  if (rng() < 0.5) {
+  const kind = pick(rng, ['roundtrip', 'machines', 'discount'] as const)
+  if (kind === 'roundtrip') {
     const p = pick(rng, [10, 20, 30, 50]), loss = (p * p) / 100
     const factor = ((10000 - p * p) / 10000).toString()
     return assemble(rng, 'numbers', `A price rises ${p}%, then falls ${p}%. Compared with the start, the final price is…`, `${loss}% lower`, ['The same as the start', `${p}% lower`, `${loss}% higher`], `Up ${p}% is × ${1 + p / 100}; down ${p}% is × ${1 - p / 100}. Together: × ${factor}, a little below the start. The fall applies to a larger number, so it takes off more than the rise added.`, () => Math.abs((1 + p / 100) * (1 - p / 100) - Number(factor)) < 1e-9)
   }
+  if (kind === 'discount') {
+    const p = pick(rng, [20, 25, 40]), orig = pick(rng, p === 25 ? [80, 160, 240] : p === 40 ? [50, 150, 250] : [50, 150, 250])
+    const sale = (orig * (100 - p)) / 100
+    const naive = Math.round(sale * (1 + p / 100))
+    return assemble(rng, 'numbers', `After a ${p}% discount, a jacket costs ${sale} dollars. What did it cost before the discount?`, `${orig} dollars`, [`${naive} dollars`, `${sale + p} dollars`, `${orig + p} dollars`].filter(x => x !== `${orig} dollars`), `${sale} is ${100 - p}% of the original, so the original is ${sale} ÷ ${(100 - p) / 100} = ${orig}. (Adding ${p}% back onto ${sale} gives ${naive}, because the ${p}% was taken from the larger number.)`, () => (orig * (100 - p)) / 100 === sale && new Set([naive, sale + p, orig + p, orig]).size === 4)
+  }
   const n = pick(rng, [5, 6, 8, 12]), m = pick(rng, [100, 50, 20, 30])
-  const wrong = distract(n, [m, Math.round(m / n), 1], x => `${x} minutes`)
-  return assemble(rng, 'numbers', `${n} machines make ${n} gadgets in ${n} minutes. How long would ${m} machines take to make ${m} gadgets?`, `${n} minutes`, wrong, `Each machine makes one gadget in ${n} minutes. Give every one of the ${m} machines its own gadget and they all finish together after ${n} minutes.`, () => m / (m / n) === n && !wrong.includes(`${n} minutes`))
+  const wrong = distract(n, [m, Math.round(m / n), 1], x => plural(x, 'minute'))
+  return assemble(rng, 'numbers', `${n} machines make ${n} gadgets in ${n} minutes. How long would ${m} machines take to make ${m} gadgets?`, plural(n, 'minute'), wrong, `Each machine makes one gadget in ${n} minutes. Give every one of the ${m} machines its own gadget and they all finish together after ${n} minutes.`, () => m / (m / n) === n && !wrong.includes(plural(n, 'minute')))
 }
 
 function numbersMid(rng: Rng): ThinkItem {
@@ -295,8 +372,8 @@ function numbersMid(rng: Rng): ThinkItem {
 const RATES: [number, number, number][] = [[6, 3, 2], [12, 4, 3], [15, 10, 6], [20, 5, 4], [30, 6, 5], [12, 6, 4]]
 function numbersHard(rng: Rng): ThinkItem {
   const [a, b, h] = pick(rng, RATES)
-  const wrong = distract(h, [(a + b) / 2, a + b, Math.min(a, b)], x => `${x} hours`)
-  return assemble(rng, 'numbers', `One pipe fills a tank in ${a} hours; another fills it in ${b} hours. Working together, how long do they take?`, `${h} hours`, wrong, `Add rates, not times. Per hour they fill 1/${a} + 1/${b} of the tank = 1/${h}, so ${h} hours. (It must be quicker than the faster pipe alone.)`, () => Math.abs(1 / a + 1 / b - 1 / h) < 1e-9)
+  const wrong = distract(h, [(a + b) / 2, a + b, Math.min(a, b)], x => plural(x, 'hour'))
+  return assemble(rng, 'numbers', `One pipe fills a tank in ${a} hours; another fills it in ${b} hours. Working together, how long do they take?`, plural(h, 'hour'), wrong, `Add rates, not times. Per hour they fill 1/${a} + 1/${b} of the tank = 1/${h}, so ${h} hours. (It must be quicker than the faster pipe alone.)`, () => Math.abs(1 / a + 1 / b - 1 / h) < 1e-9)
 }
 
 // ------------------------------------------------------------------ spatial
@@ -304,6 +381,16 @@ type Cell = { shape: number; count: number; fill: number } // shape 0-2, count 1
 const SHAPES = ['c', 's', 't']
 const spec = (c: Cell) => `${SHAPES[c.shape]}${c.count}${c.fill ? 'o' : 'f'}`
 
+/** Cheap alternative rules a solver might apply: third = |a-b|, a+b, a-b, b-a, a, b (mod the feature's range). */
+const BINS: ((a: number, b: number, m: number) => number)[] = [
+  (a, b) => Math.abs(a - b),
+  (a, b, m) => (a + b) % m,
+  (a, b, m) => (a + b + 1) % m, // sum of 1-based counts, wrapped back into 1..m
+  (a, b, m) => (((a - b) % m) + m) % m,
+  (a, b, m) => (((b - a) % m) + m) % m,
+  a => a,
+  (_a, b) => b,
+]
 type Rule = 'const' | 'row' | 'col' | 'latin'
 /** Value of one feature at (r, c) under a rule, with `base` as the per-feature offset. */
 const val = (rule: Rule, base: number, r: number, c: number, mod: number) => (rule === 'const' ? base : rule === 'row' ? base + r : rule === 'col' ? base + c : base + r + c) % mod
@@ -336,17 +423,28 @@ function matrixOnce(rng: Rng, level: 1 | 2 | 3): ThinkItem {
   const wrong = [alt('shape', 3, 1), alt('count', 3, 1), alt('fill', 2, 1), alt('shape', 3, 2), alt('count', 3, 2)].map(spec).filter(x => x !== spec(answer))
   const explain = `Check one feature at a time. ${rules.map((r, f) => `${['Shape', 'Number of shapes', 'Fill'][f]}: ${r === 'const' ? 'stays the same everywhere' : r === 'row' ? 'changes from row to row' : r === 'col' ? 'changes from column to column' : f === 2 ? 'alternates like a checkerboard' : 'cycles so each value appears once in every row and column'}.`).join(' ')}`
   const item = assemble(rng, 'spatial', 'Which piece completes the pattern?', spec(answer), [...new Set(wrong)].slice(0, 3), explain, () => {
-    // uniqueness proof: every rule that fits the 8 visible cells must give the same missing cell
+    // uniqueness proof: every simple rule that fits the 8 visible cells must give the same missing cell
     const vis = grid.slice(0, 8)
     const feats: ('shape' | 'count' | 'fill')[] = ['shape', 'count', 'fill']
     return feats.every((ft, f) => {
+      const lo = ft === 'count' ? 1 : 0, m = mods[f]
+      const z = (r: number, c: number) => grid[r * 3 + c][ft] - lo // zero-based value at a cell (the missing cell is never read)
       const got = new Set<number>()
+      // positional rules: constant, by row, by column, or a latin square (with every offset)
       for (const rule of ['const', 'row', 'col', 'latin'] as Rule[])
-        for (let b = 0; b < mods[f]; b++) {
-          const v = (r: number, c: number) => (ft === 'count' ? 1 : 0) + val(rule, b, r, c, mods[f])
-          if (vis.every((cell, i) => cell[ft] === v(Math.floor(i / 3), i % 3))) got.add(v(2, 2))
+        for (let b = 0; b < m; b++) {
+          const v = (r: number, c: number) => val(rule, b, r, c, m)
+          if (vis.every((_, i) => z(Math.floor(i / 3), i % 3) === v(Math.floor(i / 3), i % 3))) got.add(v(2, 2))
         }
-      return got.size === 1 && got.has(answer[ft])
+      // arithmetic rules: third = f(first, second), read along rows or down columns
+      // (tried on zero-based values and on the raw 1-3 counts, since |a-b| and a+b behave differently on each)
+      for (const bin of BINS)
+        for (const along of ['row', 'col'] as const)
+          for (const off of lo ? [0, lo] : [0]) {
+            const at = (line: number, k: number) => (along === 'row' ? z(line, k) : z(k, line)) + off
+            if ([0, 1].every(line => bin(at(line, 0), at(line, 1), m) === at(line, 2))) got.add(bin(at(2, 0), at(2, 1), m) - off)
+          }
+      return got.size === 1 && got.has(answer[ft] - lo)
     })
   })
   return { ...item, visual: { kind: 'matrix', cells }, choiceKind: 'glyph' }
@@ -402,7 +500,7 @@ function rotationItem(rng: Rng): ThinkItem {
     }
     if (alters.length < 2) continue
     const txt = (c: P[]) => key(c)
-    const wrong = [mirror(rot(base)), alters[0], alters[1]].map(c => (rng() < 2 ? txt(c) : txt(c)))
+    const wrong = [mirror(rot(base)), alters[0], alters[1]].map(txt)
     const item = assemble(rng, 'spatial', 'Which choice is the shape on top turned (rotated), not flipped over?', txt(right), wrong, 'Pick one end of the shape and follow it as you turn. A flipped copy (a mirror image) can never be matched by turning alone, and the other options have a block in the wrong place.', () => rotations(base).includes(txt(right)) && ![...wrong].some(w => rotations(base).includes(w)))
     return { ...item, visual: { kind: 'poly', cells: base }, choiceKind: 'poly' }
   }
@@ -472,6 +570,7 @@ export function buildSnapshot(seed: string, full = false): ThinkItem[] {
     patternHard(rng), logicSyllogism(rng), verbal(rng, analogyHard[0]), numbersHard(rng),
   ]
   if (!full) return base
-  const extra = [rotationItem(rng), memoryForward(rng), matrixItem(rng, 2), memoryBackward(rng), matrixItem(rng, 3), memorySort(rng)]
+  // spatial ramp: one varying feature, then two, then the pentomino rotation with mirror-image decoys
+  const extra = [matrixItem(rng, 1), memoryForward(rng), matrixItem(rng, 2), memoryBackward(rng), rotationItem(rng), memorySort(rng)]
   return [...base.slice(0, 4), extra[0], extra[1], ...base.slice(4, 8), extra[2], extra[3], ...base.slice(8), extra[4], extra[5]]
 }

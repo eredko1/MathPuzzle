@@ -158,7 +158,7 @@ const ALLOYS: Row[] = [
 ]
 const MATERIALS_USES: Row[] = [
   ['Kevlar', 'a strong aramid fiber used in body armor', 1], ['Teflon (PTFE)', 'a slippery polymer used for non-stick coatings', 1], ['polyethylene', 'the most common plastic, used in bags and bottles', 1], ['PVC', 'a rigid plastic used for pipes and window frames', 1],
-  ['carbon fiber', 'a stiff, light reinforcement for aircraft and bicycles', 1], ['silicon', 'the semiconductor behind most computer chips', 1], ['concrete', 'strong when squeezed but weak when stretched', 2], ['glass', 'an amorphous solid without long-range atomic order', 2], ['titanium', 'light, strong and corrosion-resistant, used in aircraft and implants', 2],
+  ['carbon fiber', 'a stiff, light reinforcement for aircraft and bicycles', 1], ['silicon', 'the semiconductor behind most computer chips', 1], ['concrete', 'a cement-based composite, strong when squeezed but needing steel bars to resist stretching', 2, ['glass', 'diamond', 'a ferroelectric ceramic']], ['glass', 'an amorphous solid without long-range atomic order', 2], ['titanium', 'light, strong and corrosion-resistant, used in aircraft and implants', 2],
   ['nylon', 'a strong synthetic polymer used for fibers and gears', 2], ['graphene', 'a single atomic layer of carbon, strong and highly conductive', 2], ['diamond', 'the hardest natural material, a covalent network of carbon', 2], ['nitinol', 'a shape-memory alloy that returns to its shape when heated', 3],
   ['a superconductor', 'a material with zero electrical resistance below a critical temperature', 3], ['a piezoelectric crystal', 'a material that generates voltage when squeezed', 3], ['aerogel', 'an extremely light, porous solid and superb insulator', 3], ['a shape-memory polymer', 'a plastic that can recover a programmed shape with heat', 3], ['a ferroelectric ceramic', 'a ceramic with a switchable built-in electric polarization', 3],
 ]
@@ -243,13 +243,13 @@ export const moreTableGens: Record<'world' | 'econ' | 'gov' | 'history' | 'human
     ...mk('Art', PAINTINGS, a => `Who created ${a}?`, b => `${b} created which work?`, 'Think of the style and era.', 'Think of the artist’s best-known work.'),
     ...mk('Music', MUSIC, a => `Who composed ${a}?`, b => `${b} composed which work?`, 'Think of the era and style.', 'Think of the composer’s best-known work.'),
     ...mk('Art movements', MOVEMENTS, a => `What is ${a} known for?`, b => `Which movement is known for ${b}?`, 'Recall the artists and the era.', 'Match the style to the movement.'),
-    ...mk('Gods and myths of the world', GODS, a => `Who or what is ${a}?`, b => `Which figure or place is ${b}?`, 'Recall the culture it belongs to.', 'Match the description to the myth.'),
+    ...mk('Gods and myths of the world', GODS, a => `Who or what is ${a}?`, b => `Which of these is ${b.replace(/^(the|a|an) /, m => m)}?`, 'Recall the culture it belongs to.', 'Match the description to the myth.'),
     ...mk('World religions', RELIGION, a => `Which of these best describes ${a}?`, b => `Which of these matches this description: ${b}?`, 'Recall the tradition it belongs to.', 'Match the description to the term.'),
     ...mk('Famous lines', LINES, a => `What is the source of the line ${a}?`, b => `Which famous line comes from ${b}?`, 'Recall the opening or famous passage.', 'Recall the work’s best-known line.'),
   ],
   materials: [
     ...mk('Alloys', ALLOYS, a => `What is ${a} made of?`, b => `Which alloy is made of ${b}?`, 'Recall the base metal and the additions.', 'Match the composition to the alloy.'),
-    ...mk('Materials in use', MATERIALS_USES, a => `What is ${a} known for?`, b => `Which material is ${b}?`, 'Recall its signature property.', 'Match the description to the material.'),
+    ...mk('Materials in use', MATERIALS_USES, a => `What is ${a} known for?`, b => (/^an? (material|plastic|ceramic|crystal|solid|polymer|alloy|shape)/.test(b) ? `Which of these is ${b}?` : `Which material is ${b}?`), 'Recall its signature property.', 'Match the description to the material.'),
   ],
   physics: [
     ...mk('Famous experiments', EXPERIMENTS, a => `Which of these describes the result of ${a}?`, b => `Which experiment ${b}?`, 'Recall the era and the question being asked.', 'Match the result to the experiment.'),

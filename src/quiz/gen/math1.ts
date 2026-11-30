@@ -14,9 +14,9 @@ export const math1: Gen[] = [
       topic: 'Linear equations',
       prompt: `If ${M(`${lhs} = ${c}`)}, what is the value of ${M('x')}?`,
       correct: T(x),
-      wrong: [T((c + b) / a), T(c - b), T((c - b) * a), T(x + 1), T(-x)].filter(s => s !== T(x)).concat(nearby(rng, x, [], T)),
+      wrong: [T((c + b) / a), T(c - b), T((c - b) * a), T(x + 1), T(-x)].filter(s => s !== T(x) && !/\.\d{3,}/.test(s)).concat(nearby(rng, x, [], T)),
       hint: 'Undo the constant first, then divide by the coefficient of x.',
-      explanation: `Subtract ${b} from both sides: ${M(`${a}x = ${c - b}`)}. Divide by ${a}: ${M(`x = ${x}`)}.`,
+      explanation: `${b < 0 ? `Add ${-b}` : `Subtract ${b}`} ${b < 0 ? 'to' : 'from'} both sides: ${M(`${a}x = ${c - b}`)}. Divide by ${a}: ${M(`x = ${x}`)}.`,
     }
   }),
   g(1, 'Systems of equations', rng => {
@@ -81,7 +81,7 @@ export const math1: Gen[] = [
     const h = randInt(rng, -6, 6), k = randInt(rng, -9, 9), a = pick(rng, [1, 1, 2, 3, -1, -2])
     const ask = pick(rng, ['x', 'y'] as const)
     const inner = h === 0 ? 'x' : `(x ${h < 0 ? '+' : '-'} ${Math.abs(h)})`
-    const f = `${a === 1 ? '' : a === -1 ? '-' : a}${inner}${h === 0 ? '^2' : '^2'} ${k < 0 ? '-' : '+'} ${Math.abs(k)}`
+    const f = `${a === 1 ? '' : a === -1 ? '-' : a}${inner}^2${k === 0 ? '' : ` ${k < 0 ? '-' : '+'} ${Math.abs(k)}`}`
     return {
       topic: 'Parabolas',
       prompt: `The graph of ${M(`y = ${f}`)} is a parabola. What is the ${ask}-coordinate of its vertex?`,
@@ -479,7 +479,7 @@ export const math2a: Gen[] = [
     const h = nz(rng, 1, 5), k = nz(rng, 1, 5)
     return {
       topic: 'Transformations',
-      prompt: `The graph of ${M('y = f(x)')} is shifted ${Math.abs(h)} units ${h > 0 ? 'right' : 'left'} and ${Math.abs(k)} units ${k > 0 ? 'up' : 'down'}. Which equation describes the new graph?`,
+      prompt: `The graph of ${M('y = f(x)')} is shifted ${Math.abs(h)} unit${Math.abs(h) === 1 ? '' : 's'} ${h > 0 ? 'right' : 'left'} and ${Math.abs(k)} unit${Math.abs(k) === 1 ? '' : 's'} ${k > 0 ? 'up' : 'down'}. Which equation describes the new graph?`,
       correct: M(`y = f(x ${h > 0 ? '-' : '+'} ${Math.abs(h)}) ${k > 0 ? '+' : '-'} ${Math.abs(k)}`),
       wrong: [M(`y = f(x ${h > 0 ? '+' : '-'} ${Math.abs(h)}) ${k > 0 ? '+' : '-'} ${Math.abs(k)}`), M(`y = f(x ${h > 0 ? '-' : '+'} ${Math.abs(h)}) ${k > 0 ? '-' : '+'} ${Math.abs(k)}`), M(`y = f(x ${h > 0 ? '+' : '-'} ${Math.abs(h)}) ${k > 0 ? '-' : '+'} ${Math.abs(k)}`)],
       hint: 'A horizontal shift acts on x inside the function, and it works "backwards".',

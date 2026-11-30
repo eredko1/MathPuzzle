@@ -16,7 +16,15 @@ AXES.forEach(a => { if (hi.sums[a.axis] !== MAX_SUM || lo.sums[a.axis] !== -MAX_
 // "agree with everything" must not push anyone to an extreme: acquiescence cancels out
 const yes = scorePersonality(Object.fromEntries(P_ITEMS.map(i => [i.id, 5])))
 if (yes.onLine.length !== 4) fail('agreeing with everything should land on the line for every axis')
-if (scorePersonality({}).onLine.length !== 4) fail('empty answers should be neutral')
+if (scorePersonality({}).onLine.length !== 4 || !scorePersonality({}).allTied) fail('empty answers should be neutral and flagged allTied')
+if (!yes.allTied) fail('agree-with-everything should be flagged allTied (no type to show)')
+// partial tie: neutral everywhere except E/I, which leans E
+const part = scorePersonality(Object.fromEntries(P_ITEMS.map(i => [i.id, i.axis === 'EI' ? (i.dir === 1 ? 5 : 3) : 3])))
+if (part.allTied || part.onLine.length !== 3 || !part.display.startsWith('E ') || !part.display.includes('N/S'.replace('N/S', 'S/N'))) fail(`partial tie display: ${part.display}`)
+if (hi.display !== 'ESTJ' || hi.allTied) fail('display of a clean result should be the plain code')
+// social desirability: T and F statements should not read as virtue vs vice (reviewed by hand); here only guard against known loaded phrases
+const loaded = /easily moved|rather be seen as fair|without worrying about the person|ahead of how people/i
+if (P_ITEMS.some(i => loaded.test(i.text))) fail('a loaded T/F phrase is back')
 // all 16 codes have complete descriptions
 for (const e of ['E', 'I']) for (const s of ['S', 'N']) for (const t of ['T', 'F']) for (const j of ['J', 'P']) {
   const code = e + s + t + j, ti = TYPES[code]

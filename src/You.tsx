@@ -129,20 +129,35 @@ export default function YouApp(props: { mode: Mode; onMode: (m: Mode) => void; o
             <Icon name="next" />
           </button>
           <div className="settings-row static">
-            <span><strong>Your age</strong><small>Optional. Stays on this device and only changes how results are worded</small></span>
+            <span>
+              <strong>Your age</strong>
+              <small id="age-help">Optional. Saved only in this browser. It adds one sentence to the thinking result and a note on SAT estimates.</small>
+              {age !== '' && (Number(age) < 5 || Number(age) > 110) && (age.length >= 2 || Number(age) === 0) && <small role="alert" style={{ color: 'var(--bad-text)' }}>Enter an age from 5 to 110 (not saved yet).</small>}
+            </span>
             <input
               className="age-input"
-              type="number"
+              type="text"
               inputMode="numeric"
-              min={5}
-              max={110}
+              pattern="[0-9]*"
+              maxLength={3}
               placeholder="—"
               value={age}
               aria-label="Your age"
+              aria-describedby="age-help"
+              aria-invalid={age !== '' && (Number(age) < 5 || Number(age) > 110)}
               onChange={e => {
-                const v = e.target.value.slice(0, 3)
+                const v = e.target.value.replace(/\D/g, '').slice(0, 3)
                 setAge(v)
-                saveAbout(v === '' ? {} : { age: Number(v) })
+                if (v === '') saveAbout({})
+                else if (Number(v) >= 5 && Number(v) <= 110) saveAbout({ age: Number(v) })
+              }}
+              onBlur={() => {
+                if (age === '') return
+                const n = Math.min(110, Math.max(5, Number(age)))
+                if (String(n) !== age) {
+                  setAge(String(n))
+                  saveAbout({ age: n })
+                }
               }}
             />
           </div>

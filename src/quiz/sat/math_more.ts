@@ -3,6 +3,7 @@ import { F, M, fTex, pick, randInt } from '../util'
 
 const g = (level: Level, topic: string, make: Gen['make']): Gen => ({ level, topic, make })
 const T = (x: number | string) => M(String(x))
+const pi = (c: number) => (c === 1 ? '\\pi' : `${c}\\pi`)
 const FR = (n: number, d = 1) => M(fTex(F(n, d)))
 /** Fraction options, distinct by value, correct first. */
 const fracs = (cands: [number, number][]) => {
@@ -28,8 +29,8 @@ export const geometryMore: Gen[] = [
     return {
       topic: 'Composite area',
       prompt: `A rectangle ${w} units wide and ${h} units tall has a semicircle attached on top, using the ${w}-unit side as its diameter. What is the total area of the figure, in square units?`,
-      correct: T(`${w * h} + ${k}\\pi`),
-      wrong: [T(`${w * h} + ${2 * k}\\pi`), T(`${w * h} + ${4 * k}\\pi`), T(`${w * h} + ${k / 2}\\pi`), T(`${w * h + k}`)],
+      correct: T(`${w * h} + ${pi(k)}`),
+      wrong: [T(`${w * h} + ${pi(2 * k)}`), T(`${w * h} + ${pi(4 * k)}`), T(`${w * h} + ${pi(k / 2)}`), T(`${w * h + k}`)],
       hint: 'Semicircle area is half of πr², and r is half of the diameter.',
       explanation: `r = ${w / 2}, so the semicircle has area ½·π·${w / 2}² = ${k}π. Adding the rectangle (${w}·${h} = ${w * h}) gives ${w * h} + ${k}π.`,
     }
@@ -48,14 +49,25 @@ export const geometryMore: Gen[] = [
   }),
   g(3, 'Trigonometric relationships', rng => {
     const [a, b, c] = pick(rng, [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29]] as const)
-    const opts = fracs([[a, c], [b, c], [a, b], [c, a]])
+    if (rng() < 0.5) {
+      const opts = fracs([[b, a], [a, b], [a, c], [b, c], [c, b]])
+      return {
+        topic: 'Trigonometric relationships',
+        prompt: `In a right triangle, ${M('X')} is an acute angle and ${M(`\\sin X = ${fTex(F(a, c))}`)}. What is the value of ${M('\\tan(90^\\circ - X)')}?`,
+        correct: FR(b, a),
+        wrong: opts.slice(1).map(([n, d]) => FR(n, d)),
+        hint: 'tan of the complement is the reciprocal of tan X: the opposite and adjacent sides swap. Find the third side first.',
+        explanation: `With hypotenuse ${c} and opposite side ${a}, the adjacent side to X is ${b}. The complement’s opposite side is ${b} and its adjacent side is ${a}, so ${M(`\\tan(90^\\circ - X) = \\frac{${b}}{${a}}`)}.`,
+      }
+    }
+    const x = pick(rng, [20, 25, 30, 35, 40, 55, 65])
     return {
       topic: 'Trigonometric relationships',
-      prompt: `In a right triangle, ${M('X')} is an acute angle and ${M(`\\sin X = ${fTex(F(a, c))}`)}. What is the value of ${M('\\cos(90^\\circ - X)')}?`,
-      correct: FR(a, c),
-      wrong: opts.slice(1).map(([n, d]) => FR(n, d)),
-      hint: 'The cosine of an angle equals the sine of its complement.',
-      explanation: `cos(90° − X) = sin X, which is ${FR(a, c)}. (The other acute angle’s cosine is the first angle’s sine.)`,
+      prompt: `For an acute angle, ${M(`\\sin(${x}^\\circ) = \\cos(k^\\circ)`)}. What is the value of ${M('k')}?`,
+      correct: T(90 - x),
+      wrong: [T(x), T(180 - x), T(90 + x), T(x / 2)].filter(v => v !== T(90 - x)),
+      hint: 'Sine and cosine of complementary angles are equal.',
+      explanation: `${M('\\sin x = \\cos(90^\\circ - x)')}, so k = 90 − ${x} = ${90 - x}.`,
     }
   }),
   g(3, 'Scaling volume', rng => {
@@ -74,14 +86,16 @@ export const geometryMore: Gen[] = [
 
 export const dataMore: Gen[] = [
   g(3, 'Weighted average', rng => {
-    const k = randInt(rng, 2, 6), m2 = randInt(rng, 60, 88), t = randInt(rng, 1, 4), m1 = m2 + 4 * t
+    const [p, q] = pick(rng, [[1, 3], [2, 3], [1, 2], [3, 2], [1, 4], [3, 1]] as const), k = randInt(rng, 2, 5)
+    const m2 = randInt(rng, 60, 88), t = randInt(rng, 1, 4), m1 = m2 + (p + q) * t
+    const ans = m2 + p * t // (p·m1 + q·m2)/(p+q)
     return {
       topic: 'Weighted average',
-      prompt: `Class A has ${5 * k} students with a mean test score of ${m1}. Class B has ${15 * k} students with a mean test score of ${m2}. What is the mean test score of all students in both classes combined?`,
-      correct: T(m2 + t),
-      wrong: [m2 + 2 * t, m1, m2, m1 - t].filter(x => x !== m2 + t).map(T),
+      prompt: `Class A has ${p * k} students with a mean test score of ${m1}. Class B has ${q * k} students with a mean test score of ${m2}. What is the mean test score of all students in both classes combined?`,
+      correct: T(ans),
+      wrong: [T(m2 + (m1 - m2) / 2), T(m1), T(m2), T(ans + 1)].filter(x => x !== T(ans)),
       hint: 'Weight each class’s mean by how many students it has.',
-      explanation: `Class B is three times the size of Class A, so the combined mean is (${m1} + 3·${m2}) ÷ 4 = ${m2 + t}. A plain average of the two means would ignore the class sizes.`,
+      explanation: `The classes are in the ratio ${p}:${q}, so the combined mean is (${p}·${m1} + ${q}·${m2}) ÷ ${p + q} = ${ans}. A plain average of the two means would ignore the class sizes.`,
     }
   }),
   g(3, 'Average speed', rng => {
