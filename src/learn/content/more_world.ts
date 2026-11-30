@@ -32,10 +32,10 @@ A shared resource (a pasture, a fishery, the atmosphere) is overused because eac
 
 Understanding these patterns helps with negotiations, pricing, product design and policy.`,
     quiz: [
-      ['Behavioral economics lesson', 2, 'Loss aversion means', 'losses feel worse than equal gains feel good', ['people avoid all risk', 'people love losing', 'prices never change'], 'Roughly twice as strong.', 'It drives many decisions about holding and selling.'],
-      ['Behavioral economics lesson', 2, 'A nudge is', 'a change in framing or defaults that steers choices without banning options', ['a legal ban', 'a tax only', 'a subsidy only'], 'Automatic enrollment.', 'Choice stays free.'],
-      ['Behavioral economics lesson', 2, 'In a prisoner’s dilemma both players', 'do worse by each following their own best response', ['always cooperate and win', 'have no choices', 'receive identical rewards no matter what'], 'Defection dominates.', 'Cooperation would help both but is unstable.'],
-      ['Behavioral economics lesson', 2, 'The sunk-cost fallacy is', 'letting past, unrecoverable spending drive future decisions', ['ignoring all costs', 'overvaluing future gains', 'a type of tax'], 'Money already gone.', 'Only future costs and benefits should matter.'],
+      ['Behavioral economics lesson', 2, 'An investor holds a stock down 40 percent, hoping to “get back to even,” while selling winners early. This best illustrates', 'loss aversion: realizing a loss hurts more than an equal gain pleases', ['the endowment effect: valuing what you own more', 'present bias: overweighting today against later', 'herd behavior: copying what others do'], 'Which feeling is being avoided?', 'People will gamble to avoid locking in a loss, which is why losers get held too long.'],
+      ['Behavioral economics lesson', 2, 'Employees are enrolled in a retirement plan automatically and can opt out. Participation jumps. This is an example of', 'a nudge: changing the default without banning any option', ['a mandate: opting out is illegal', 'a subsidy: the employer adds money to every account', 'anchoring: the first number sets the saving rate'], 'Freedom to choose stays.', 'Defaults work because of inertia and present bias, not because anyone is forced.'],
+      ['Behavioral economics lesson', 2, 'A shared fishery collapses even though every fisher knows overfishing hurts everyone. Why?', 'each fisher gets the full gain from extra fish but shares the cost', ['fishers cannot do basic arithmetic', 'fish have no value when they are shared', 'governments always ban fishing too late'], 'Who pays for the last fish?', 'This is the tragedy of the commons; Ostrom showed that quotas, property rights or community rules can solve it.'],
+      ['Behavioral economics lesson', 3, 'You hold a non-refundable 80 dollar conference ticket. Today the talks look useless, and a client meeting that conflicts would earn you 300 dollars. You should', 'attend the client meeting, because the 80 dollars is gone either way', ['attend the conference to get your money’s worth', 'split the day so neither is wasted', 'ask for a refund first, since the price decides'], 'What changes with each choice?', 'The ticket cost is sunk. Only the future gain, 300 dollars versus a useless day, differs between the options.'],
     ],
   }),
   lesson({
@@ -66,10 +66,10 @@ Consumers gain lower prices; export industries gain customers; but workers in in
 ## Development
 Many countries grew by exporting manufactured goods (Japan, South Korea, China). Others rely on commodities, which are volatile. Institutions, education, and political stability matter as much as resources.`,
     quiz: [
-      ['Trade lesson', 2, 'The main reason economists give for gains from trade is', 'comparative advantage', ['absolute advantage only', 'tariffs', 'currency pegs'], 'Opportunity cost.', 'Specialization raises total output.'],
-      ['Trade lesson', 2, 'A tariff is', 'a tax on imported goods', ['a limit on exports', 'a payment to exporters', 'a currency peg'], 'It raises prices for domestic buyers.', 'It protects some producers.'],
-      ['Trade lesson', 2, 'When a country’s currency strengthens, its exports become', 'more expensive for foreign buyers', ['cheaper for foreign buyers', 'free', 'unaffected'], 'Exchange-rate effect.', 'Imports become cheaper.'],
-      ['Trade lesson', 2, 'The main global reserve currency is', 'the US dollar', ['the yen', 'the Swiss franc', 'the pound sterling'], 'Used in most global trade.', 'The euro is the second most important.'],
+      ['Trade lesson', 2, 'A tariff on imported steel most directly', 'raises the price domestic buyers pay and protects domestic steelmakers', ['lowers steel prices by increasing competition', 'raises prices only for foreign consumers', 'penalizes exporters, who pay the tariff abroad'], 'Who actually pays at the border?', 'Tariffs are taxes on imports; domestic buyers pay more, and producers shielded from competition benefit.'],
+      ['Trade lesson', 2, 'A country’s currency strengthens sharply against its trading partners. Its exporters will most likely', 'find their goods pricier abroad and lose some sales', ['find their goods cheaper abroad and gain sales', 'be unaffected, because contracts use local currency', 'gain, because imported inputs cost more'], 'Price in the buyer’s currency.', 'A stronger currency raises the foreign-currency price of exports and cheapens imports.'],
+      ['Trade lesson', 2, 'A country runs a trade deficit year after year. Which statement is most accurate?', 'it is matched by capital flowing in, so it is not simply “losing”', ['it means the country gets poorer every year', 'it proves the currency must be pegged', 'it means exports are banned in key sectors'], 'Balance of payments must balance.', 'A deficit in goods is financed by foreigners buying assets or lending; whether that is healthy depends on what the money is used for.'],
+      ['Trade lesson', 3, 'In one day Country A can make 10 cars or 20 tons of steel; Country B can make 2 cars or 8 tons. Gains from trade call for', 'A making cars and B steel: a car costs A 2 tons but B 4 tons', ['A making both, since it is better at everything', 'B making cars, since its steel is scarce', 'no trade, since A is better at both goods'], 'Compare opportunity costs, not outputs.', 'A has an absolute advantage in both, but its opportunity cost of cars is lower, so specialization raises total output.'],
     ],
   }),
   lesson({
@@ -98,10 +98,10 @@ Turnout is shaped by registration rules, convenience (early and mail voting) and
 ## Money and media
 Campaign finance, **super PACs** and the information environment affect who runs and who wins. The **Citizens United** decision (2010) allowed unlimited independent political spending by corporations and unions.`,
     quiz: [
-      ['Elections lesson', 1, 'How many electoral votes does a presidential candidate need to win?', '270', ['218', '300', '435'], 'A majority of 538.', 'The number of electors is 538 in total.'],
-      ['Elections lesson', 1, 'Gerrymandering is', 'drawing district boundaries to favor one party', ['voting twice', 'counting ballots by hand', 'rigging a vote count'], 'Lines on a map.', 'It happens after each census.'],
-      ['Elections lesson', 1, 'Duverger’s law says plurality-winner elections tend to produce', 'two major parties', ['many equal parties', 'no parties', 'a single party'], 'Wasted-vote logic.', 'Proportional systems support more parties.'],
-      ['Elections lesson', 1, 'In ranked-choice voting', 'voters rank candidates and the weakest are eliminated in rounds', ['voters pick one name only', 'the oldest candidate wins', 'there is no counting'], 'Transfers to next choices.', 'It aims for a majority winner.'],
+      ['Elections lesson', 1, 'A candidate wins the national popular vote but loses the presidency. This can happen because', 'electors are awarded state by state, usually winner-take-all', ['the Senate certifies the winner', 'primaries decide the nominee before voters do', 'the Supreme Court recounts national totals'], '2000 and 2016.', 'Electoral votes follow state results, so a candidate can pile up wasted votes in states they win or lose big.'],
+      ['Elections lesson', 1, 'A party redraws district lines after the census so its opponents’ voters are packed into a few districts. This is', 'gerrymandering', ['a caucus', 'a super PAC', 'compulsory voting'], 'Lines on a map.', 'Packing and cracking voters lets a party win more seats than its votes would suggest.'],
+      ['Elections lesson', 2, 'Why might a voter who prefers a third party vote for a major party instead?', 'under plurality rules, a vote for a likely loser feels wasted', ['third parties are banned in most states', 'major parties have fewer candidates', 'ranked-choice voting forces the choice'], 'Duverger’s law.', 'Plurality-winner systems push voters and candidates toward two parties.'],
+      ['Elections lesson', 3, 'Ranked-choice voting: X has 40 percent of first choices, Y 35, Z 25. Z is eliminated; 80 percent of Z’s voters rank Y next and the rest rank X. Who wins?', 'Y, who reaches 55 percent after transfers', ['X, who had the most first choices', 'Z, whose voters decide the winner', 'nobody, since a runoff election is required'], 'Transfer Z’s ballots.', 'Y gets 35 plus 20 equals 55 percent; X gets 40 plus 5 equals 45.'],
     ],
   }),
   lesson({
@@ -136,10 +136,10 @@ Diplomacy, treaties, **sanctions**, aid, trade deals, intelligence, and military
 
 Also note a rising multipolar world: the US, China, the EU, India and others each shape the rules in different regions.`,
     quiz: [
-      ['International relations lesson', 2, 'Realists argue that states are chiefly motivated by', 'power and security', ['global charity', 'trade agreements only', 'moral principles'], 'Think Machiavelli and Hobbes.', 'Alliances are about balancing threats.'],
-      ['International relations lesson', 2, 'The security dilemma describes', 'one state’s defensive moves making others feel less secure', ['a lack of weapons', 'a UN procedure', 'a trade dispute'], 'Arms races follow.', 'Intentions are hard to read.'],
-      ['International relations lesson', 2, 'Which of these has veto power on the UN Security Council?', 'France', ['Germany', 'Japan', 'India'], 'Five permanent members.', 'The US, UK, France, Russia and China.'],
-      ['International relations lesson', 2, 'Deterrence works by', 'threatening unacceptable retaliation', ['offering aid', 'building walls only', 'signing trade deals'], 'Cold War nuclear logic.', 'An attack must cost more than it gains.'],
+      ['International relations lesson', 2, 'Two neighbors each add troops to feel safe, and each reads the other’s buildup as a threat. This is', 'the security dilemma', ['deterrence', 'soft power', 'the balance of power'], 'Defensive moves look offensive.', 'Each state’s attempt to be safe makes the other feel less safe, which fuels arms races.'],
+      ['International relations lesson', 2, 'Which statement matches the realist view of alliances?', 'states join to balance threats, not because they share values', ['states join mainly to spread democracy', 'alliances make armies unnecessary', 'alliances arise from shared culture alone'], 'Power and security first.', 'Realists see alliances as shifting tools for balancing power.'],
+      ['International relations lesson', 2, 'Mutually assured destruction kept the Cold War from going nuclear because', 'any first strike would bring devastating retaliation', ['both sides had already destroyed their weapons', 'the Security Council could veto any launch', 'each side fully trusted the other’s intentions'], 'The logic of deterrence.', 'An attack must cost the attacker more than it gains.'],
+      ['International relations lesson', 3, 'A rising power builds a large navy and its neighbors form an alliance. Which concept explains this?', 'balancing: states counter a rising power by arming or allying', ['the democratic peace: neighbors avoid war', 'soft power: culture attracts partners', 'sovereignty: borders were fixed in 1648'], 'Think Thucydides.', 'Realist theory predicts alliances form against whoever grows too strong.'],
     ],
   }),
   lesson({
@@ -154,7 +154,7 @@ Without a central empire, western Europe became **feudal**: lords granted land t
 After Muhammad (d. 632), Islam spread from Spain to Central Asia. Under the **Abbasid** caliphate, Baghdad's **House of Wisdom** translated Greek knowledge and advanced mathematics (**al-Khwarizmi**, whose name gives us *algorithm*; algebra from *al-jabr*), medicine (**Ibn Sina**), optics (**Ibn al-Haytham**) and astronomy. Europe received much of this knowledge back through Spain and Sicily.
 
 ## Byzantium, China and India
-The **Byzantine Empire** preserved Roman law and Greek learning. **Tang** and **Song** China led the world in technology: paper, printing, gunpowder, the compass, and large cities. **Mansa Musa** of Mali made West Africa famous for gold.
+The **Byzantine Empire** preserved Roman law and Greek learning. **Han**-era China had already invented paper; **Tang** and **Song** China added printing (woodblock, then movable type), gunpowder and, under the Song, the compass, with some of the world's largest cities. **Mansa Musa** of Mali made West Africa famous for gold.
 
 ## The Mongols
 **Genghis Khan** united the steppe peoples around 1206 and his heirs ruled the largest contiguous land empire ever. The **Pax Mongolica** made Eurasian trade safer: **Marco Polo** traveled the **Silk Roads**.
@@ -167,10 +167,10 @@ The **Maya**, **Aztec** and **Inca** built sophisticated states with cities, cal
 ## Why this period matters
 Ideas moved along trade routes: numerals, paper, printing, medicine and religions. By 1500 the stage was set for the Renaissance, the Reformation, and oceanic exploration.`,
     quiz: [
-      ['Medieval lesson', 2, 'The House of Wisdom, a center of translation and science, was in', 'Baghdad', ['Rome', 'Cairo', 'Constantinople'], 'Abbasid caliphate.', 'It helped preserve and extend Greek and Indian knowledge.'],
-      ['Medieval lesson', 2, 'The Black Death reached Europe along', 'trade routes in the 1340s', ['a volcanic cloud in 1000', 'Viking ships in 800', 'Roman roads in 100'], 'The same routes that carried silk.', 'It killed roughly a third of Europeans.'],
-      ['Medieval lesson', 2, 'Feudalism was a system in which', 'land was granted in exchange for loyalty and service', ['everyone owned land equally', 'kings paid wages', 'markets set all prices'], 'Lords, vassals and serfs.', 'It dominated medieval western Europe.'],
-      ['Medieval lesson', 2, 'The word “algorithm” comes from the name of', 'al-Khwarizmi', ['Euclid', 'Ibn Sina', 'Archimedes'], 'A scholar in Baghdad.', 'His book also gave us the word algebra.'],
+      ['Medieval lesson', 2, 'What was the lasting effect of Baghdad’s House of Wisdom and its translation movement?', 'Greek, Persian and Indian knowledge was preserved, extended and later reached Europe', ['Greek replaced Arabic as the language of science', 'pagan texts were destroyed to purify learning', 'its work stayed unknown outside Baghdad until the 1800s'], 'Ideas travelled with trade.', 'Europe received much of this learning back through Spain and Sicily.'],
+      ['Medieval lesson', 2, 'The Black Death reached Europe in the 1340s mainly via', 'trade routes, the same ones that carried silk and spices', ['a volcanic dust cloud from a Roman-era eruption', 'Viking raids on the English coast', 'Crusader fleets returning from Jerusalem'], 'Connection has a cost.', 'Plague traveled along Eurasian trade networks and killed perhaps a third of Europeans.'],
+      ['Medieval lesson', 2, 'The word “algorithm” comes from the name of', 'al-Khwarizmi, a scholar in Baghdad', ['Euclid, the Greek geometer', 'Ibn Sina, the physician', 'Archimedes of Syracuse'], 'His book also gave us algebra.', 'His name, Latinized as Algoritmi, became our word for a step-by-step procedure.'],
+      ['Medieval lesson', 3, 'Why did a plague that killed about a third of Europeans raise the wages of surviving workers?', 'labor became scarce while land stayed, giving peasants bargaining power', ['kings legislated higher pay at once', 'the Church redistributed land to the poor', 'trade stopped, so landlords paid in silver'], 'Think supply and demand for labor.', 'With fewer workers and the same land, lords competed for labor, weakening serfdom.'],
     ],
   }),
   lesson({
@@ -199,10 +199,10 @@ In 1517, **Martin Luther** challenged Church practices such as selling indulgenc
 ## The Enlightenment (1700s)
 Reason, natural rights and skepticism of tradition led to new ideas of government, setting the stage for the age of revolutions.`,
     quiz: [
-      ['Early modern lesson', 2, 'Humanism in the Renaissance emphasized', 'human potential and the study of classical texts', ['strict feudal duty', 'rejection of all learning', 'only religious art'], 'Revival of Greece and Rome.', 'It shaped art and education.'],
-      ['Early modern lesson', 2, 'Martin Luther’s Ninety-five Theses (1517) began', 'the Protestant Reformation', ['the French Revolution', 'the Crusades', 'the Renaissance'], 'Challenge to indulgences.', 'The printing press spread his ideas.'],
-      ['Early modern lesson', 2, 'The Columbian Exchange was', 'the transfer of crops, animals, diseases and people between the hemispheres', ['a trade treaty', 'a banking system', 'a type of ship'], 'It reshaped diets and populations.', 'Many Indigenous people died of Old World diseases.'],
-      ['Early modern lesson', 2, 'Which scientist unified terrestrial and celestial motion with a law of gravitation?', 'Isaac Newton', ['Galileo Galilei', 'Nicolaus Copernicus', 'Francis Bacon'], 'Principia, 1687.', 'Apples and planets obey the same law.'],
+      ['Early modern lesson', 2, 'Why did the printing press matter so much for the Reformation?', 'it spread Luther’s ideas across Europe in weeks, beyond Church control', ['it made Latin the only language of religion', 'it was invented by the Church to defend indulgences', 'it forced Luther to write in secret code'], 'Speed and reach.', 'Pamphlets in everyday languages let reformers reach readers faster than authorities could respond.'],
+      ['Early modern lesson', 2, 'Which Columbian Exchange item most clearly helped feed Europe’s growing population?', 'potatoes and maize from the Americas', ['wheat carried from Europe to the Americas', 'horses taken across the Atlantic', 'smallpox and measles'], 'Which direction did the crop travel?', 'New World crops yielded more calories per acre, while Old World diseases devastated Indigenous Americans.'],
+      ['Early modern lesson', 2, 'Luther’s Ninety-five Theses (1517) attacked', 'the sale of indulgences and other Church practices', ['the divine right of kings', 'the use of Latin in universities', 'the Crusades to the Holy Land'], 'Selling forgiveness.', 'The protest grew into the Protestant Reformation and decades of religious war.'],
+      ['Early modern lesson', 3, 'Copernicus placed the Sun at the center, Galileo’s telescope supported it, Kepler fitted the orbits and Newton explained why. What does this chain show?', 'science advanced by testing claims against evidence and building on predecessors', ['it was one genius working with no predecessors', 'it rejected observation in favor of Aristotle', 'it was directed by the Church to defend doctrine'], 'Each step used the one before.', 'The revolution was cumulative: observation, mathematics and theory reinforcing one another.'],
     ],
   }),
   lesson({
@@ -225,10 +225,10 @@ European colonies in the Americas relied on enslaved Africans: roughly **12 mill
 ## Responses
 Nationalism, socialism and communism (**Marx** and **Engels**), liberalism, women's suffrage and anti-colonial movements all emerged as answers to the new industrial and imperial order. These produced the decolonization wave after 1945.`,
     quiz: [
-      ['Industrial lesson', 2, 'The Industrial Revolution began in', 'Britain', ['France', 'Japan', 'the United States'], 'Coal, iron and steam.', 'Textiles led the way.'],
-      ['Industrial lesson', 2, 'The Berlin Conference of 1884 to 1885 was used by European powers to', 'divide Africa among themselves', ['abolish slavery', 'end the Opium Wars', 'unify Germany'], 'The Scramble for Africa.', 'African leaders were not consulted.'],
-      ['Industrial lesson', 2, 'The last country in the Americas to abolish slavery was', 'Brazil', ['Haiti', 'the United States', 'Britain'], 'Abolition came in 1888.', 'The US ended slavery in 1865.'],
-      ['Industrial lesson', 2, 'The Industrial Revolution shifted work from households to', 'factories', ['farms only', 'monasteries', 'guild halls'], 'Mechanized production.', 'It reshaped cities and society.'],
+      ['Industrial lesson', 2, 'Why did the Industrial Revolution begin in Britain?', 'coal and iron, capital, trade networks and a culture of tinkering came together', ['it had the largest population in Europe', 'it was the only country with railways', 'its empire banned competing factories'], 'A combination, not one cause.', 'Cheap energy, accessible capital and markets made mechanization pay off first there.'],
+      ['Industrial lesson', 2, 'The Berlin Conference of 1884 to 1885', 'set rules for dividing Africa among European powers with no African voice', ['ended the Opium Wars with China', 'created the first Pan-African government', 'abolished the Atlantic slave trade'], 'The Scramble for Africa.', 'The borders drawn there still shape politics today.'],
+      ['Industrial lesson', 2, 'The last country in the Americas to abolish slavery was', 'Brazil, in 1888', ['the United States, in 1865', 'Haiti, in 1804', 'Britain, whose colonies ended it in 1833'], 'Later than the US Civil War.', 'Brazil’s abolition came more than two decades after the US.'],
+      ['Industrial lesson', 3, 'American cotton from the slave South fed British mills. This shows that', 'British industrial growth was tied to slave labor in the Americas', ['slavery and industry were unrelated economies', 'Britain depended only on its own cotton', 'the US Civil War had no effect on British mills'], 'Follow the raw material.', 'Prosperity and exploitation grew together; the Civil War even caused a cotton shortage in Lancashire.'],
     ],
   }),
   lesson({
@@ -256,51 +256,47 @@ Drawing on Aristotle's *Poetics*, a **tragic hero** is a person of high standing
 ## Language
 He mostly wrote in **iambic pentameter** (ten syllables, five stresses: da-DUM, da-DUM...), mixing verse for nobles and prose for commoners, and used wordplay, metaphor and puns. A **sonnet** has 14 lines.`,
     quiz: [
-      ['Shakespeare lesson', 1, 'In Hamlet, the prince’s central struggle is', 'turning thought into action in avenging his father', ['a love triangle', 'winning a war', 'finding treasure'], 'Delay and doubt.', 'His indecision is his flaw.'],
-      ['Shakespeare lesson', 1, 'Which play features a wizard on an island?', 'The Tempest', ['Macbeth', 'Othello', 'Twelfth Night'], 'Prospero.', 'Often read as Shakespeare’s farewell.'],
-      ['Shakespeare lesson', 1, 'A tragic flaw is', 'a trait that contributes to the hero’s downfall', ['a plot error', 'a comic device', 'a type of poem'], 'Hamartia.', 'Ambition in Macbeth, jealousy in Othello.'],
-      ['Shakespeare lesson', 1, 'Most of Shakespeare’s verse is in', 'iambic pentameter', ['free verse', 'haiku', 'limericks'], 'Ten syllables, five beats.', 'A sonnet has 14 lines.'],
+      ['Shakespeare lesson', 1, 'Hamlet knows his uncle murdered his father yet keeps delaying. The play uses the delay to explore', 'the gap between thinking and acting', ['the dangers of ambition', 'jealousy and manipulation', 'the cost of flattery'], 'Which other plays cover the other themes?', 'Ambition belongs to Macbeth, jealousy to Othello and flattery to King Lear.'],
+      ['Shakespeare lesson', 1, 'A villain stokes the hero’s jealousy until he kills his innocent wife. This tragedy is', 'Othello', ['Macbeth', 'King Lear', 'Hamlet'], 'Iago.', 'Iago manipulates Othello into believing Desdemona is unfaithful.'],
+      ['Shakespeare lesson', 2, 'In Aristotle’s terms, a tragic flaw (hamartia) is', 'a trait of the hero that helps bring about the fall', ['a mistake in the plot’s structure', 'a villain’s secret scheme', 'a comic subplot'], 'Ambition, jealousy, indecision, pride.', 'The fall is caused by the character and yet larger than them, which produces catharsis.'],
+      ['Shakespeare lesson', 3, 'Macbeth kills Duncan and is consumed by guilt. Which Aristotelian pattern does this fit?', 'a high-status hero undone by his own flaw, ambition', ['a comic hero rewarded for cunning', 'an innocent victim destroyed by fate alone', 'a villain punished for nothing in himself'], 'Who causes the fall?', 'Macbeth’s ambition drives him to act and leads him to ruin.'],
     ],
   }),
   lesson({
     id: 'hum-art', subject: 'humanities', title: 'Art history in a nutshell', level: 1, minutes: 4,
-    summary: 'From cave paintings to modernism: how to look at art and place it in time.',
-    body: `Art is how cultures show what they value, fear and imagine. A quick tour:
+    summary: 'Every movement reacts against the one before: how to read art as an argument across time.',
+    body: `Art history is mostly an argument. Each movement is a reaction to the last, and once you ask "what is this against?" a painting becomes readable.
 
-## Ancient and classical
-- **Egypt:** formal, symbolic, built to last into the afterlife (pyramids, tomb paintings).
-- **Greece:** idealized, balanced human forms (the Parthenon, *contrapposto* sculpture).
-- **Rome:** realistic portraits, concrete, arches and domes (the Pantheon).
+## Before perspective
+**Egyptian** art stayed stylized for about three thousand years because its job was to keep order for the afterlife, not to record a moment. **Greek** sculpture made the body ideal and balanced (*contrapposto*, weight on one leg). **Medieval** art, Byzantine icons and Gothic stained glass, treated the picture as a window to heaven: flat gold backgrounds, light as spirit.
 
-## Medieval
-- **Byzantine** icons and mosaics; **Romanesque** and **Gothic** cathedrals with pointed arches, flying buttresses and stained glass built to raise the eyes toward heaven.
+## Renaissance: against flatness
+Around 1415 **Brunelleschi** demonstrated **linear perspective**; **Masaccio** used it in the *Holy Trinity* (about 1427). **Leonardo** dissected corpses to get anatomy right. Painters now wanted a window onto the real world, with depth, weight and light.
 
-## Renaissance (1400s to 1500s)
-Linear **perspective**, anatomy and realism: Leonardo's *Mona Lisa*, Michelangelo's *David* and Sistine ceiling, Raphael's *School of Athens*, Botticelli's *Birth of Venus*.
+## Baroque and Neoclassicism: drama, then discipline
+**Baroque** (Caravaggio, Rembrandt, Bernini) reacted against Renaissance calm with theater, strong shadow and motion, in part to move believers during the Counter-Reformation. **Neoclassicism** (David) then reacted against frivolous Rococo with clean lines and civic virtue, and **Romanticism** (Turner, Delacroix, Goya) reacted against Enlightenment reason and the factory with storms, passion and the sublime.
 
-## Baroque to Romanticism
-- **Baroque:** drama, movement, light and shadow (Caravaggio, Rembrandt, Bernini).
-- **Rococo** to **Neoclassicism** to **Romanticism**: emotion, nature and the sublime (Turner, Delacroix, Goya).
+## 1839: the camera changes the question
+Once **photography** could record a scene exactly, painters stopped competing. The **Impressionists** painted light and fleeting moments. The name came from a critic mocking Monet's *Impression, Sunrise* (1872); rejected by the official Salon, they held their own show in 1874. **Post-Impressionists** answered back: Cézanne wanted solid structure, Van Gogh raw feeling.
 
-## Modern art
-- **Realism** and **Impressionism** (Monet, Renoir): capturing light and modern life.
-- **Post-Impressionism** (Van Gogh, Cézanne, Gauguin): color and structure as expression.
-- **Cubism** (Picasso, Braque), **Surrealism** (Dalí, Magritte), **Abstract Expressionism** (Pollock, Rothko), **Pop Art** (Warhol): breaking with realism and asking what art is.
+! Ask of any artwork: what is it showing, how, and what is it reacting against?
+
+## Modern art: breaking the rules
+- **Cubism** (Picasso, Braque, from about 1907) showed objects from several viewpoints at once.
+- **Dada and Surrealism** answered the horror of World War I and the faith in reason; Duchamp signed a urinal, *Fountain* (1917), and asked what counts as art.
+- **Abstract Expressionism** (Pollock, Rothko), in postwar New York, made paint itself the subject.
+- **Pop Art** (Warhol's Campbell's soup cans, 1962) reacted against that solemnity by embracing advertising.
 
 ## Beyond Europe
-- **Japanese** woodblock prints (Hokusai's *The Great Wave*) inspired Impressionists.
-- **Islamic** art uses geometry, calligraphy and arabesque patterns.
-- **African** masks and sculpture influenced Picasso; **Indigenous Australian**, **Mesoamerican** and **Chinese** brush painting each have deep traditions.
-
-! A good question when looking at any artwork: *What is it showing? How? And what was the world like when it was made?*
+Japanese woodblock prints (Hokusai's *The Great Wave*) flooded Paris in the 1800s and shaped Monet and Van Gogh. African masks helped push Picasso toward Cubism. **Islamic** art built meaning from geometry and calligraphy rather than images.
 
 ## Architecture
-Form follows culture: Greek temples, Roman arches, Gothic cathedrals, **Bauhaus** functionalism, and modern skyscrapers made possible by steel and elevators.`,
+The same arguments run in buildings: Gothic cathedrals reached for light; **Bauhaus** said form follows function; steel frames and elevators made the skyscraper possible.`,
     quiz: [
-      ['Art history lesson', 1, 'Linear perspective was a major innovation of the', 'Renaissance', ['Gothic era', 'Byzantine era', 'Dada movement'], 'Depth on a flat surface.', 'Brunelleschi and Alberti developed it.'],
-      ['Art history lesson', 1, 'Gothic cathedrals are known for', 'pointed arches, flying buttresses and stained glass', ['flat roofs', 'concrete domes', 'glass skyscrapers'], 'Reaching for heaven.', 'Notre-Dame is a famous example.'],
-      ['Art history lesson', 1, 'Hokusai’s The Great Wave is an example of', 'a Japanese woodblock print', ['Baroque oil painting', 'a Greek sculpture', 'an Egyptian mural'], 'Ukiyo-e.', 'It influenced European artists.'],
-      ['Art history lesson', 1, 'Cubism was pioneered by', 'Picasso and Braque', ['Monet and Renoir', 'Dalí and Magritte', 'Warhol and Lichtenstein'], 'Multiple viewpoints at once.', 'It broke with realistic depiction.'],
+      ['Art history lesson', 1, 'Renaissance painters such as Masaccio reacted against flat medieval images by using', 'linear perspective to create depth', ['gold backgrounds to suggest heaven', 'bold flat color to deny depth', 'dripped paint to show motion'], 'Window onto the real world.', 'Perspective, anatomy and light let painters imitate space convincingly.'],
+      ['Art history lesson', 2, 'Photography arrived in 1839 and could record a scene exactly. Impressionists responded by', 'painting light and fleeting moments rather than exact detail', ['painting even more detailed portraits', 'returning to medieval gold icons', 'giving up color for black and white'], 'What can a painter do that a camera then could not?', 'With realism handed to the camera, painters explored perception and light.'],
+      ['Art history lesson', 2, 'Cubism broke from single-viewpoint painting by', 'showing an object from several angles at once', ['using only classical proportion', 'painting scenes from dreams', 'enlarging everyday brands'], 'Picasso and Braque.', 'It rebuilt the picture from multiple views rather than one fixed eye.'],
+      ['Art history lesson', 3, 'Warhol painted Campbell’s soup cans in 1962. Pop Art was largely a reaction against', 'the solemn, personal emotion of Abstract Expressionism', ['the realism of the Renaissance', 'the geometry of Cubism', 'the light studies of Impressionism'], 'The previous New York movement.', 'Pop embraced mass culture and advertising where Pollock and Rothko sought inward feeling.'],
     ],
   }),
   lesson({
@@ -323,15 +319,19 @@ Form follows culture: Greek temples, Roman arches, Gothic cathedrals, **Bauhaus*
 - A long history of kingdoms (**Joseon** dynasty), the **Hangul** alphabet created in the 1440s under King Sejong, and a **divided peninsula** since 1945 and the Korean War. **South Korea** industrialized rapidly ("the Miracle on the Han River") and now leads in electronics, shipbuilding and pop culture (**K-pop**, K-dramas).
 - Culture: respect for elders, honorific speech, kimchi, and communal dining.
 
+## Oh yeah
+- **Hangul** is a rare writing system with a known inventor and a design logic: King Sejong's scholars shaped the consonant letters after the mouth and tongue positions that make the sounds.
+- Toyota's "five whys" root-cause habit and *kaizen* (continuous improvement) come from Japanese manufacturing; the quality lesson in this app uses them.
+
 ! Etiquette: bow in Japan, remove shoes indoors across the region, give and receive cards and gifts with both hands, avoid sticking chopsticks upright in rice.
 
 ## Why it matters
 Together East Asia produces a huge share of the world's electronics and ships, and its demographic shifts (aging, low birth rates) are among the most closely watched in the world.`,
     quiz: [
-      ['East Asia lesson', 1, 'The Korean alphabet, Hangul, was created under', 'King Sejong', ['Genghis Khan', 'Emperor Meiji', 'Mao Zedong'], 'The 1440s.', 'It was designed to be easy to learn.'],
-      ['East Asia lesson', 1, 'Japan’s rapid modernization began with the', 'Meiji Restoration of 1868', ['Opium Wars', 'Tang dynasty', 'Korean War'], 'The end of the shogunate.', 'It adopted Western technology.'],
-      ['East Asia lesson', 1, 'China’s “reform and opening” began in', '1978 under Deng Xiaoping', ['1949 under Mao', '1911 under Sun Yat-sen', '1989 under Gorbachev'], 'Market opening.', 'It fueled decades of growth.'],
-      ['East Asia lesson', 1, 'In many East Asian settings, a polite way to hand someone a business card is', 'with both hands', ['by tossing it', 'with the left hand only', 'by leaving it on the table'], 'A gesture of respect.', 'Study the card before putting it away.'],
+      ['East Asia lesson', 1, 'Hangul, the Korean alphabet, is unusual because', 'it was designed deliberately by King Sejong’s scholars in the 1440s', ['it evolved from Egyptian hieroglyphs over centuries', 'it was imported unchanged from Japan', 'it was invented by Mao to raise literacy'], 'A designed script.', 'Its letters follow the shape of the mouth, which makes it easy to learn.'],
+      ['East Asia lesson', 1, 'Japan modernized quickly after', 'the Meiji Restoration of 1868, which ended the shogunate', ['the Opium Wars of the 1840s', 'the Korean War of 1950', 'the fall of the Tang dynasty in 907'], 'The end of the shogunate.', 'Meiji leaders adopted Western technology and institutions at speed.'],
+      ['East Asia lesson', 2, 'China’s “reform and opening” began in', '1978 under Deng Xiaoping', ['1949 under Mao', '1911 under Sun Yat-sen', '1989 under Gorbachev'], 'Market opening.', 'It fueled decades of growth.'],
+      ['East Asia lesson', 3, 'A Japanese colleague nods throughout your pitch and then says nothing. The most likely meaning is', 'she is listening, not agreeing; consensus is built beforehand through nemawashi', ['full agreement, since nodding means yes', 'boredom, so you should end the pitch', 'a refusal, since silence always means no'], 'Listening and agreeing are not the same.', 'In consensus cultures, decisions form in advance conversations; a meeting is where they are confirmed.'],
     ],
   }),
   lesson({
@@ -348,18 +348,22 @@ The region is the birthplace of writing, cities and the three Abrahamic faiths.
 ## Africa
 A continent of **54 countries**, more than 2,000 languages and the world's youngest population.
 - **History:** early humans, **Egypt** and **Nubia**, the **Aksum** empire, great West African states (**Ghana**, **Mali**, **Songhai**), the Swahili coast and **Great Zimbabwe**. The slave trades and then European colonization (1880s to 1960s) reshaped it; most countries gained independence between **1957** (Ghana) and **1975**.
-- **Today:** **Nigeria** (largest population), **Ethiopia**, **Egypt**, **South Africa** (largest industrial economy, with 11 official languages). Fast-growing cities (Lagos, Nairobi, Kinshasa), mobile payments (**M-Pesa**), a booming music and film scene (Afrobeats, Nollywood).
+- **Today:** **Nigeria** (largest population), **Ethiopia**, **Egypt**, **South Africa** (the most industrialized economy, with 11 official languages). Fast-growing cities (Lagos, Nairobi, Kinshasa), mobile payments (**M-Pesa**), a booming music and film scene (Afrobeats, Nollywood).
 - **Geography:** the Sahara, the Sahel, the Congo basin, the Rift Valley, and the **Nile**, the longest river.
+
+## Oh yeah
+- Africa is far bigger than most maps suggest: the United States, China and India together would fit inside it.
+- **Ethiopia** was never colonized (apart from a brief Italian occupation, 1936 to 1941), has its own calendar with 13 months, and is about seven to eight years "behind" the Gregorian one.
 
 ! Treat both regions as diverse, not monolithic: "Africa" and "the Middle East" are labels covering dozens of distinct countries and cultures.
 
 ## Travelers' notes
 Dress modestly in many places, ask before photographing people, and learn greetings: *salaam* (Arabic) or *jambo* (Swahili) go a long way.`,
     quiz: [
-      ['Middle East & Africa lesson', 2, 'Which statement is correct?', 'Not all Muslims are Arabs, and not all Arabs are Muslim', ['All Arabs are Muslim', 'All Muslims are Arab', 'Iran is an Arab country'], 'Indonesia has the largest Muslim population.', 'Persians and Turks are not Arab.'],
-      ['Middle East & Africa lesson', 2, 'Which African country has the largest population?', 'Nigeria', ['Egypt', 'South Africa', 'Kenya'], 'West Africa.', 'Lagos is among the largest cities on the continent.'],
-      ['Middle East & Africa lesson', 2, 'The Ottoman Empire’s collapse in the 1920s was followed by', 'new borders drawn largely by Britain and France', ['immediate unification of the region', 'a single Arab state', 'Persian rule'], 'Mandates after World War I.', 'Those borders still shape politics.'],
-      ['Middle East & Africa lesson', 2, 'M-Pesa is an example of', 'African innovation in mobile payments', ['a Gulf oil company', 'an ancient kingdom', 'a Nile dam'], 'Started in Kenya.', 'Mobile money reaches people without bank accounts.'],
+      ['Middle East & Africa lesson', 2, 'Which statement is correct?', 'Not all Muslims are Arabs, and not all Arabs are Muslim', ['All Arabs are Muslim, and all Muslims are Arab', 'Iran is an Arab country with a Persian minority', 'Indonesia has the world’s largest Arab population'], 'Indonesia has the largest Muslim population.', 'Persians, Turks and Indonesians are Muslim but not Arab.'],
+      ['Middle East & Africa lesson', 2, 'Which African country has the largest population?', 'Nigeria', ['Ethiopia', 'Egypt', 'South Africa'], 'West Africa.', 'Lagos is among the largest cities on the continent.'],
+      ['Middle East & Africa lesson', 2, 'Many borders in the Middle East and Africa cut across ethnic groups because', 'colonial powers drew them to suit their own interests', ['rivers and mountains always set them', 'the UN assigned them in 1945', 'local kingdoms agreed them in Berlin'], 'Who held the pen?', 'Boundaries drawn with little local input still shape politics today.'],
+      ['Middle East & Africa lesson', 3, 'Mobile money such as M-Pesa spread in Kenya faster than bank branches because', 'many people had phones but no bank accounts, so it filled a gap', ['Kenya banned physical banks in 2007', 'the government subsidized every handset', 'it paid higher interest than banks'], 'Which was scarcer, phones or branches?', 'Leapfrogging works where the old infrastructure is missing.'],
     ],
   }),
   lesson({
@@ -382,15 +386,19 @@ Inspired by the American and French revolutions and spurred by Napoleon's invasi
 - **Economy:** commodities (copper, lithium, soy, oil, coffee), big informal economies, and inequality among the highest in the world.
 - **Culture:** football, **salsa, samba, tango**, **Carnival**, **Día de Muertos**, magical-realist literature (García Márquez, Borges), muralists (Rivera, Kahlo).
 
+## Oh yeah
+- **Brazil** became independent peacefully because the Portuguese royal court had fled Napoleon to Rio de Janeiro in 1807 and 1808, making Brazil the seat of the empire; the king's son then declared independence in 1822.
+- **Mexico City** sits on the drained bed of the lake that held Tenochtitlan, and the soft ground makes parts of the city sink.
+
 ! Cultural note: personal relationships (*personalismo*) and warmth matter in business; punctuality is often more relaxed than in northern Europe.
 
 ## Geography
 The **Andes**, the **Amazon** rainforest (the world's largest), the **Atacama** desert, **Patagonia**, and the **Panama Canal** linking the oceans.`,
     quiz: [
-      ['Latin America lesson', 2, 'The Aztec capital Tenochtitlan lay where today’s', 'Mexico City stands', ['Lima stands', 'Havana stands', 'Bogotá stands'], 'Built on a lake.', 'Cortés conquered it in 1521.'],
-      ['Latin America lesson', 2, 'The only country in Latin America where Portuguese is the main language is', 'Brazil', ['Argentina', 'Chile', 'Mexico'], 'Colonized by Portugal.', 'It is also the largest country in the region.'],
-      ['Latin America lesson', 2, 'Which leader is known as “the Liberator” of northern South America?', 'Simón Bolívar', ['Hernán Cortés', 'Francisco Pizarro', 'Fidel Castro'], 'Born in Caracas.', 'He helped free Venezuela, Colombia, Ecuador and more.'],
-      ['Latin America lesson', 2, 'The Inca recorded information using', 'knotted cords called quipu', ['cuneiform tablets', 'hieroglyphs', 'printed books'], 'Strings and knots.', 'They had no written alphabet.'],
+      ['Latin America lesson', 2, 'The Inca ran a large empire without a writing system. They kept records with', 'quipu, knotted cords', ['cuneiform tablets', 'bark-paper codices', 'carved stone calendars'], 'Strings and knots.', 'Specialists read the cords to track goods and people.'],
+      ['Latin America lesson', 2, 'Brazil became independent peacefully in 1822, largely because', 'the Portuguese court had moved there to escape Napoleon', ['Britain forced Portugal to free it in 1810', 'Portugal sold it to its prince for gold', 'Brazil won a long war against Portuguese troops'], 'The king lived in Rio.', 'Brazil was already the empire’s seat; independence under a prince was a smooth step.'],
+      ['Latin America lesson', 2, 'Bolívar and San Martín won independence in the 1810s and 1820s helped by', 'Spain’s weakness after Napoleon’s invasion', ['a decisive US army', 'Portuguese naval support', 'a Spanish revolution abolishing its empire'], 'Who was ruling Spain?', 'With the crown contested, colonial elites seized the moment.'],
+      ['Latin America lesson', 3, 'Why does Latin America blend Indigenous, African and European heritage?', 'conquest, forced migration of enslaved Africans and centuries of mixing', ['equal peaceful migration from Europe', 'one colonial power imposing a single culture', 'trade across the Pacific alone'], 'Three populations met under colonial rule.', 'Language, religion, food and music all show the blend.'],
     ],
   }),
 ]
