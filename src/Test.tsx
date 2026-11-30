@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Icon } from './Icons'
 import Rich from './Rich'
 import { LEVEL_NAMES } from './quiz'
@@ -11,6 +11,9 @@ const ord = (n: number) => {
   const suf = ['th', 'st', 'nd', 'rd']
   return n + (suf[(v - 20) % 10] || suf[v] || suf[0])
 }
+/** Sections with fewer questions than this get no section score or percentile (too noisy to mean anything). */
+const MIN_SECTION_N = 8
+const pctLabel = (p: number) => (p >= 99 ? '99th+' : p <= 1 ? 'below the 2nd' : ord(p))
 const clock = (sec: number) => formatTime(Math.max(0, sec) * 1000)
 const minutesFor = (n: number) => Math.round((Math.ceil(n / 2) * SECONDS_PER_ITEM.rw + Math.floor(n / 2) * SECONDS_PER_ITEM.math) / 60)
 
@@ -69,7 +72,7 @@ export function TestSetup(props: {
           ))}
         </div>
         <p className="subject-blurb">
-          A mix of Reading &amp; Writing and Math, easy to hard, in SAT style. More questions gives a more reliable estimate.
+          A mix of Reading &amp; Writing and Math, easy to hard, following the Digital SAT’s section blueprint. All questions are text-based multiple choice (no graphs or fill-in answers). More questions give a more reliable estimate.
         </p>
       </section>
 
@@ -129,19 +132,26 @@ export function TestRun(props: {
   const limit = useMemo(() => timeLimitFor(items), [items])
   const remaining = limit - elapsed
 
-  // clock (pauses while the tab is hidden)
+  // clock: a timed test runs on wall-clock time (hiding the tab or opening the submit dialog does not stop it); an untimed one pauses while hidden
+  const lastTick = useRef(Date.now())
   useEffect(() => {
+    lastTick.current = Date.now()
     const id = setInterval(() => {
-      if (!document.hidden && !confirm) setState(s => ({ ...s, elapsed: s.elapsed + 1 }))
+      const now = Date.now()
+      const delta = Math.max(0, Math.round((now - lastTick.current) / 1000))
+      lastTick.current = now
+      if (timed) setState(s => ({ ...s, elapsed: s.elapsed + delta }))
+      else if (!document.hidden && !confirm) setState(s => ({ ...s, elapsed: s.elapsed + 1 }))
     }, 1000)
     return () => clearInterval(id)
-  }, [setState, confirm])
+  }, [setState, confirm, timed])
   useEffect(() => {
     if (timed && remaining <= 0) props.onSubmit()
   })
 
-  const select = (i: number) =>
-    setState(s => ({ ...s, answers: s.answers.map((a, k) => (k === s.index ? (a === i ? null : i) : a)) }))
+  // tapping the chosen option again clears it; keyboard shortcuts only ever select (a double press must not un-answer)
+  const select = (i: number, toggle = false) =>
+    setState(s => ({ ...s, answers: s.answers.map((a, k) => (k === s.index ? (toggle && a === i ? null : i) : a)) }))
   const go = (k: number) => setState(s => ({ ...s, index: Math.min(n - 1, Math.max(0, k)) }))
   const toggleFlag = () => setState(s => ({ ...s, flagged: s.flagged.map((f, k) => (k === s.index ? !f : f)) }))
 
@@ -194,7 +204,7 @@ export function TestRun(props: {
         <div className="qright">
           <div className="choices" role="radiogroup" aria-label="Answer choices">
             {item.q.choices.map((c, i) => (
-              <button key={i} role="radio" aria-checked={answers[index] === i} className={`choice ${answers[index] === i ? 'picked' : ''}`} onClick={() => select(i)}>
+              <button key={i} role="radio" aria-checked={answers[index] === i} className={`choice ${answers[index] === i ? 'picked' : ''}`} onClick={() => select(i, true)}>
                 <span className="choice-key">{'ABCD'[i]}</span>
                 <Rich text={c} className="choice-text" />
                 {answers[index] === i && <Icon name="check" className="choice-mark" />}
@@ -222,7 +232,7 @@ export function TestRun(props: {
             </button>
             {last ? (
               <button className="btn primary" onClick={() => setConfirm(true)}>
-                Review &amp; submit
+                Finish test
               </button>
             ) : (
               <button className="btn primary" onClick={() => go(index + 1)}>
@@ -292,18 +302,18 @@ export function TestResult(props: {
       </header>
 
       <div className="score-hero">
-        <div className="score-kicker">Estimated SAT score</div>
+        <div className="score-kicker">{r.n <= 10 ? 'Rough SAT score estimate' : 'Estimated SAT score'}</div>
         <div className="score-big" aria-label={`Estimated SAT score ${r.total} out of 1600`}>
           {r.total}
           <span className="score-of"> / 1600</span>
         </div>
         <div className="score-range">
-          Likely range {r.low}–{r.high}
+          Likely range {r.low}–{r.high} <span className="fineprint">(about a two-in-three chance)</span>
         </div>
         <div className="pct-block">
           <div className="pct-line">
-            <strong>≈ {ord(r.percentile)} percentile</strong>
-            <span> · about {r.percentile}% of SAT test-takers score at or below this</span>
+            <strong>≈ {pctLabel(r.percentile)} percentile</strong>
+            <span> · roughly {r.percentile >= 99 ? '99% or more' : `${r.percentile}%`} of SAT test-takers score at or below this</span>
           </div>
           <div className="pct-bar" aria-hidden="true">
             <div className="pct-fill" style={{ width: `${r.percentile}%` }} />
@@ -322,13 +332,15 @@ export function TestResult(props: {
             <div key={s.section} className="stat-row static" style={{ ['--sc' as string]: SECTION_COLOR[s.section] }}>
               <div className="stat-top">
                 <span className="stat-name">{SAT_SECTION_NAME[s.section]}</span>
-                <span className="stat-num sec-score">{s.score}</span>
+                <span className="stat-num sec-score">{s.n >= MIN_SECTION_N ? s.score : '–'}</span>
               </div>
               <div className="bar">
-                <div style={{ width: `${((s.score - 200) / 600) * 100}%` }} />
+                <div style={{ width: s.n >= MIN_SECTION_N ? `${((s.score - 200) / 600) * 100}%` : `${(s.correct / Math.max(1, s.n)) * 100}%` }} />
               </div>
               <div className="sec-sub">
-                {s.correct} of {s.n} correct · range {s.low}–{s.high} · {ord(s.percentile)} percentile
+                {s.n >= MIN_SECTION_N
+                  ? `${s.correct} of ${s.n} correct · range ${s.low}–${s.high} · ${pctLabel(s.percentile)} percentile`
+                  : `${s.correct} of ${s.n} correct · too few questions for a section score`}
               </div>
             </div>
           ))}
@@ -378,7 +390,7 @@ export function TestResult(props: {
         <details>
           <summary>How is this estimated?</summary>
           <p>
-            Each question has a difficulty (easy, medium or hard). Your answers are combined into an ability estimate for each section, accounting for how hard the questions were and a 1-in-4 chance of guessing right, then converted to the 200–800 scale with the SAT’s typical average (~515) and spread. Percentiles are interpolated from rounded anchor points in line with College Board’s published SAT-taker percentiles (about 75th at 1200, 97th at 1500); they are approximate and the official table changes yearly. Questions are mostly multiple choice, built from the published section blueprint (Math: Algebra and Advanced Math about 35% each, Problem-Solving and Data Analysis and Geometry and Trigonometry about 15% each; Reading and Writing: Craft and Structure 28%, Information and Ideas 26%, Standard English Conventions 26%, Expression of Ideas 20%). This is a practice estimate, not an official score.
+            Each question has a difficulty (easy, medium or hard). Your answers are combined into an ability estimate for each section, accounting for how hard the questions were and a guessing floor of 20% (even a blind guess is sometimes right), then converted to the 200–800 scale with the SAT’s typical average (~515) and spread. The “likely range” is roughly a 68% interval (about two chances in three), not a guarantee. Percentiles are interpolated from rounded anchor points that we could only loosely check against published SAT-taker figures (about 75th at 1200); the higher and lower anchors are unverified approximations, and the official table changes yearly. Section scores and percentiles appear only when a section has at least 8 questions. Every question here is multiple choice and text-only; the real Digital SAT also has graphs, student-produced (fill-in) math answers and an adaptive second module, none of which are modeled. Questions follow the published section blueprint (Math: Algebra and Advanced Math about 35% each, Problem-Solving and Data Analysis and Geometry and Trigonometry about 15% each; Reading and Writing: Craft and Structure 28%, Information and Ideas 26%, Standard English Conventions 26%, Expression of Ideas 20%). This is a practice estimate, not an official score.
           </p>
         </details>
       </div>

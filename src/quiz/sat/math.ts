@@ -7,8 +7,12 @@ const T = (x: number | string) => M(String(x))
 const FR = (n: number, d = 1) => M(fTex(F(n, d)))
 const g = (level: Level, topic: string, make: Gen['make']): Gen => ({ level, topic, make })
 const sg = (v: number) => `${v < 0 ? '-' : '+'} ${Math.abs(v)}`
+/** A signed trailing term, or nothing when the term is zero (never prints “+ 0”). */
+const tl = (v: number) => (v === 0 ? '' : ` ${sg(v)}`)
 const USD = (x: number) => `\\$${x}`
 const fac = (v: string, n: number) => `(${v} ${n < 0 ? '+' : '-'} ${Math.abs(n)})`
+/** A multiple of π in LaTeX, dropping a coefficient of 1. */
+const piT = (f: ReturnType<typeof F>) => (fTex(f) === '1' ? '\\pi' : `${fTex(f)}\\pi`)
 const pre = (s: string) => '```\n' + s + '\n```'
 
 /** SAT-domain tags (used for the results breakdown). */
@@ -30,7 +34,7 @@ const algebra: Gen[] = [
     const f = a * (x - b) + c - d * (x + e)
     return {
       topic: 'Linear equations',
-      prompt: `If ${M(`${a}(x - ${b}) ${sg(c)} = ${d}(x + ${e}) ${sg(f)}`)}, what is the value of ${M('x')}?`,
+      prompt: `If ${M(`${a}(x - ${b})${tl(c)} = ${d}(x + ${e})${tl(f)}`)}, what is the value of ${M('x')}?`,
       correct: T(x),
       wrong: [T(-x), T(x + 1), T(x - 1), ...nearby(rng, x, [], T)],
       hint: 'Distribute first, collect the x-terms on one side, then isolate x.',
@@ -93,7 +97,7 @@ const algebra: Gen[] = [
     const c = y0 + (p * x0) / q // integer because x0 is a multiple of q
     const line = (sn: number, sd: number, cc: number) => {
       const s = sd === 1 ? (Math.abs(sn) === 1 ? '' : String(Math.abs(sn))) : `\\frac{${Math.abs(sn)}}{${sd}}`
-      return M(`y = ${sn < 0 ? '-' : ''}${s}x ${sg(cc)}`)
+      return M(`y = ${sn < 0 ? '-' : ''}${s}x${tl(cc)}`)
     }
     const given = M(`y = ${fTex(m)}x + ${randInt(rng, 1, 9)}`)
     return {
@@ -103,6 +107,74 @@ const algebra: Gen[] = [
       wrong: [line(p, q, c), line(-q, p, c), line(-p, q, y0), line(q, p, c)],
       hint: 'Perpendicular slopes are negative reciprocals. Then use the point to find the intercept.',
       explanation: `Slope = −${p}/${q}; intercept = ${y0} + (${p}/${q})(${x0}) = ${c}.`,
+    }
+  }),
+  g(3, 'Equation solutions', rng => {
+    const a = randInt(rng, 2, 7), b = randInt(rng, 1, 6), c = nz(rng, 1, 8)
+    const d = a * b + c
+    const askSum = rng() < 0.5
+    return {
+      topic: 'Equation solutions',
+      prompt: `In the equation ${M(`${a}(x + ${b})${tl(c)} = kx + d`)}, ${M('k')} and ${M('d')} are constants. If the equation has infinitely many solutions, what is the value of ${askSum ? M('k + d') : M('d')}?`,
+      correct: T(askSum ? a + d : d),
+      wrong: askSum ? [T(d), T(a), T(a * b), T(a + a * b), T(a + c)] : [T(a * b), T(c), T(a * b - c), T(d + a), T(-d)],
+      hint: 'Infinitely many solutions means both sides are the same expression: the x-coefficients match and the constants match.',
+      explanation: `The left side expands to ${M(`${a}x${tl(a * b + c)}`)}. Matching ${M('kx + d')} gives k = ${a} and d = ${d}${askSum ? `, so k + d = ${a + d}` : ''}.`,
+    }
+  }),
+  g(3, 'Combining equations', rng => {
+    const a = randInt(rng, 2, 6)
+    let b = randInt(rng, 1, 7)
+    while (b === a) b = randInt(rng, 1, 7)
+    let x = nz(rng, 1, 7), y = nz(rng, 1, 7)
+    while (x === y || x === -y) y = nz(rng, 1, 7)
+    const sum = rng() < 0.5
+    const c1 = a * x + b * y, c2 = b * x + a * y
+    const ans = sum ? x + y : x - y
+    return {
+      topic: 'Combining equations',
+      prompt: `If ${M(`${a}x ${sg(b)}y = ${c1}`)} and ${M(`${b}x ${sg(a)}y = ${c2}`)}, what is the value of ${M(sum ? 'x + y' : 'x - y')}?`,
+      correct: T(ans),
+      wrong: [T(sum ? x - y : x + y), T(x), T(y), T(c1 + c2), T(ans + 1)].filter(t => t !== T(ans)),
+      hint: sum ? 'Add the two equations: the coefficients of x and y become equal.' : 'Subtract the second equation from the first: the coefficients become opposites of each other.',
+      explanation: sum ? `Adding gives ${M(`${a + b}x + ${a + b}y = ${c1 + c2}`)}, so ${M(`x + y = ${ans}`)}.` : `Subtracting gives ${M(`${a - b}x ${sg(b - a)}y = ${c1 - c2}`)}, i.e. ${M(`${a - b}(x - y) = ${c1 - c2}`)}, so ${M(`x - y = ${ans}`)}.`,
+    }
+  }),
+  g(3, 'Solution regions', rng => {
+    const m = pick(rng, [1, 2]), a = randInt(rng, -3, 2), b = randInt(rng, 6, 12)
+    const ok = (x: number, y: number) => y > m * x + a && y < -x + b
+    const pts: [number, number][] = []
+    let good: [number, number] | null = null
+    for (let i = 0; i < 400 && !good; i++) {
+      const x = randInt(rng, -2, 7), y = randInt(rng, -2, 12)
+      if (ok(x, y)) good = [x, y]
+    }
+    for (let i = 0; i < 400 && pts.length < 3; i++) {
+      const x = randInt(rng, -2, 7), y = randInt(rng, -2, 12)
+      if (!ok(x, y) && !pts.some(p => p[0] === x && p[1] === y)) pts.push([x, y])
+    }
+    if (!good || pts.length < 3) return { topic: 'Solution regions', prompt: 'Placeholder', correct: '1', wrong: ['2', '3', '4'], hint: '', explanation: '' }
+    const P = (p: [number, number]) => M(`(${p[0]}, ${p[1]})`)
+    return {
+      topic: 'Solution regions',
+      prompt: `Which of the following ordered pairs ${M('(x, y)')} is a solution to the system of inequalities ${M(`y > ${m === 1 ? '' : m}x${tl(a)}`)} and ${M(`y < -x + ${b}`)}?`,
+      correct: P(good),
+      wrong: pts.map(P),
+      hint: 'A solution must make both inequalities true. Substitute each point into both.',
+      explanation: `For ${P(good)}: ${good[1]} > ${m * good[0] + a} and ${good[1]} < ${-good[0] + b}, so both inequalities hold. Each other pair fails at least one.`,
+    }
+  }),
+  g(3, 'Absolute value equations', rng => {
+    const a = randInt(rng, 2, 5), m = nz(rng, 1, 5), d = randInt(rng, 1, 6)
+    const b = -a * m, c = a * d
+    const askDiff = rng() < 0.4 && d !== 0
+    return {
+      topic: 'Absolute value equations',
+      prompt: `${askDiff ? 'What is the positive difference between the two solutions' : 'What is the sum of the two solutions'} of the equation ${M(`|${a}x ${sg(b)}| = ${c}`)}?`,
+      correct: T(askDiff ? 2 * d : 2 * m),
+      wrong: askDiff ? [T(d), T(c), T(Math.abs(2 * m)), T(2 * c)] : [T(m), T(-2 * m), T(2 * d), T(c)],
+      hint: `Split into ${a}x ${sg(b)} = ${c} and ${a}x ${sg(b)} = ${-c}, solve each, then combine them as asked.`,
+      explanation: `The solutions are x = ${m + d} and x = ${m - d}. ${askDiff ? `Their positive difference is ${2 * d}.` : `Their sum is ${2 * m}.`}`,
     }
   }),
 ]
@@ -157,7 +229,7 @@ const advanced: Gen[] = [
       topic: 'Rational exponents',
       prompt: `What is the value of ${M(`${b}^{${p}/${q}}`)}?`,
       correct: T(v),
-      wrong: [T(Math.round(b ** (1 / q))), T(b ** p), T((b * p) / q), T(v * 2), T(v + 1)],
+      wrong: [T(Math.round(b ** (1 / q))), T(b ** p), T(b * p - q), T(v * 2), T(v + 1)],
       hint: `The denominator ${q} is a root; the numerator ${p} is a power.`,
       explanation: `${M(`${b}^{${p}/${q}} = (\\sqrt[${q}]{${b}})^{${p}} = ${Math.round(b ** (1 / q))}^{${p}} = ${v}`)}.`,
     }
@@ -187,19 +259,23 @@ const advanced: Gen[] = [
     }
   }),
   g(3, 'Completing the square', rng => {
-    const h = randInt(rng, 1, 6), c = randInt(rng, -8, 12), b = 2 * h
+    const h = randInt(rng, 1, 6), b = 2 * h
+    let c = randInt(rng, -8, 12)
+    while (c === 0 || c === h * h) c = randInt(rng, -8, 12) // keep both the given constant and k non-zero
     const k = c - h * h
     return {
       topic: 'Completing the square',
-      prompt: `The expression ${M(`x^2 + ${b}x ${sg(c)}`)} can be written in the form ${M('(x + h)^2 + k')}. What is the value of ${M('k')}?`,
+      prompt: `The expression ${M(`x^2 + ${b}x${tl(c)}`)} can be written in the form ${M('(x + h)^2 + k')}. What is the value of ${M('k')}?`,
       correct: T(k),
       wrong: [T(c + h * h), T(c), T(-h * h), T(h * h), T(k + 1)],
       hint: `Half of ${b} is ${h}, so (x + ${h})² = x² + ${b}x + ${h * h}. Adjust the constant.`,
-      explanation: `${M(`x^2 + ${b}x ${sg(c)} = (x + ${h})^2 ${sg(c - h * h)}`)}, so k = ${k}.`,
+      explanation: `${M(`x^2 + ${b}x${tl(c)} = (x + ${h})^2${tl(c - h * h)}`)}, so k = ${k}.`,
     }
   }),
   g(3, 'Factor theorem', rng => {
-    const r = randInt(rng, 2, 7), k0 = nz(rng, 1, 6)
+    const r = randInt(rng, 2, 7)
+    let k0 = nz(rng, 1, 6)
+    while (r * r + k0 * r === 0) k0 = nz(rng, 1, 6)
     const m = r * r + k0 * r
     return {
       topic: 'Factor theorem',
@@ -220,6 +296,18 @@ const advanced: Gen[] = [
       wrong: [T(h - s), T(s), T(h), T(h + s + 1), T(2 * h)],
       hint: `Set the two expressions equal: (x − ${h})² = ${k + m}. Then take square roots.`,
       explanation: `(x − ${h})² = ${s * s}, so x = ${h} ± ${s}; the greater is ${h + s}.`,
+    }
+  }),
+  g(3, 'Equivalent expressions', rng => {
+    const p = randInt(rng, 1, 4), q = randInt(rng, 2, 6)
+    const k = 4 * p * q
+    return {
+      topic: 'Equivalent expressions',
+      prompt: `Which expression is equivalent to ${M(`(${p === 1 ? '' : p}x + ${q})^2 - (${p === 1 ? '' : p}x - ${q})^2`)}?`,
+      correct: M(`${k}x`),
+      wrong: [M(`${2 * p * q}x`), M(`${k}`), M(`${2 * p * p}x^2 + ${2 * q * q}`), M(`${k}x^2`)],
+      hint: 'Expand each square (or use the difference of squares). The x² and constant terms cancel.',
+      explanation: `The squares expand to ${M(`${p * p}x^2 \\pm ${2 * p * q}x + ${q * q}`)}; the x² and constant terms cancel in the difference, leaving ${M(`${2 * p * q}x - (-${2 * p * q}x) = ${k}x`)}.`,
     }
   }),
 ]
@@ -374,14 +462,14 @@ const geometry: Gen[] = [
   g(2, 'Arc length & sectors', rng => {
     const r = randInt(rng, 2, 12), th = pick(rng, [30, 45, 60, 90, 120, 180]), arc = rng() < 0.5
     const val = arc ? F(r * th, 180) : F(r * r * th, 360)
-    const bad = arc ? [F(r * th, 360), F(2 * r * th, 180), F(r * r * th, 180), F(r * th, 90)] : [F(r * r * th, 180), F(r * th, 360), F(2 * r * r * th, 360), F(r * r * th, 720)]
+    const bad = (arc ? [F(r * th, 360), F(2 * r * th, 180), F(r * r * th, 180), F(r * th, 90), F(r * th, 120), F(3 * r * th, 180), F(r * th + 10, 180)] : [F(r * r * th, 180), F(r * th, 360), F(2 * r * r * th, 360), F(r * r * th, 720), F(r * r * th, 270), F(r * r * th, 540), F(r * r * th + 10, 360)]).filter(f => fTex(f) !== fTex(val))
     return {
       topic: 'Arc length & sectors',
       prompt: `A circle has radius ${r}. A central angle of ${th}° intercepts ${arc ? 'an arc' : 'a sector'}. What is the ${arc ? 'length of the arc' : 'area of the sector'}?`,
-      correct: M(`${fTex(val)}\\pi`),
-      wrong: bad.map(x => M(`${fTex(x)}\\pi`)),
+      correct: M(piT(val)),
+      wrong: bad.map(x => M(piT(x))),
       hint: arc ? 'Arc = (θ/360) · 2πr.' : 'Sector area = (θ/360) · πr².',
-      explanation: arc ? `${M(`\\frac{${th}}{360}\\cdot 2\\pi(${r}) = ${fTex(val)}\\pi`)}.` : `${M(`\\frac{${th}}{360}\\cdot \\pi(${r})^2 = ${fTex(val)}\\pi`)}.`,
+      explanation: arc ? `${M(`\\frac{${th}}{360}\\cdot 2\\pi(${r}) = ${piT(val)}`)}.` : `${M(`\\frac{${th}}{360}\\cdot \\pi(${r})^2 = ${piT(val)}`)}.`,
     }
   }),
   g(2, 'Volume & rates', rng => {
@@ -392,7 +480,7 @@ const geometry: Gen[] = [
       topic: 'Volume & rates',
       prompt: `A rectangular tank is ${l} feet long, ${w} feet wide, and ${h} feet tall. Water flows into the empty tank at a constant rate of ${rate} cubic feet per minute. How many minutes will it take to fill the tank?`,
       correct: T(vol / rate),
-      wrong: [T(2 * (l * w + l * h + w * h) / rate), T(vol), T(vol / rate + 2), T((l + w + h) / rate)].filter(x => x !== T(vol / rate)),
+      wrong: [T(Math.round((2 * (l * w + l * h + w * h)) / rate)), T(vol), T(vol / rate + 2), T(vol / rate - 1)].filter(x => x !== T(vol / rate)),
       hint: 'Volume = length × width × height. Then divide by the flow rate.',
       explanation: `${l}·${w}·${h} = ${vol} ft³; ${vol} ÷ ${rate} = ${vol / rate} minutes.`,
     }

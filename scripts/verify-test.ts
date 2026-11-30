@@ -28,6 +28,15 @@ for (const b of SAT_RW_BANK) {
   const q: Question = { id: '', subject: 'english', topic: b.t, level: b.l, prompt: b.q, choices: [b.a, ...b.w], answer: 0, hint: b.h, explanation: b.e }
   validate(q)
 }
+// 2b. the keyed answer should not be conspicuously the longest option (test-wise tell)
+{
+  const strict = SAT_RW_BANK.filter(b => b.a.length > 15 && b.a.length > Math.max(...b.w.map(x => x.length))).length
+  const share = strict / SAT_RW_BANK.length
+  console.log(`  R&W bank: keyed answer is the longest option in ${(share * 100).toFixed(0)}% of items`)
+  if (share > 0.4) failMsg(`keyed answer is the longest option in ${(share * 100).toFixed(0)}% of R&W items (limit 40%)`)
+  const noisy = SAT_RW_BANK.filter(b => [b.a, ...b.w].some(x => /\d\.\d{4,}/.test(x)))
+  if (noisy.length) failMsg(`float-noise option in R&W bank: ${noisy[0].q.slice(0, 60)}`)
+}
 // 3. coverage per section and tier
 const tiers = [1, 2, 3] as Level[]
 console.log('SAT pool sizes (generators + bank items):')
